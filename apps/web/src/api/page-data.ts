@@ -35,6 +35,9 @@ export const emptyPage: PageData = {
   selected: "",
   at: "",
   source: "",
+  editable: false,
+  editBlocked: "",
+  revision: "",
 }
 
 interface LoadPageOptions {

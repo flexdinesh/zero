@@ -101,6 +101,7 @@ test("only text files within the preview limit show blame", () => {
     branch: "main", worktrees: 1, selected: "a.go", at: "", content: "", source: "a\n", fileSize: 2,
     hasFile: true, error: "", documentType: null, navigationSupported: false, binary: false, tooLarge: false,
     previewDisabled: false, highlightDisabled: false, searchExcluded: false, previewError: "",
+    editable: true, editBlocked: "", revision: "",
   }
   assert.equal(blameAvailable(page), true)
   assert.equal(blameAvailable({ ...page, binary: true }), false)

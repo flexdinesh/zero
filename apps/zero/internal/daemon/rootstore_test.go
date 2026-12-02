@@ -159,3 +159,55 @@ func TestRootsOpenSavesAFolderThatIsNotBroad(t *testing.T) {
 		t.Fatalf("saved = %v, %v; want parent in place of inner", saved, err)
 	}
 }
+
+// --read-only is saved per root; opening the root from the CLI without it
+// clears it, and opening a folder from the app keeps it (decision 0196).
+func TestRootsSaveReadOnlyRoots(t *testing.T) {
+	parent := t.TempDir()
+	work, personal := canonicalDir(t, parent, "work"), canonicalDir(t, parent, "personal")
+	inner := canonicalDir(t, work, "inner")
+	file := filepath.Join(t.TempDir(), "roots.json")
+	roots := NewRoots(&projects.RootSet{}, nil, file)
+	savedReadOnly := func() []string {
+		t.Helper()
+		saved, err := loadRoots(file)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return saved.ReadOnly
+	}
+
+	if _, err := roots.OpenAs(work, true); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := roots.OpenAs(personal, false); err != nil {
+		t.Fatal(err)
+	}
+	if !roots.Set().ReadOnly(inner) || roots.Set().ReadOnly(personal) || !reflect.DeepEqual(savedReadOnly(), []string{work}) {
+		t.Fatalf("after OpenAs: work %v, personal %v, saved %v", roots.Set().ReadOnly(inner), roots.Set().ReadOnly(personal), savedReadOnly())
+	}
+
+	// A restart serves work read-only again.
+	loaded, err := LoadedRoots(file, slog.New(slog.DiscardHandler))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !loaded.Set().ReadOnly(work) || loaded.Set().ReadOnly(personal) {
+		t.Errorf("loaded read-only: work %v, personal %v; want only work", loaded.Set().ReadOnly(work), loaded.Set().ReadOnly(personal))
+	}
+
+	// The app's Open keeps the root's access.
+	if _, err := roots.Open(inner); err != nil {
+		t.Fatal(err)
+	}
+	if !roots.Set().ReadOnly(work) {
+		t.Error("Open(inner) cleared work's read-only")
+	}
+	// The CLI opening a folder within it without --read-only clears it.
+	if _, err := roots.OpenAs(inner, false); err != nil {
+		t.Fatal(err)
+	}
+	if roots.Set().ReadOnly(work) || len(savedReadOnly()) != 0 {
+		t.Errorf("after OpenAs(inner, false): work %v, saved %v; want editable", roots.Set().ReadOnly(work), savedReadOnly())
+	}
+}

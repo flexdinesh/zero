@@ -82,7 +82,8 @@ func (p HostPolicy) Guard(next http.Handler) http.Handler {
 type apiHandler func(w http.ResponseWriter, r *http.Request, query url.Values)
 
 // newRoutes lists every endpoint. All are GET but publishing and deleting
-// walkthroughs, writing feedback, and changing served folders; JSON
+// walkthroughs, writing feedback, saving and comparing edited documents,
+// and changing served folders; JSON
 // endpoints are never cached.
 func (a *App) newRoutes() *http.ServeMux {
 	mux := http.NewServeMux()
@@ -206,6 +207,10 @@ func (a *App) newRoutes() *http.ServeMux {
 	// Screenshots of visual threads (decision 0176).
 	write("POST /api/feedback-attachments", a.serveUploadFeedbackAttachment)
 	mux.HandleFunc("GET /api/feedback-attachment", a.serveFeedbackAttachment)
+
+	// Editing (decision 0196).
+	write("POST /api/save", a.serveSave)
+	write("POST /api/buffer-diff", a.serveBufferDiff)
 
 	// Served folders (decision 0146).
 	write("POST /api/roots", a.serveOpenRoot)

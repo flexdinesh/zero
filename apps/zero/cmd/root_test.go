@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"bytes"
 	"context"
+	"encoding/json"
 	"errors"
 	"io"
 	"net"
@@ -757,5 +758,91 @@ func TestRunRejectsUnreadableRootBeforeServing(t *testing.T) {
 	err := run(ctx, options{paths: []string{root}, depth: 5, scanDepth: 3, noOpen: true, controlDir: t.TempDir()}, strings.NewReader(""), &stdout, &bytes.Buffer{})
 	if err == nil || !strings.HasPrefix(err.Error(), "read discovery root: ") || stdout.Len() != 0 {
 		t.Fatalf("run(unreadable root) = %v, stdout %q; want read discovery root error before serving", err, stdout.String())
+	}
+}
+
+func TestRootCommandParsesReadOnly(t *testing.T) {
+	for _, args := range [][]string{{"docs", "--read-only"}, {"browser", "docs", "--read-only"}} {
+		got, err := executeCommand(t, args)
+		if err != nil || !got.readOnly {
+			t.Errorf("%v parsed readOnly %v, %v; want true", args, got.readOnly, err)
+		}
+	}
+	if got, err := executeCommand(t, []string{"docs"}); err != nil || got.readOnly {
+		t.Errorf("readOnly without the flag = %v, %v", got.readOnly, err)
+	}
+}
+
+// Browser mode serves editable files, read-only with --read-only, and
+// nothing editable beyond loopback, where plain HTTP has no authentication
+// (decision 0196).
+func TestRunDecidesWhatIsEditable(t *testing.T) {
+	disableColor(t)
+	for _, test := range []struct {
+		name     string
+		host     string
+		readOnly bool
+		want     string
+	}{
+		{"loopback", "127.0.0.1", false, ""},
+		{"read-only", "127.0.0.1", true, "readOnlyRoot"},
+		{"every interface", "0.0.0.0", false, "unauthenticated"},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			root, err := filepath.EvalSymlinks(t.TempDir())
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := os.WriteFile(filepath.Join(root, "README.md"), []byte("# Hi\n"), 0o644); err != nil {
+				t.Fatal(err)
+			}
+			ctx, cancel := context.WithCancel(context.Background())
+			reader, writer := io.Pipe()
+			ports := make(chan string, 1)
+			go func() {
+				defer reader.Close()
+				scanner := bufio.NewScanner(reader)
+				for scanner.Scan() {
+					if link, ok := strings.CutPrefix(scanner.Text(), "  web:      http://"+test.host+":"); ok {
+						port, _, _ := strings.Cut(link, "/")
+						ports <- port
+					}
+				}
+			}()
+			done := make(chan error, 1)
+			go func() {
+				err := run(ctx, options{paths: []string{root}, depth: 5, host: test.host, port: 0, portSet: true, noOpen: true, readOnly: test.readOnly, controlDir: t.TempDir()}, strings.NewReader(""), writer, io.Discard)
+				writer.Close()
+				done <- err
+			}()
+			defer func() {
+				cancel()
+				if err := <-done; err != nil {
+					t.Error(err)
+				}
+			}()
+			var port string
+			select {
+			case port = <-ports:
+			case <-time.After(10 * time.Second):
+				t.Fatal("server did not start")
+			}
+			client := http.Client{Timeout: 2 * time.Second}
+			response, err := client.Get("http://127.0.0.1:" + port + "/api/page?path=README.md&project=" + url.QueryEscape(root))
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer response.Body.Close()
+			var page struct {
+				Editable    bool   `json:"editable"`
+				EditBlocked string `json:"editBlocked"`
+			}
+			if err := json.NewDecoder(response.Body).Decode(&page); err != nil {
+				t.Fatal(err)
+			}
+			if page.EditBlocked != test.want || page.Editable != (test.want == "") {
+				t.Errorf("page editable %v, blocked %q; want %q", page.Editable, page.EditBlocked, test.want)
+			}
+		})
 	}
 }

@@ -23,8 +23,10 @@ type appFake struct {
 	installedCalls int
 	ensured        []daemonOptions
 	openedRoots    []string
-	openedURLs     []string
-	served         []options
+	// readOnly is each opened root's --read-only.
+	readOnly   []bool
+	openedURLs []string
+	served     []options
 }
 
 const fakeSocket = "/run/zero-test/daemon.sock"
@@ -49,8 +51,9 @@ func newAppFake() (*appFake, *appDeps) {
 			fake.ensured = append(fake.ensured, opts)
 			return daemon.Status{Protocol: daemon.ProtocolVersion, Depth: opts.depth, ScanDepth: opts.scanDepth}, true, nil
 		},
-		openRoot: func(_ context.Context, socket, path string) (daemon.OpenResult, error) {
+		openRoot: func(_ context.Context, socket, path string, readOnly bool) (daemon.OpenResult, error) {
 			fake.openedRoots = append(fake.openedRoots, path)
+			fake.readOnly = append(fake.readOnly, readOnly)
 			return daemon.OpenResult{Root: path, Project: path}, nil
 		},
 		browser: func(_ context.Context, opts options, _ io.Reader, _, _ io.Writer) error {
@@ -91,7 +94,7 @@ func runAppWith(opts options, deps *appDeps) (string, string, error) {
 func TestAppOpensProjectInDesktopApp(t *testing.T) {
 	root := appRoot(t)
 	fake, deps := newAppFake()
-	deps.openRoot = func(_ context.Context, _, path string) (daemon.OpenResult, error) {
+	deps.openRoot = func(_ context.Context, _, path string, _ bool) (daemon.OpenResult, error) {
 		fake.openedRoots = append(fake.openedRoots, path)
 		return daemon.OpenResult{Root: path, Project: "/work/my repo"}, nil
 	}
@@ -262,7 +265,7 @@ func TestAppFallsBackToBrowserWithANotice(t *testing.T) {
 			}
 		}, mismatch.Error() + "; serving in browser mode\n", false, 1, 0},
 		{"open root failure", func(_ *appFake, d *appDeps) {
-			d.openRoot = func(context.Context, string, string) (daemon.OpenResult, error) {
+			d.openRoot = func(context.Context, string, string, bool) (daemon.OpenResult, error) {
 				return daemon.OpenResult{}, &daemon.ControlError{Status: 400, Code: "invalidRoot", Message: "nope"}
 			}
 		}, "zero daemon could not open " + root + " (zero daemon: nope); serving in browser mode\n", false, 1, 0},
@@ -479,5 +482,22 @@ func TestAppHyperlinksTheDesktopURLInTerminals(t *testing.T) {
 	}
 	if stdout, _, _ := runAppWith(appOptions(root), deps); strings.Contains(stdout, "\x1b") {
 		t.Errorf("TERM=dumb stdout = %q, want no escape sequences", stdout)
+	}
+}
+
+// --read-only opens the roots read-only in the daemon; without it they open
+// editable, clearing an earlier --read-only (decision 0196).
+func TestAppOpensRootsReadOnlyAsAsked(t *testing.T) {
+	root := appRoot(t)
+	for _, readOnly := range []bool{true, false} {
+		fake, deps := newAppFake()
+		opts := appOptions(root)
+		opts.readOnly = readOnly
+		if _, _, err := runAppWith(opts, deps); err != nil {
+			t.Fatal(err)
+		}
+		if !reflect.DeepEqual(fake.readOnly, []bool{readOnly}) {
+			t.Errorf("--read-only %v opened roots with %v", readOnly, fake.readOnly)
+		}
 	}
 }

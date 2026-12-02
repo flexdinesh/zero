@@ -101,7 +101,7 @@ func TestAlternateNameDaemonLaunch(t *testing.T) {
 	if status.Protocol != daemon.ProtocolVersion || status.PID == os.Getpid() {
 		t.Fatalf("status = %+v", status)
 	}
-	if _, err := daemon.NewClient(socket).Open(context.Background(), t.TempDir()); err != nil {
+	if _, err := daemon.NewClient(socket).Open(context.Background(), t.TempDir(), false); err != nil {
 		t.Fatal(err)
 	}
 	if runtime.GOOS == "darwin" {

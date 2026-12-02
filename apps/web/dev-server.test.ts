@@ -2,14 +2,19 @@ import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
 import test from "node:test"
 
-import { isErrorResponse, isFeedback, isFeedbackSummary, isFeedbackThread, isFeedbackUpload, type Feedback, type FeedbackSummary } from "@zero/contracts"
+import {
+  isDiffResponse, isDocumentSaved, isErrorResponse, isFeedback, isFeedbackSummary, isFeedbackThread, isFeedbackUpload, isPageData,
+  type Feedback, type FeedbackSummary, type LineDiff, type PageData,
+} from "@zero/contracts"
 
 import {
   devServerPort,
   devServerUrls,
   formatDevServerUrl,
+  mockEditStore,
   mockFeedbackStore,
   mockFixtureName,
+  mockRevision,
   pngSize,
   primaryLanIpv4,
   shouldOpenBrowser,
@@ -363,4 +368,78 @@ test("mock feedback serves a stored screenshot and stages uploads that a visual 
   // An upload belongs to one thread.
   const again = answer(store, "POST", "/feedback-threads", { project: "/home/user/markdown", visual: { attachment: upload.id, rect: { x: 0, y: 0, width: 1, height: 1 } }, body: "x" })
   assert.equal(again.status, 400)
+})
+
+function editFixture(): PageData {
+  const page: unknown = JSON.parse(readFileSync(new URL("../../testdata/api/default/page-code-blocks.json", import.meta.url), "utf8"))
+  assert.ok(isPageData(page))
+  return { ...page, editable: true, editBlocked: "", revision: mockRevision(page.source) }
+}
+
+function bodyOf(answer: { status: number; body: string } | undefined): unknown {
+  assert.ok(answer)
+  return JSON.parse(answer.body)
+}
+
+const noDiff = (before: string | null): LineDiff => ({ ignoreWhitespace: false, additions: 1, deletions: before === null ? 0 : 1, hunks: [], gaps: [] })
+
+test("mockEditStore saves against the disk's revision and lays saved text over the page", async () => {
+  const fixture = editFixture()
+  const edits = mockEditStore(noDiff)
+  const readPage = async (path: string) => path === fixture.selected ? fixture : null
+  const save = (baseRevision: string, content: string) => edits.handle({
+    method: "POST", url: "/save", body: JSON.stringify({ project: fixture.project, path: fixture.selected, baseRevision, content }),
+  }, readPage)
+
+  const saved = bodyOf(await save(fixture.revision, "edited\n"))
+  assert.ok(isDocumentSaved(saved))
+  assert.deepEqual(saved, { revision: mockRevision("edited\n"), size: 7 })
+  const page = edits.page(fixture)
+  assert.equal(page.source, "edited\n")
+  assert.equal(page.revision, saved.revision)
+
+  const stale = await save(fixture.revision, "again\n")
+  assert.equal(stale?.status, 409)
+  assert.deepEqual(bodyOf(stale), { error: `${fixture.selected} changed on disk`, code: "fileChanged" })
+  assert.equal((await save(saved.revision, "again\n"))?.status, 200)
+  assert.equal(edits.page({ ...fixture, at: "abc" }).source, fixture.source, "snapshots keep their text")
+})
+
+test("mockEditStore refuses read-only files and saves to deleted ones only to recreate", async () => {
+  const fixture = editFixture()
+  const edits = mockEditStore(noDiff)
+  const request = (page: PageData, baseRevision: string) => edits.handle({
+    method: "POST", url: "/save", body: JSON.stringify({ project: page.project, path: page.selected, baseRevision, content: "x" }),
+  }, async () => page)
+
+  const refused = await request({ ...fixture, editable: false, editBlocked: "readOnlyRoot" }, fixture.revision)
+  assert.equal(refused?.status, 403)
+  const error = bodyOf(refused)
+  assert.ok(isErrorResponse(error))
+  assert.equal(error.code, "readOnly")
+
+  const deleted = { ...fixture, hasFile: false, source: "", revision: "" }
+  assert.equal((await request(deleted, fixture.revision))?.status, 409)
+  assert.equal((await request(deleted, ""))?.status, 200)
+  assert.equal((await edits.handle({ method: "POST", url: "/save", body: "{}" }, async () => fixture))?.status, 400)
+})
+
+test("mockEditStore diffs the buffer against the disk, added when the file is gone", async () => {
+  const fixture = editFixture()
+  const edits = mockEditStore(noDiff)
+  const compare = (page: PageData) => edits.handle({
+    method: "POST", url: "/buffer-diff", body: JSON.stringify({ project: page.project, path: page.selected, content: "mine\n" }),
+  }, async () => page)
+
+  const modified = bodyOf(await compare(fixture))
+  assert.ok(isDiffResponse(modified))
+  assert.equal(modified.status, "modified")
+  assert.equal(modified.original?.content, fixture.source)
+  assert.equal(modified.modified?.content, "mine\n")
+
+  const added = bodyOf(await compare({ ...fixture, hasFile: false, source: "" }))
+  assert.ok(isDiffResponse(added))
+  assert.equal(added.status, "added")
+  assert.equal(added.original, null)
+  assert.equal(await edits.handle({ method: "GET", url: "/save", body: "" }, async () => fixture), undefined)
 })

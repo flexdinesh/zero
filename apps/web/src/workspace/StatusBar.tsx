@@ -3,7 +3,7 @@ import type { PageData } from "@zero/contracts"
 import type { ReactNode } from "react"
 import { projectUrl } from "../api/project-url.ts"
 import { useProcessMetrics } from "./process-metrics.ts"
-import { BoxIcon, CheckIcon, CopyIcon, SearchIcon, ServerIcon, SettingsIcon } from "lucide-react"
+import { BoxIcon, CheckIcon, CopyIcon, LockIcon, SearchIcon, ServerIcon, SettingsIcon } from "lucide-react"
 import { useClipboardCopy } from "../lib/clipboard.ts"
 import { useDisclosureLayer } from "../lib/overlay-layers.ts"
 import { BrandMark } from "../components/ui/brand-mark.tsx"
@@ -19,6 +19,7 @@ import type { LiveStatus } from "../api/events-contract.ts"
 import { liveIndicator } from "../features/live-updates/live-updates.ts"
 import { useServerPlace } from "../features/projects/ServerPlaceProvider.tsx"
 import { machineLabel, sandboxZero } from "../lib/agent-place.ts"
+import { editBlockReason, lockedRoot } from "../features/editing/edit-model.ts"
 
 // DiffStatus describes the active diff tab, which replaces document status.
 export interface DiffStatus {
@@ -122,6 +123,13 @@ export function StatusBar({ detail, diff, fileCount, isLoading, error, lines, li
           <span className="status-live" data-mode={liveState.mode} title={liveState.description}>
             <span aria-hidden="true">{liveState.label}</span>
             <span className="visually-hidden">{liveState.description}</span>
+          </span>
+        )}
+        {lockedRoot(page.editBlocked) && (
+          <span className="status-read-only" title={`${editBlockReason(page.editBlocked)}: files can't be edited`}>
+            <LockIcon aria-hidden="true" />
+            <span>Read-only</span>
+            <span className="visually-hidden">: {editBlockReason(page.editBlocked)}</span>
           </span>
         )}
         <span className="status-grow" />

@@ -36,6 +36,11 @@ type Client interface {
 	Format(ctx context.Context, request contract.FormatRequest) (contract.FormatResult, error)
 	// SearchDocuments returns every searchable file's original text.
 	SearchDocuments(ctx context.Context, project string) (contract.SearchDocumentsResponse, error)
+	// Save writes a working-tree document's text while the file on disk is
+	// still the request's base revision (decision 0196).
+	Save(ctx context.Context, request contract.SaveDocument) (contract.DocumentSaved, error)
+	// BufferDiff diffs unsaved text against the document on disk.
+	BufferDiff(ctx context.Context, request contract.BufferDiffRequest) (contract.DiffResponse, error)
 	// Image reads a project image (a Markdown image dependency, root-confined,
 	// or with At the image at a commit; image types only) up to
 	// contract.MaxImageBytes.
@@ -121,7 +126,8 @@ type Client interface {
 	DaemonStatus(ctx context.Context) (contract.DaemonStatus, error)
 	// DaemonRoots returns the daemon's served and skipped roots.
 	DaemonRoots(ctx context.Context) (contract.DaemonRoots, error)
-	// DaemonOpen serves an absolute directory, covering it with a root.
+	// DaemonOpen serves an absolute directory, covering it with a root, as
+	// `zero [path]` does: the root is then editable (decision 0196).
 	DaemonOpen(ctx context.Context, path string) (contract.DaemonOpenResult, error)
 	// DaemonEvents follows the daemon's control stream: status, then
 	// walkthrough and feedback announcements.

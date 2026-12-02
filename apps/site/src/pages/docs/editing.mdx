@@ -1,0 +1,52 @@
+---
+showAskAi: false
+---
+
+# Editing
+
+Fix a line without leaving the review. Choose **Edit** in a document's toolbar,
+or press `e`, to swap Source for an editor. **Save** (Cmd/Ctrl+S) writes the
+file; **Done** returns to Source and asks before discarding unsaved changes.
+
+Comments, blame, change markers, and code navigation stay in Source. A tab
+with unsaved changes shows a dot, and closing it or leaving the page asks
+first. Unsaved changes are kept in memory only.
+
+## When the file changes on disk
+
+Agents may change a file while you edit it.
+
+- With no unsaved changes, the editor reloads quietly.
+- With unsaved changes, a banner offers **Compare** (your changes against the
+  file on disk), **Keep mine** (save over the disk's version), and **Take
+  theirs** (reload and drop your changes).
+- If the file was deleted, **Save to recreate** writes it again.
+
+A save never overwrites changes it has not shown you.
+
+## When Edit is unavailable
+
+Edit is disabled, with the reason, when the file:
+
+- was opened at a commit,
+- is binary, over 4 MiB, not UTF-8, or mixes CRLF and LF line endings,
+- is on a read-only file system (for example a read-only container), or you
+  lack permission to write it,
+- belongs to a folder opened with `--read-only`, or to a server started with
+  `--host` on a network address: plain http with no authentication never
+  writes.
+
+## Read-only folders
+
+```sh
+zero . --read-only
+```
+
+Opens the folder so no file can be saved; the status bar shows a lock. With
+the daemon the flag belongs to that folder: opening it again without
+`--read-only` makes it editable. `zero browser --read-only` covers every folder
+the server serves.
+
+Files are written in place of the original: zero keeps the file's mode, writes
+through symlinks to their targets, and replaces the file atomically when it
+safely can.

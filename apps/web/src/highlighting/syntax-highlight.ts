@@ -36,24 +36,40 @@ function tokenClass(token: ThemedToken): string {
   return classes.join(" ")
 }
 
+// SyntaxRun is one token of a row: its length in UTF-16 code units and its
+// `hl-*` classes, "" for unstyled text. A row's runs spell the row exactly.
+export interface SyntaxRun {
+  length: number
+  className: string
+}
+
+// lineRuns returns a row's runs, or null when the tokens do not spell the
+// row exactly: navigation maps clicks to columns through the rendered text,
+// and the editor places runs by offset, so both need the source itself.
+function lineRuns(tokens: readonly ThemedToken[], line: string): SyntaxRun[] | null {
+  if (tokens.map((token) => token.content).join("") !== line) return null
+  return tokens.map((token) => ({ length: token.content.length, className: tokenClass(token) }))
+}
+
 // renderLine returns escaped HTML for one line, or the escaped line itself
-// when the tokens do not spell it exactly: navigation maps clicks to columns
-// through the rendered text, so it must equal the source.
+// when the tokens do not spell it exactly.
 function renderLine(tokens: readonly ThemedToken[], line: string): string {
-  if (tokens.map((token) => token.content).join("") !== line) return escapeHTML(line)
+  const runs = lineRuns(tokens, line)
+  if (!runs) return escapeHTML(line)
   let html = ""
-  for (const token of tokens) {
-    const className = tokenClass(token)
-    const text = escapeHTML(token.content)
-    html += className ? `<span class="${className}">${text}</span>` : text
+  let offset = 0
+  for (const run of runs) {
+    const text = escapeHTML(line.slice(offset, offset + run.length))
+    offset += run.length
+    html += run.className ? `<span class="${run.className}">${text}</span>` : text
   }
   return html
 }
 
-// highlightLines returns escaped HTML per viewer row (splitSourceLines), or
-// null when the language has no lexer or highlighting fails; callers then
-// show plain text. Syntax recognition never blocks viewing.
-export function highlightLines(highlights: HighlightsModule, source: string, language: string): string[] | null {
+// tokenRows tokenizes source into one token row per viewer row
+// (splitSourceLines), or null when the language has no lexer or
+// highlighting fails. Syntax recognition never blocks viewing.
+function tokenRows(highlights: HighlightsModule, source: string, language: string): { rows: ThemedToken[][]; lines: string[] } | null {
   if (isPlainLanguage(language) || !highlights.isSupportedLanguage(language)) return null
   const lines = splitSourceLines(source)
   let tokens: ThemedToken[][]
@@ -68,6 +84,28 @@ export function highlightLines(highlights: HighlightsModule, source: string, lan
   }
   // A final line break yields an empty last row, which the viewer drops.
   const rows = tokens.length > 1 && tokens.at(-1)?.length === 0 ? tokens.slice(0, -1) : tokens
-  if (rows.length !== lines.length) return null
-  return rows.map((row, index) => renderLine(row, lines[index] ?? ""))
+  return rows.length === lines.length ? { rows, lines } : null
+}
+
+// highlightLines returns escaped HTML per viewer row (splitSourceLines), or
+// null when the language has no lexer or highlighting fails; callers then
+// show plain text.
+export function highlightLines(highlights: HighlightsModule, source: string, language: string): string[] | null {
+  const tokenized = tokenRows(highlights, source, language)
+  return tokenized ? tokenized.rows.map((row, index) => renderLine(row, tokenized.lines[index] ?? "")) : null
+}
+
+// highlightRuns returns each viewer row's runs, as highlightLines rows them,
+// for views that style text in place, such as the editor (decision 0196). A
+// row whose tokens do not spell it is null, and shows plain.
+export function highlightRuns(highlights: HighlightsModule, source: string, language: string): (SyntaxRun[] | null)[] | null {
+  const tokenized = tokenRows(highlights, source, language)
+  return tokenized ? tokenized.rows.map((row, index) => lineRuns(row, tokenized.lines[index] ?? "")) : null
+}
+
+// isSyntaxRuns reports highlightRuns' result, as a worker sends it.
+export function isSyntaxRuns(value: unknown): value is (SyntaxRun[] | null)[] | null {
+  return value === null || (Array.isArray(value) && value.every((row: unknown) => row === null
+    || (Array.isArray(row) && row.every((run: unknown) => typeof run === "object" && run !== null
+      && "length" in run && typeof run.length === "number" && "className" in run && typeof run.className === "string"))))
 }

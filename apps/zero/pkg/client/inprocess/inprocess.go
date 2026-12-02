@@ -74,6 +74,14 @@ func (c *Client) SearchDocuments(ctx context.Context, project string) (contract.
 	return call(ctx, func() (contract.SearchDocumentsResponse, error) { return c.app.Documents.SearchDocuments(project) })
 }
 
+func (c *Client) Save(ctx context.Context, request contract.SaveDocument) (contract.DocumentSaved, error) {
+	return call(ctx, func() (contract.DocumentSaved, error) { return c.app.Documents.Save(request) })
+}
+
+func (c *Client) BufferDiff(ctx context.Context, request contract.BufferDiffRequest) (contract.DiffResponse, error) {
+	return call(ctx, func() (contract.DiffResponse, error) { return c.app.Documents.BufferDiff(request) })
+}
+
 func (c *Client) Image(ctx context.Context, request contract.ImageRequest) (contract.Image, error) {
 	return call(ctx, func() (contract.Image, error) { return c.app.Documents.ReadImage(request) })
 }
@@ -236,7 +244,7 @@ func (c *Client) DaemonRoots(ctx context.Context) (contract.DaemonRoots, error) 
 }
 
 func (c *Client) DaemonOpen(ctx context.Context, path string) (contract.DaemonOpenResult, error) {
-	return daemonCall(ctx, c.control, func() (contract.DaemonOpenResult, error) { return c.control.Open(path) })
+	return daemonCall(ctx, c.control, func() (contract.DaemonOpenResult, error) { return c.control.Open(path, false) })
 }
 
 func (c *Client) DaemonEvents(ctx context.Context) (*client.Stream[contract.DaemonEvent], error) {

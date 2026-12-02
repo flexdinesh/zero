@@ -47,7 +47,9 @@ type options struct {
 	port         int
 	portSet      bool
 	noOpen       bool
-	controlDir   string
+	// readOnly serves the roots read-only (decision 0196).
+	readOnly   bool
+	controlDir string
 	// repo finds the project by its repository's identity instead of a path
 	// (decision 0188); normalized.
 	repo string
@@ -189,6 +191,7 @@ func addBrowserFlags(command *cobra.Command, opts *options) {
 	flags.StringVar(&opts.host, "host", defaultHost, "IP address to bind")
 	flags.IntVar(&opts.port, "port", 0, "port (0 asks the OS); defaults to the first free port from 7971 to 7980")
 	flags.BoolVar(&opts.noOpen, "no-open", false, "do not open the browser automatically")
+	flags.BoolVar(&opts.readOnly, "read-only", false, "serve the folder read-only: files cannot be edited or saved")
 	flags.StringVar(&opts.repo, "repo", "", "open the checkout of a repository identity or remote URL (github.com/owner/repo) that the zero daemon serves, instead of a path")
 }
 
@@ -205,6 +208,9 @@ func run(ctx context.Context, opts options, stdin io.Reader, stdout, stderr io.W
 		return err
 	}
 	roots := rootSet.List()
+	for _, root := range roots {
+		rootSet.SetReadOnly(root, opts.readOnly)
+	}
 
 	// Validate the root before binding a port or opening a browser.
 	discoveryStarted := time.Now()
@@ -226,8 +232,14 @@ func run(ctx context.Context, opts options, stdin io.Reader, stdout, stderr io.W
 			return err
 		}
 	}
+	host := opts.host
+	if host == "" {
+		host = defaultHost
+	}
+	// Plain HTTP beyond loopback has no authentication: it saves nothing
+	// (decision 0196).
 	rt, err := runtime.New(runtime.Config{Roots: rootSet, ScanDepth: opts.scanDepth, ScanDepthExplicit: opts.scanDepthSet, Depth: opts.depth, OpenBrowser: openBrowser,
-		Server: app.ServerInfo{Mode: contract.DiagnosticsBrowser, InstallMethod: installMethodName}})
+		Server: app.ServerInfo{Mode: contract.DiagnosticsBrowser, InstallMethod: installMethodName}, Unauthenticated: !loopbackHost(host)})
 	if err != nil {
 		return err
 	}
@@ -241,10 +253,6 @@ func run(ctx context.Context, opts options, stdin io.Reader, stdout, stderr io.W
 		}
 	}
 	registry := control.NewRegistry(controlDir)
-	host := opts.host
-	if host == "" {
-		host = defaultHost
-	}
 	listener, err := openListener(host, opts, stdout, listen)
 	if errors.Is(err, errDefaultPortsBusy) {
 		servers, lookupErr := runningDefaultServers(ctx, registry, host)

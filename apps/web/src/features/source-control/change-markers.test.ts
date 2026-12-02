@@ -103,6 +103,7 @@ const page: PageData = {
   branch: "main", worktrees: 1, selected: "src/app.ts", at: "", content: "", source: "a\nb\n", fileSize: 4,
   hasFile: true, error: "", documentType, navigationSupported: false, binary: false, tooLarge: false,
   previewDisabled: false, highlightDisabled: false, searchExcluded: false, previewError: "",
+  editable: true, editBlocked: "", revision: "",
 }
 const modified: ChangedFile = { path: "src/app.ts", status: "modified" }
 

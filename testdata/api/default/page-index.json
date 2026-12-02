@@ -26,5 +26,8 @@
   "highlightDisabled": false,
   "searchExcluded": false,
   "previewError": "",
+  "editable": false,
+  "editBlocked": "",
+  "revision": "",
   "navigationSupported": false
 }

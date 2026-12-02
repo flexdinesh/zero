@@ -45,5 +45,8 @@
   "highlightDisabled": true,
   "searchExcluded": true,
   "previewError": "",
+  "editable": false,
+  "editBlocked": "binary",
+  "revision": "",
   "navigationSupported": false
 }

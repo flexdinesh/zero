@@ -26,6 +26,11 @@
   margin: auto;
 }
 
+.ui-dialog[data-variant="alert"] {
+  width: min(26rem, calc(100vw - var(--space-6)));
+  margin: auto;
+}
+
 .ui-dialog[data-variant="viewer"] {
   width: calc(100vw - var(--space-6));
   height: calc(100dvh - var(--space-6));

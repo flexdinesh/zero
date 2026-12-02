@@ -38,5 +38,8 @@
   "highlightDisabled": false,
   "searchExcluded": false,
   "previewError": "",
+  "editable": true,
+  "editBlocked": "",
+  "revision": "60fbd33ee92b9e5200127287921d5a2a6123e2e2d12f96a93051e7b00abf0596",
   "navigationSupported": false
 }

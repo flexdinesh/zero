@@ -5,7 +5,7 @@ import * as highlights from "@pierre/highlights"
 
 import type { HighlightsModule } from "./highlights-loader.ts"
 import { splitSourceLines } from "../lib/line-selection.ts"
-import { highlightLines, TOKENIZE_MAX_LINE_LENGTH } from "./syntax-highlight.ts"
+import { highlightLines, highlightRuns, isSyntaxRuns, TOKENIZE_MAX_LINE_LENGTH } from "./syntax-highlight.ts"
 
 function text(html: string): string {
   return html.replace(/<[^>]*>/g, "").replaceAll("&lt;", "<").replaceAll("&gt;", ">").replaceAll("&amp;", "&")
@@ -75,4 +75,26 @@ test("highlighter failures fall back to plain text", () => {
     codeToTokens: () => ({ tokens: [[], [], []] }),
   }
   assert.equal(highlightLines(misaligned, "package main\n", "go"), null)
+})
+
+test("runs spell each row and carry the classes Source renders (decision 0196)", () => {
+  const source = "package main\n\nprintln(\"<b>\") // note\n"
+  const runs = highlightRuns(highlights, source, "go")
+  assert.ok(runs, "go highlights")
+  const lines = splitSourceLines(source)
+  assert.equal(runs.length, lines.length)
+  for (const [index, row] of runs.entries()) {
+    assert.ok(row, `row ${index}`)
+    assert.equal(row.reduce((length, run) => length + run.length, 0), lines[index]?.length)
+  }
+  assert.equal(runs[0]?.[0]?.className, "hl-keyword")
+  assert.ok(runs[2]?.some((run) => run.className === "hl-comment hl-italic"))
+  assert.equal(highlightRuns(highlights, "plain", "text"), null)
+})
+
+test("worker replies are checked as runs", () => {
+  assert.equal(isSyntaxRuns(null), true)
+  assert.equal(isSyntaxRuns([null, [{ length: 3, className: "hl-keyword" }]]), true)
+  assert.equal(isSyntaxRuns(["<span>"]), false)
+  assert.equal(isSyntaxRuns([[{ length: "3", className: "" }]]), false)
 })

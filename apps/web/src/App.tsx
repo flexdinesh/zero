@@ -147,6 +147,10 @@ import { isVisualThread, visualPlace } from "./features/feedback/visual-model.ts
 import { useReviewFeedback } from "./features/feedback/use-review-feedback.tsx"
 import { useSourceFeedback } from "./features/feedback/use-source-feedback.tsx"
 import { useSourceBlame } from "./features/blame/use-source-blame.tsx"
+import { ConfirmDialog } from "./components/ui/confirm-dialog.tsx"
+import { EditButton, EditToolbar } from "./features/editing/EditControls.tsx"
+import { EditSurface } from "./features/editing/EditSurface.tsx"
+import { useEditing } from "./features/editing/use-editing.ts"
 
 // ScreenRoute is a routed visual thread: thread of feedback.
 interface ScreenRoute {
@@ -409,6 +413,9 @@ export function App({ project }: AppProps) {
     browserRoute), [activeAt, activeDocument, browserRoute, pendingFile, reviewRoute, screenRouted, walkthroughRoute, welcomeRoute])
   // pageKey keys the document's mode, format, and scroll.
   const pageKey = documentKey(page.selected, page.at)
+  const { main, prepareDocumentNavigation, navigateToDocument, navigateToHref,
+    forgetDocumentScroll, resetDocumentScroll, reread } = useDocumentNavigation(project, page, isLoading, loadError,
+    reviewCompare ? compareKey(reviewCompare) : "")
   // A walkthrough step opens its document or review as the preview tab
   // (decision 0113), and a visual thread its screen tab (decision 0182).
   const workspace = useDocumentWorkspace(activeTab, pendingDocument?.preview
@@ -424,6 +431,16 @@ export function App({ project }: AppProps) {
   const listedThreads = feedbackView.session.feedback
   const screenThreads = ownScreenSession.feedback
   const { setDocumentMode, toggleWordWrap } = workspace
+  // Edit mode (decision 0196) holds the document tab's buffer.
+  const editShowSource = useCallback(() => setDocumentMode(pageKey, "source"), [pageKey, setDocumentMode])
+  const editFocusPane = useCallback(() => main.current?.focus({ preventScroll: true }), [main])
+  const { pin: pinActiveTab } = workspace
+  const editPin = useCallback(() => { if (activeTab) pinActiveTab(activeTab) }, [activeTab, pinActiveTab])
+  const editing = useEditing({
+    project, page, routed: routedPage, documentShown: activeTab?.kind === "document" && !activeTab.at && !documentPending,
+    lineRange, reread, pin: editPin, showSource: editShowSource, focusPane: editFocusPane,
+  })
+  const editingShown = editing.session !== null
   // The project's Browser tabs and view share their guests (decisions 0184,
   // 0195). The view follows the Browser tab that shows, else the one shown
   // last, else the first open, else tab 1.
@@ -459,7 +476,7 @@ export function App({ project }: AppProps) {
   const view = documentView(page, documentMode, formatState)
   const defaultWordWrap = settings.wordWrap === "on"
   const canWrap = activeTab?.kind === "document" && !documentPending && !loadError && !page.error && !page.projectUnavailable
-    && (view.kind === "source" || view.kind === "format")
+    && (view.kind === "source" || view.kind === "format" || editingShown)
   const wordWrap = canWrap ? workspace.wordWrap.get(pageKey) ?? defaultWordWrap : null
   const runCommand = useCallback((action: CommandAction) => {
     if (action.kind === "open-welcome") openWelcomeCommand.current()
@@ -492,9 +509,6 @@ export function App({ project }: AppProps) {
   useEffect(() => {
     if (needsFormat) requestFormat(page.selected, page.source, page.at)
   }, [needsFormat, page.at, page.selected, page.source, requestFormat])
-  const { main, prepareDocumentNavigation, navigateToDocument, navigateToHref,
-    forgetDocumentScroll, resetDocumentScroll, reread } = useDocumentNavigation(project, page, isLoading, loadError,
-    reviewCompare ? compareKey(reviewCompare) : "")
   // A review's Open File shows the Explorer beside the file on desktop; the
   // mobile drawer stays closed and a hidden sidebar stays hidden (decision 0132).
   const { hidden: sidebarHidden, mobile: mobileSidebar } = sidebar
@@ -841,7 +855,7 @@ export function App({ project }: AppProps) {
     void navigate({ to: "/view", search: { ...search, ...stepSearch }, hash: range ? lineAnchor(range) : "", replace: true })
   }, [navigate, page.at, page.selected, project, stepSearch])
   const lineSelection = useMemo(() => ({ path: page.selected, range: lineRange, onChange: selectLines }), [lineRange, page.selected, selectLines])
-  const showSource = view.kind === "source" && !loadError && !page.error
+  const showSource = view.kind === "source" && !loadError && !page.error && !editingShown
   // Source comments on the working tree's text: never a snapshot, a review,
   // or a walkthrough or Welcome tab (decision 0120).
   const clearLines = useCallback(() => selectLines(null), [selectLines])
@@ -867,7 +881,7 @@ export function App({ project }: AppProps) {
   }, [navigate, prepareDocumentNavigation, project])
   // Quick Open finds every file in the tree; a line goes to the document on
   // screen when it has text (decision 0145).
-  const lineTarget = searchPath && !reviewCompare && page.hasFile && !page.binary && !page.tooLarge
+  const lineTarget = searchPath && !reviewCompare && !editingShown && page.hasFile && !page.binary && !page.tooLarge
     && page.documentType?.previewKind !== "image" ? page.selected : ""
   const lineTargetAt = page.at
   const openQuickOpenFile = useCallback((path: string, line: number | null) => {
@@ -877,7 +891,9 @@ export function App({ project }: AppProps) {
     if (lineTarget) navigateToDocument(lineTarget, lineTargetAt, lineAnchor({ start: line, end: line }))
   }, [lineTarget, lineTargetAt, navigateToDocument])
   // Live updates reread what each change touches (decision 0050).
-  const liveDocument = routedPage?.hasFile && !routedPage.at ? routedPage.selected : ""
+  // An edited file stays followed after it is deleted, so its buffer hears
+  // when it returns.
+  const liveDocument = routedPage && !routedPage.at && (routedPage.hasFile || editingShown) ? routedPage.selected : ""
   const searchShown = visibleSidebarView === "search"
   const leaveSearch = useCallback(() => main.current?.focus({ preventScroll: true }), [main])
   const { refresh: refreshChanges } = changes
@@ -990,7 +1006,12 @@ export function App({ project }: AppProps) {
   useDesktopCloseTab(activeTab, workspace.tabs, closeTab)
   useDesktopOpenFolder(chooseFolder)
 
+  // Closing tabs ends their buffers, asking first for unsaved changes.
   function closeTabs(tabs: readonly WorkspaceTab[]) {
+    editing.close(tabs, () => closeTabsNow(tabs))
+  }
+
+  function closeTabsNow(tabs: readonly WorkspaceTab[]) {
     const closed = workspace.closeTabs(tabs, activeTab)
     if (!closed) return
     for (const tab of closed.tabs) if (tab.kind === "document") forgetDocumentScroll(documentKey(tab.path, tab.at))
@@ -1169,6 +1190,7 @@ export function App({ project }: AppProps) {
               preview={workspace.preview}
               onPin={workspace.pin}
               onShowHistory={showFileHistory}
+              dirty={editing.dirty}
             />
             {reviewCompare ? (
               <DiffToolbar options={shownDiffOptions} narrow={diffNarrow} onChange={changeShownDiffOptions}
@@ -1176,10 +1198,13 @@ export function App({ project }: AppProps) {
                 anyExpanded={anyFileExpanded} onStepHunk={(direction) => stepHunk.current(direction)}
                 onExpandAll={(expand) => setExpandRequest({ expand, id: (expandRequest?.id ?? 0) + 1 })}
                 files={reviewRail ? <ReviewFilesButton mobile={sidebar.mobile} /> : undefined} />
+            ) : editing.session ? (
+              <EditToolbar session={editing.session} onSave={editing.save} onDone={editing.done} />
             ) : <>
               <DocumentModeToggle page={page} mode={documentMode} busyMode={formatPending ? "format" : undefined}
                 onChange={changeDocumentMode} />
               {showImage && <ImageZoomControls viewer={image} />}
+              {activeTab?.kind === "document" && !documentPending && !loadError && <EditButton availability={editing.availability} onEdit={editing.enter} />}
             </>}
             <FindButton />
           </div>
@@ -1196,6 +1221,9 @@ export function App({ project }: AppProps) {
               comments={reviewFeedback.comments}
               scope={scope} marked={markedPaths} revealRequest={revealRequest} /> : undefined}
             diffShown={reviewCompare !== null}
+            edit={editing.session ? <EditSurface editing={editing} language={page.highlightDisabled ? null : page.documentType?.language ?? null}
+              label={`${page.documentType?.label ?? "File"} editor`} wordWrap={wordWrap === true} diffOptions={diffOptions.options}
+              narrow={diffNarrow} /> : undefined}
             walkthrough={walkthroughRoute ? <WalkthroughTab detail={walkthroughs.detail} position={walkthroughs.position}
               context={compareContext} note={narrationTarget?.kind === "note"}
               visited={walkthroughs.visited} resume={walkthroughs.resume} finished={walkthroughs.finished}
@@ -1272,6 +1300,7 @@ export function App({ project }: AppProps) {
       <ColorThemePicker registerOpen={registerColorTheme} />
       <RecentLocations log={historyLog} project={project} registerOpen={registerRecent} onOpen={navigateToHref} />
       <ReportProblemDialog registerOpen={registerReport} />
+      <ConfirmDialog request={editing.prompt?.request ?? null} onConfirm={() => editing.answerPrompt(true)} onCancel={() => editing.answerPrompt(false)} />
       <OverlayScrollbars />
     </FindProvider>
     </SearchProvider>

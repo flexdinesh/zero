@@ -9,8 +9,8 @@ import { Feature, FeatureGroup } from '../../docs/FeatureIndex'
 # Zero
 
 Browse every file in a folder and review what agents change: diffs, commits,
-branches, and the walkthroughs agents publish. Read-only, on your machine or a
-remote one.
+branches, and the walkthroughs agents publish. Fix a line in place, on your
+machine or a remote one.
 
 Install the CLI and the desktop app (macOS and Linux), then open a folder:
 
@@ -19,8 +19,8 @@ curl -fsSL https://raw.githubusercontent.com/flexdinesh/zero/main/scripts/instal
 zero .
 ```
 
-Zero is a single Go binary. It serves a local, read-only browser UI; original
-files stay unchanged.
+Zero is a single Go binary. It serves a local browser UI; files change only
+when you save an edit.
 
 <div className="sz-section-label">Start</div>
 
@@ -45,6 +45,9 @@ files stay unchanged.
   <DocCard title="Browsing" to="/docs/browsing">
     Views, explorer and tabs, search, Source Control, and live updates.
   </DocCard>
+  <DocCard title="Editing" to="/docs/editing">
+    Fix a line in place; conflicts with agents' changes are shown, never lost.
+  </DocCard>
   <DocCard title="Code navigation" to="/docs/code-navigation">
     Go to definition and find references through installed language servers.
   </DocCard>
@@ -64,6 +67,9 @@ files stay unchanged.
   </Feature>
   <Feature title="Format on demand" to="/docs/browsing#views">
     JSON, YAML, HTML, CSS, and JavaScript, read-only.
+  </Feature>
+  <Feature title="Edit in place" to="/docs/editing">
+    Save a fix without leaving the review; `--read-only` turns it off.
   </Feature>
   <Feature title="Search" to="/docs/browsing#search">
     Filter file names; search content like VS Code, skipping ignored files.
@@ -122,7 +128,7 @@ files stay unchanged.
   <Feature title="One Go binary">
     The web app is embedded; nothing else to run.
   </Feature>
-  <Feature title="Read-only">
-    Files are never written; git is read directly, without the git binary.
+  <Feature title="Writes only on save">
+    Files change only when you save; git is read directly, without the git binary.
   </Feature>
 </FeatureGroup>

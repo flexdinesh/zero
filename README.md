@@ -25,7 +25,7 @@
 
 Browse files and review what agents change: diffs, commits, branches, and the
 walkthroughs agents publish. Comment on a line and the agent answers in the
-thread. Read-only and lean. Desktop app, browser, or a remote box served to
+thread. Fix a line in place. Desktop app, browser, or a remote box served to
 your laptop.
 
 ## Quick start
@@ -91,8 +91,9 @@ containers work too. [Remote hosts →](https://zero.hoplabs.dev/docs/remote/)
 ### Lean by construction
 
 One Go binary with its web app embedded. The desktop app uses the OS web view,
-not Electron. Files are never written, and git objects are read directly, never
-through the git binary.
+not Electron. Files change only when you save an edit (`--read-only` keeps a
+folder untouched), and git objects are read directly, never through the git
+binary.
 
 ## Teach your agent
 
@@ -238,7 +239,8 @@ zero browser .    # serve on localhost and open the browser
 
 > [!WARNING]
 > `zero browser --host <address>` serves plain http with **no authentication**:
-> anyone who can reach the address can read the files. Prefer `--remote`.
+> anyone who can reach the address can read the files. Such a server never
+> saves edits. Prefer `--remote`.
 
 <details>
 <summary>Docker</summary>

@@ -151,6 +151,16 @@ func (c *HTTP) SearchDocuments(ctx context.Context, project string) (contract.Se
 	return response, c.getJSON(ctx, "/api/search-documents", url.Values{"project": {project}}, &response)
 }
 
+func (c *HTTP) Save(ctx context.Context, request contract.SaveDocument) (contract.DocumentSaved, error) {
+	var saved contract.DocumentSaved
+	return saved, c.postJSON(ctx, "/api/save", request, &saved)
+}
+
+func (c *HTTP) BufferDiff(ctx context.Context, request contract.BufferDiffRequest) (contract.DiffResponse, error) {
+	var diff contract.DiffResponse
+	return diff, c.postJSON(ctx, "/api/buffer-diff", request, &diff)
+}
+
 func (c *HTTP) Image(ctx context.Context, request contract.ImageRequest) (contract.Image, error) {
 	query := url.Values{"project": {request.Project}, "path": {request.Path}}
 	if request.At != "" {
@@ -506,7 +516,7 @@ func (c *HTTP) DaemonOpen(ctx context.Context, path string) (contract.DaemonOpen
 	if !c.daemon {
 		return result, ErrNoDaemon
 	}
-	body, err := json.Marshal(contract.DaemonPathRequest{Path: path})
+	body, err := json.Marshal(contract.DaemonOpenRequest{Path: path})
 	if err != nil {
 		return result, err
 	}

@@ -39,5 +39,8 @@
   "previewDisabled": false,
   "highlightDisabled": false,
   "searchExcluded": false,
-  "previewError": ""
+  "previewError": "",
+  "editable": true,
+  "editBlocked": "",
+  "revision": "e305b16ae169e62cb2f31745287956c97581e899b1549f1e86430628cda0d456"
 }

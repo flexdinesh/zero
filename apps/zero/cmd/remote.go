@@ -64,6 +64,7 @@ func serveRemote(ctx context.Context, opts options, stdout, stderr io.Writer, de
 	}
 	deps.roots.socket = socket
 	deps.roots.cliName = opts.cliName
+	deps.roots.readOnly = opts.readOnly
 	var foreground *foregroundDaemon
 	if opts.foreground {
 		runCtx, cancel := context.WithCancel(ctx)

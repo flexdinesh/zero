@@ -100,11 +100,12 @@ func (c *Client) AddRoot(ctx context.Context, path string) (string, bool, error)
 
 // Open asks the daemon to serve path, an absolute directory: a path within a
 // served root adds nothing; otherwise path becomes a root, replacing the roots
-// inside it. It returns the root, the replaced roots, and the project that
-// shows path.
-func (c *Client) Open(ctx context.Context, path string) (OpenResult, error) {
+// inside it. The root that serves path is then read-only or editable as
+// readOnly says (decision 0196). It returns the root, the replaced roots,
+// and the project that shows path.
+func (c *Client) Open(ctx context.Context, path string, readOnly bool) (OpenResult, error) {
 	var result OpenResult
-	if err := c.call(ctx, http.MethodPost, "open", addRootRequest{Path: path}, 0, &result); err != nil {
+	if err := c.call(ctx, http.MethodPost, "open", contract.DaemonOpenRequest{Path: path, ReadOnly: readOnly}, 0, &result); err != nil {
 		return OpenResult{}, err
 	}
 	return result, nil

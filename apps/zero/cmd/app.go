@@ -23,7 +23,7 @@ type appDeps struct {
 	installed func(context.Context) (bool, error)
 	openApp   func(context.Context, string) error
 	ensure    func(context.Context, daemonOptions) (daemon.Status, bool, error)
-	openRoot  func(ctx context.Context, socket, path string) (daemon.OpenResult, error)
+	openRoot  func(ctx context.Context, socket, path string, readOnly bool) (daemon.OpenResult, error)
 	browser   runner
 	terminal  func(io.Writer) bool
 	remote    func(context.Context, options, io.Writer, io.Writer) error
@@ -140,6 +140,7 @@ func openInApp(ctx context.Context, opts options, stdin io.Reader, stdout, stder
 
 	rootsDeps := deps.daemonRoots()
 	rootsDeps.cliName = opts.cliName
+	rootsDeps.readOnly = opts.readOnly
 	project, err := openDaemonRoots(ctx, roots, opts.depth, opts.scanDepth, opts.scanDepthSet, rootsDeps, stderr)
 	if err != nil {
 		return fallback(err.Error(), "")
@@ -185,8 +186,8 @@ func ensureAppDaemon(ctx context.Context, opts daemonOptions) (daemon.Status, bo
 	return daemon.Ensure(ctx, opts.socket, startDaemon(opts))
 }
 
-func openDaemonRoot(ctx context.Context, socket, path string) (daemon.OpenResult, error) {
-	return daemon.NewClient(socket).Open(ctx, path)
+func openDaemonRoot(ctx context.Context, socket, path string, readOnly bool) (daemon.OpenResult, error) {
+	return daemon.NewClient(socket).Open(ctx, path, readOnly)
 }
 
 // validateRoots checks paths and discovery as browser mode does. No paths
@@ -212,7 +213,10 @@ type daemonRootsDeps struct {
 	cliName  cliName
 	socket   string // "" uses daemon.DefaultSocket()
 	ensure   func(context.Context, daemonOptions) (daemon.Status, bool, error)
-	openRoot func(ctx context.Context, socket, path string) (daemon.OpenResult, error)
+	openRoot func(ctx context.Context, socket, path string, readOnly bool) (daemon.OpenResult, error)
+	// readOnly opens each root read-only, and without it editable
+	// (--read-only, decision 0196).
+	readOnly bool
 }
 
 // openDaemonRoots ensures the daemon and opens each root in it, returning
@@ -244,7 +248,7 @@ func openDaemonRoots(ctx context.Context, roots []string, depth, scanDepth int, 
 	defer cancel()
 	project := ""
 	for _, root := range roots {
-		result, err := deps.openRoot(openCtx, socket, root)
+		result, err := deps.openRoot(openCtx, socket, root, deps.readOnly)
 		if err != nil {
 			return "", fmt.Errorf("zero daemon could not open %s (%w)", root, err)
 		}

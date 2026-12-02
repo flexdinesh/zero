@@ -243,11 +243,11 @@ func (c *Controller) addRoot(w http.ResponseWriter, r *http.Request) {
 // serveOpen answers POST /_daemon/open (Open): 201 when the path became a
 // root, else 200.
 func (c *Controller) serveOpen(w http.ResponseWriter, r *http.Request) {
-	var request addRootRequest
-	if !decodeRequest(w, r, &request, `{"path": "/absolute/path"}`) {
+	var request contract.DaemonOpenRequest
+	if !decodeRequest(w, r, &request, `{"path": "/absolute/path", "readOnly": false}`) {
 		return
 	}
-	result, err := c.Open(request.Path)
+	result, err := c.Open(request.Path, request.ReadOnly)
 	if err != nil {
 		writeError(w, err)
 		return
@@ -261,9 +261,11 @@ func (c *Controller) serveOpen(w http.ResponseWriter, r *http.Request) {
 
 // Open serves a path, an absolute directory zero can read: within a served
 // root nothing changes; otherwise the path becomes a root, replacing the
-// roots inside it, and is saved. It returns the project that shows the path.
-func (c *Controller) Open(path string) (OpenResult, error) {
-	return c.roots.Open(path)
+// roots inside it, and is saved. The root that serves the path is then
+// read-only or editable as readOnly says, which is saved too (decision
+// 0196). It returns the project that shows the path.
+func (c *Controller) Open(path string, readOnly bool) (OpenResult, error) {
+	return c.roots.OpenAs(path, readOnly)
 }
 
 // announce tells control streams that a walkthrough was published to the

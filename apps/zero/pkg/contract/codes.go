@@ -63,6 +63,16 @@ const (
 	CodeFeedbackFull = "feedbackFull"
 )
 
+// Editing error codes (decision 0196).
+const (
+	// CodeFileChanged: a save's base revision is not the file on disk.
+	CodeFileChanged = "fileChanged"
+	// CodeFileDeleted: the file was deleted on disk since the base revision.
+	CodeFileDeleted = "fileDeleted"
+	// CodeReadOnly: the document cannot be edited; the message says why.
+	CodeReadOnly = "readOnly"
+)
+
 // Root error codes (decision 0146).
 const (
 	// CodePrivacyBlocked: macOS privacy protection kept zero from reading

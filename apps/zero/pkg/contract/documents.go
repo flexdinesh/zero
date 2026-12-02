@@ -115,6 +115,67 @@ type PageData struct {
 	HighlightDisabled bool   `json:"highlightDisabled"`
 	SearchExcluded    bool   `json:"searchExcluded"`
 	PreviewError      string `json:"previewError"`
+	// Editable reports that the selected document can be saved (decision
+	// 0196); EditBlocked says why not when it cannot.
+	Editable    bool      `json:"editable"`
+	EditBlocked EditBlock `json:"editBlocked"`
+	// Revision is the selected working-tree document's content hash, the
+	// base a save names; empty without one.
+	Revision string `json:"revision"`
+}
+
+// EditBlock names why a document cannot be edited (decision 0196); empty
+// when it can.
+type EditBlock string
+
+const (
+	EditAllowed EditBlock = ""
+	// EditReadOnlyRoot: the project's root was opened with --read-only.
+	EditReadOnlyRoot EditBlock = "readOnlyRoot"
+	// EditUnauthenticated: the server listens beyond loopback without
+	// authentication, so nothing it serves is written.
+	EditUnauthenticated EditBlock = "unauthenticated"
+	// EditNoPermission: the file is not writable by zero's user.
+	EditNoPermission EditBlock = "noPermission"
+	// EditReadOnlyFileSystem: the file lives on a read-only file system.
+	EditReadOnlyFileSystem EditBlock = "readOnlyFileSystem"
+	// EditSnapshot: the document was read from a commit.
+	EditSnapshot EditBlock = "snapshot"
+	// EditBinary: the file is binary.
+	EditBinary EditBlock = "binary"
+	// EditTooLarge: the file is over the 4 MiB edit limit.
+	EditTooLarge EditBlock = "tooLarge"
+	// EditNotUTF8: the file is not valid UTF-8, so its text would not
+	// round-trip.
+	EditNotUTF8 EditBlock = "notUTF8"
+	// EditMixedLineEndings: the file mixes CRLF and LF line endings.
+	EditMixedLineEndings EditBlock = "mixedLineEndings"
+)
+
+// SaveDocument is POST /api/save: a working-tree document's new text,
+// written only while the file on disk is still BaseRevision. An empty
+// BaseRevision recreates a file deleted on disk (decision 0196).
+type SaveDocument struct {
+	Project      string `json:"project"`
+	Path         string `json:"path"`
+	BaseRevision string `json:"baseRevision"`
+	Content      string `json:"content"`
+}
+
+// DocumentSaved answers POST /api/save: the saved content's revision.
+type DocumentSaved struct {
+	Revision string `json:"revision"`
+	Size     int64  `json:"size"`
+}
+
+// BufferDiffRequest is POST /api/buffer-diff: unsaved text to compare with
+// the document on disk (decision 0196). It answers a DiffResponse whose
+// Original is the disk's side, null when the file was deleted, and whose
+// Modified is the unsaved text.
+type BufferDiffRequest struct {
+	Project string `json:"project"`
+	Path    string `json:"path"`
+	Content string `json:"content"`
 }
 
 // FormatResult is GET /api/format: the formatter's text, which the UI

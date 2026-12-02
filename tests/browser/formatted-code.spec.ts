@@ -12,6 +12,7 @@ function customPage(source: string) {
     empty: false, error: "", fileCount: 1, fileSize: source.length, hasFile: true, roots: ["/example"], sessionKey: "/example", repository: "", identity: "", projectKind: "folder", branch: "", worktrees: 0, project: fixtureRoot, projectUnavailable: false, broad: false, rootName: "example", selected: "sample.custom",
     warnings: [], previewError: "", documentType: customType,
     navigationSupported: false, binary: false, tooLarge: false, previewDisabled: false, searchExcluded: false, at: "",
+    editable: false, editBlocked: "", revision: "",
     tree: [{ name: "sample.custom", path: "sample.custom", fileType: "custom", isDir: false, open: false, selected: true, children: [] }],
   }
 }

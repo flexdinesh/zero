@@ -1,10 +1,14 @@
 import { highlightsOnMainThread } from "./highlight-thread.ts"
 import { loadHighlights } from "./highlights-loader.ts"
 import { isRecord } from "../api/http.ts"
-import { highlightLines } from "./syntax-highlight.ts"
+import { highlightLines, highlightRuns, isSyntaxRuns, type SyntaxRun } from "./syntax-highlight.ts"
+
+// HighlightOutput is what a request returns: escaped HTML per row (Source,
+// Format, fences), or runs per row (the editor, decision 0196).
+export type HighlightOutput = "html" | "runs"
 
 export interface HighlightWorker extends EventTarget {
-  postMessage(message: { type: "highlight"; requestId: number; source: string; language: string }): void
+  postMessage(message: { type: "highlight"; requestId: number; source: string; language: string; output?: HighlightOutput }): void
   terminate(): void
 }
 
@@ -14,12 +18,12 @@ function isLines(value: unknown): value is string[] | null {
 
 // createSourceHighlighter highlights Source and Format text: small text on
 // the main thread, larger text in one lazily created worker (decision 0029).
-// Results are escaped HTML per viewer row, or null for plain text. Aborted
-// requests discard their reply.
+// Results are escaped HTML or runs per viewer row, or null for plain text.
+// Aborted requests discard their reply.
 export function createSourceHighlighter(createWorker: () => HighlightWorker) {
   let worker: HighlightWorker | undefined
   let nextRequestId = 0
-  const pending = new Map<number, (lines: string[] | null) => void>()
+  const pending = new Map<number, (lines: unknown) => void>()
 
   const onMessage = (event: Event): void => {
     if (event.target !== worker || !(event instanceof MessageEvent) || !isRecord(event.data)) return
@@ -27,7 +31,7 @@ export function createSourceHighlighter(createWorker: () => HighlightWorker) {
     const resolve = typeof requestId === "number" ? pending.get(requestId) : undefined
     if (!resolve || typeof requestId !== "number") return
     pending.delete(requestId)
-    resolve(isLines(lines) ? lines : null)
+    resolve(lines)
   }
 
   // A failed worker leaves its text plain; the next request starts a new one.
@@ -47,7 +51,7 @@ export function createSourceHighlighter(createWorker: () => HighlightWorker) {
     for (const resolve of released) resolve(null)
   }
 
-  function inWorker(source: string, language: string, signal: AbortSignal): Promise<string[] | null> {
+  function inWorker(source: string, language: string, signal: AbortSignal, output: HighlightOutput): Promise<unknown> {
     const requestId = ++nextRequestId
     return new Promise((resolve) => {
       const onAbort = (): void => {
@@ -65,7 +69,7 @@ export function createSourceHighlighter(createWorker: () => HighlightWorker) {
           worker.addEventListener("error", onError)
           worker.addEventListener("messageerror", onError)
         }
-        worker.postMessage({ type: "highlight", requestId, source, language })
+        worker.postMessage(output === "html" ? { type: "highlight", requestId, source, language } : { type: "highlight", requestId, source, language, output })
       } catch {
         pending.delete(requestId)
         signal.removeEventListener("abort", onAbort)
@@ -76,10 +80,25 @@ export function createSourceHighlighter(createWorker: () => HighlightWorker) {
 
   async function highlight(source: string, language: string, signal: AbortSignal, thread: "auto" | "worker" = "auto"): Promise<string[] | null> {
     if (signal.aborted) return null
-    if (thread === "worker" || !highlightsOnMainThread(source.length)) return inWorker(source, language, signal)
+    if (thread === "worker" || !highlightsOnMainThread(source.length)) {
+      const lines = await inWorker(source, language, signal, "html")
+      return isLines(lines) ? lines : null
+    }
     const highlights = await loadHighlights()
     return highlights && !signal.aborted ? highlightLines(highlights, source, language) : null
   }
 
-  return { highlight, release }
+  // runs highlights the editor's text as runs per row, where Source would
+  // highlight it (decision 0196).
+  async function runs(source: string, language: string, signal: AbortSignal): Promise<(SyntaxRun[] | null)[] | null> {
+    if (signal.aborted) return null
+    if (!highlightsOnMainThread(source.length)) {
+      const rows = await inWorker(source, language, signal, "runs")
+      return isSyntaxRuns(rows) ? rows : null
+    }
+    const highlights = await loadHighlights()
+    return highlights && !signal.aborted ? highlightRuns(highlights, source, language) : null
+  }
+
+  return { highlight, runs, release }
 }

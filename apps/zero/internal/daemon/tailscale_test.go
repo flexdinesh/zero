@@ -105,7 +105,7 @@ func tailscaleDaemon(t *testing.T, idleExit time.Duration, status string) (*test
 		t.Fatal(err)
 	}
 	daemon := startDaemon(t, config)
-	if _, err := daemon.client.Open(context.Background(), root); err != nil {
+	if _, err := daemon.client.Open(context.Background(), root, false); err != nil {
 		t.Fatal(err)
 	}
 	return daemon, fake

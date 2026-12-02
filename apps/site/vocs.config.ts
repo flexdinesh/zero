@@ -24,6 +24,7 @@ export default defineConfig({
         { text: 'Desktop app', link: '/docs/desktop' },
         { text: 'Remote hosts', link: '/docs/remote' },
         { text: 'Browsing', link: '/docs/browsing' },
+        { text: 'Editing', link: '/docs/editing' },
         { text: 'Code navigation', link: '/docs/code-navigation' },
         { text: 'Walkthroughs', link: '/docs/walkthroughs' },
         { text: 'Review feedback', link: '/docs/feedback' },

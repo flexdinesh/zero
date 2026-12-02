@@ -51,6 +51,9 @@ type Config struct {
 	Server app.ServerInfo
 	// Log records what the web app logs; nil discards.
 	Log *slog.Logger
+	// Unauthenticated reports that a listener serves beyond loopback without
+	// authentication, so the app saves nothing (decision 0196).
+	Unauthenticated bool
 }
 
 // Runtime is the composed web application.
@@ -65,7 +68,7 @@ type Runtime struct {
 // New builds the web app over document.Builtins(); language servers, the
 // watch hub, and the walkthrough service use web.New's defaults.
 func New(config Config) (*Runtime, error) {
-	app, err := web.New(web.Config{Roots: config.Roots, ScanDepth: config.ScanDepth, ScanDepthExplicit: config.ScanDepthExplicit, Depth: config.Depth, Types: document.Builtins(), OpenBrowser: config.OpenBrowser, SessionKey: config.SessionKey, Presence: config.Presence, RootControl: config.RootControl, Server: config.Server, Log: config.Log})
+	app, err := web.New(web.Config{Roots: config.Roots, ScanDepth: config.ScanDepth, ScanDepthExplicit: config.ScanDepthExplicit, Depth: config.Depth, Types: document.Builtins(), OpenBrowser: config.OpenBrowser, SessionKey: config.SessionKey, Presence: config.Presence, RootControl: config.RootControl, Server: config.Server, Log: config.Log, Unauthenticated: config.Unauthenticated})
 	if err != nil {
 		return nil, fmt.Errorf("create web interface: %w", err)
 	}

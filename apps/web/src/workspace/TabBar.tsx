@@ -28,9 +28,11 @@ interface TabBarProps {
   onPin(tab: WorkspaceTab): void
   // onShowHistory filters Source Control's commits to a working-tree file.
   onShowHistory(path: string): void
+  // dirty marks a tab with unsaved changes (decision 0196).
+  dirty?(tab: WorkspaceTab): boolean
 }
 
-export function TabBar({ active, name: tabName, onClose, onCloseMany, onPin, onSelect, onShowHistory, preview, project, tabs }: TabBarProps) {
+export function TabBar({ active, dirty, name: tabName, onClose, onCloseMany, onPin, onSelect, onShowHistory, preview, project, tabs }: TabBarProps) {
   const tabList = useRef<HTMLDivElement>(null)
   // leaving is set when a menu action moves focus elsewhere, so the menu
   // does not return it to the tab.
@@ -137,6 +139,7 @@ export function TabBar({ active, name: tabName, onClose, onCloseMany, onPin, onS
       {tabs.map((tab, index) => {
         const selected = sameTab(tab, active)
         const previewing = sameTab(tab, preview)
+        const unsaved = dirty?.(tab) ?? false
         const { label: name, title } = tabName(tab)
         const className = `buffer-tab${selected ? " active" : ""}`
         const content = (
@@ -150,7 +153,7 @@ export function TabBar({ active, name: tabName, onClose, onCloseMany, onPin, onS
               aria-haspopup="menu"
               aria-controls="document-pane"
               aria-selected={selected}
-              title={previewing ? `${title}\nPreview: the next one opened replaces it. Double-click to keep it open.` : title}
+              title={previewing ? `${title}\nPreview: the next one opened replaces it. Double-click to keep it open.` : unsaved ? `${title}\nUnsaved changes` : title}
               data-preview={previewing || undefined}
               onClick={() => onSelect(tab)}
               onDoubleClick={previewing ? () => onPin(tab) : undefined}
@@ -163,26 +166,27 @@ export function TabBar({ active, name: tabName, onClose, onCloseMany, onPin, onS
                 : tab.kind === "screen" ? <ImageIcon className="file-icon" aria-hidden="true" />
                 : <FileIcon path={tab.path} />}
               <span>{name}</span>
+              {unsaved && <span className="visually-hidden">, unsaved changes</span>}
             </Button>
             <IconButton
               className="buffer-tab-close"
               size="xs"
-              label={`Close ${title}`}
-              icon={<XIcon aria-hidden="true" />}
+              label={unsaved ? `Close ${title} (unsaved changes)` : `Close ${title}`}
+              icon={<><span className="tab-dirty-dot" aria-hidden="true" /><XIcon aria-hidden="true" /></>}
               onClick={() => onClose(tab)}
             />
           </>
         )
         if (showContextMenu) {
           return (
-            <div key={tabKey(tab)} className={className} onContextMenu={(event) => openNativeMenu(event, tab, index)}>
+            <div key={tabKey(tab)} className={className} data-dirty={unsaved || undefined} onContextMenu={(event) => openNativeMenu(event, tab, index)}>
               {content}
             </div>
           )
         }
         return (
           <ContextMenu.Root key={tabKey(tab)}>
-            <ContextMenu.Trigger className={className}>
+            <ContextMenu.Trigger className={className} data-dirty={unsaved || undefined}>
               {content}
             </ContextMenu.Trigger>
             <ContextMenu.Portal>
