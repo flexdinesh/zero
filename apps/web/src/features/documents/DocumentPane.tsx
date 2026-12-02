@@ -38,6 +38,10 @@ interface DocumentPaneProps {
   screen?: ReactNode
   // empty fills the pane while no tab is open.
   empty?: ReactNode
+  // edit is Edit mode's surface for the page's file (decision 0196): it
+  // replaces the file's view, and stays while a dirty buffer's file is
+  // gone from disk.
+  edit?: ReactNode
   // sourceAnnotation is a zone in Source, e.g. a walkthrough's narration.
   sourceAnnotation?: SourceAnnotation
   // sourceChanges marks the file's uncommitted changes in Source's gutter.
@@ -80,16 +84,17 @@ function fileName(path: string): string {
 }
 
 export function DocumentPane({
-  diff, diffShown = true, empty, hasData, image, isLoading, lineSelection, loadError, main, navigate, onChooseProject, onLeaveProject, page, retry, sourceAnnotation,
+  diff, diffShown = true, edit, empty, hasData, image, isLoading, lineSelection, loadError, main, navigate, onChooseProject, onLeaveProject, page, retry, sourceAnnotation,
   sourceBlame, sourceChanges, sourceComments, view, walkthrough, welcome, browser, screen, documentPending, wordWrap,
 }: DocumentPaneProps) {
   const showLoading = useDelayedFlag(documentPending, 150)
   const showDiff = !documentPending && Boolean(diff) && diffShown && !loadError && !page.projectUnavailable && !page.error
-  const viewKind = documentPending || loadError || page.error ? "none" : showDiff ? "diff" : walkthrough ? "walkthrough" : screen ? "screen" : welcome ? "welcome" : browser ? "browser" : view.kind
+  const showEdit = !documentPending && Boolean(edit) && !showDiff && !loadError && !page.projectUnavailable
+  const viewKind = showEdit ? "edit" : documentPending || loadError || page.error ? "none" : showDiff ? "diff" : walkthrough ? "walkthrough" : screen ? "screen" : welcome ? "welcome" : browser ? "browser" : view.kind
 
   return (
     <main
-      className={viewKind === "source" || viewKind === "format" || viewKind === "diff" ? "source-mode" : viewKind === "image" ? "image-mode" : viewKind === "screen" ? "screen-mode" : viewKind === "browser" ? "browser-mode" : undefined}
+      className={viewKind === "edit" ? "edit-mode" : viewKind === "source" || viewKind === "format" || viewKind === "diff" ? "source-mode" : viewKind === "image" ? "image-mode" : viewKind === "screen" ? "screen-mode" : viewKind === "browser" ? "browser-mode" : undefined}
       id="document-pane"
       ref={main}
       tabIndex={-1}
@@ -103,7 +108,9 @@ export function DocumentPane({
       {diff && <Activity mode={showDiff ? "visible" : "hidden"}>{diff}</Activity>}
       {documentPending ? (
         showLoading ? <StatusMessage className="document-loading">Loading file…</StatusMessage> : null
-      ) : showDiff ? null : loadError ? (
+      ) : showDiff ? null : showEdit ? (
+        edit
+      ) : loadError ? (
         <div className="error" role="alert">
           <p>{loadError}</p>
           <Button type="button" variant="outline" onClick={retry}>Try again</Button>

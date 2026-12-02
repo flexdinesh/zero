@@ -5,9 +5,9 @@ import { MAIN_THREAD_MAX_CHARACTERS } from "./highlight-thread.ts"
 import { createSourceHighlighter, type HighlightWorker } from "./source-highlighter.ts"
 
 class FakeWorker extends EventTarget implements HighlightWorker {
-  posted: { requestId: number; source: string; language: string }[] = []
+  posted: { requestId: number; source: string; language: string; output?: "html" | "runs" }[] = []
   terminated = false
-  postMessage(message: { type: "highlight"; requestId: number; source: string; language: string }): void {
+  postMessage(message: { type: "highlight"; requestId: number; source: string; language: string; output?: "html" | "runs" }): void {
     this.posted.push(message)
   }
   terminate(): void {
@@ -112,4 +112,20 @@ test("aborted, malformed, failed, and released requests show plain text", async 
   highlighter.release()
   assert.equal(await released, null)
   assert.equal(workers[1]?.terminated, true)
+})
+
+test("editor runs highlight on the main thread, and large text asks the worker for runs (decision 0196)", async () => {
+  const worker = new FakeWorker()
+  const highlighter = createSourceHighlighter(() => worker)
+  const small = await highlighter.runs("package main\n", "go", new AbortController().signal)
+  assert.equal(small?.[0]?.[0]?.className, "hl-keyword")
+  const result = highlighter.runs(large, "javascript", new AbortController().signal)
+  const posted = worker.posted[0]
+  assert.equal(posted?.output, "runs")
+  worker.reply({ type: "highlighted", requestId: posted?.requestId, lines: [[{ length: large.length, className: "" }]] })
+  assert.deepEqual(await result, [[{ length: large.length, className: "" }]])
+  const invalid = highlighter.runs(large, "javascript", new AbortController().signal)
+  worker.reply({ type: "highlighted", requestId: worker.posted[1]?.requestId, lines: ["<span>"] })
+  assert.equal(await invalid, null)
+  highlighter.release()
 })

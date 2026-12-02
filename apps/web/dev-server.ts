@@ -1,9 +1,9 @@
 import { createHash } from "node:crypto"
 
 import {
-  isFeedbackCompare, isFeedbackElement, isFeedbackRect, isFeedbackScroll, isFeedbackViewport,
-  type Feedback, type FeedbackAttachment, type FeedbackPage, type FeedbackRect, type FeedbackStatus, type FeedbackSummary, type FeedbackThread,
-  type FeedbackVisual,
+  isBufferDiffRequest, isFeedbackCompare, isFeedbackElement, isFeedbackRect, isFeedbackScroll, isFeedbackViewport, isSaveDocument,
+  type DiffResponse, type DiffSide, type Feedback, type FeedbackAttachment, type FeedbackPage, type FeedbackRect, type FeedbackStatus, type FeedbackSummary, type FeedbackThread,
+  type FeedbackVisual, type LineDiff, type PageData,
 } from "@zero/contracts"
 
 export interface NetworkAddress {
@@ -603,3 +603,73 @@ export function mockFeedbackStore(
 }
 
 export type MockFeedbackStore = ReturnType<typeof mockFeedbackStore>
+
+// mockRevision is a text's revision as the server names it: its sha256.
+export function mockRevision(text: string): string {
+  return createHash("sha256").update(text).digest("hex")
+}
+
+// mockEditStore answers saves and buffer diffs from memory for pnpm
+// dev:mock (decision 0196). Saved text lies over the page fixtures' source;
+// readPage reads a path's page as the fixtures have it, and diff stands in
+// for the server's line diff.
+export function mockEditStore(diff: (before: string | null, after: string) => LineDiff) {
+  const saved = new Map<string, string>()
+
+  // page lays a saved file's text over its working-tree page.
+  const page = (read: PageData): PageData => {
+    const text = saved.get(read.selected)
+    if (read.at || text === undefined) return read
+    return { ...read, source: text, fileSize: new TextEncoder().encode(text).length, hasFile: true, revision: mockRevision(text) }
+  }
+
+  const disk = async (path: string, readPage: (path: string) => Promise<PageData | null>): Promise<PageData | null> => {
+    const read = await readPage(path)
+    return read && page(read)
+  }
+
+  return {
+    page,
+    async handle({ body, method, url: rawURL }: MockFeedbackRequest, readPage: (path: string) => Promise<PageData | null>): Promise<MockResponse | undefined> {
+      const url = new URL(rawURL, "http://localhost")
+      switch (`${method} ${url.pathname}`) {
+        case "POST /save": {
+          const request: unknown = parseJSONObject(body)
+          if (!isSaveDocument(request)) return jsonResponse(400, { error: "invalid save request" })
+          const current = await disk(request.path, readPage)
+          if (current && !current.editable && current.editBlocked) {
+            return jsonResponse(403, { error: `${request.path} is read-only (${current.editBlocked})`, code: "readOnly" })
+          }
+          const exists = current?.hasFile === true
+          if (!exists && request.baseRevision !== "") return jsonResponse(409, { error: `${request.path} was deleted`, code: "fileDeleted" })
+          if (exists && request.baseRevision !== current.revision) {
+            return jsonResponse(409, { error: `${request.path} changed on disk`, code: "fileChanged" })
+          }
+          saved.set(request.path, request.content)
+          return jsonResponse(200, { revision: mockRevision(request.content), size: new TextEncoder().encode(request.content).length })
+        }
+        case "POST /buffer-diff": {
+          const request: unknown = parseJSONObject(body)
+          if (!isBufferDiffRequest(request)) return jsonResponse(400, { error: "invalid buffer diff request" })
+          const current = await disk(request.path, readPage)
+          if (!current?.documentType) return jsonResponse(404, { error: `${request.path} is unavailable` })
+          const side = (content: string): DiffSide => ({ content, size: new TextEncoder().encode(content).length, binary: false, tooLarge: false })
+          const original = current.hasFile ? side(current.source) : null
+          const response: DiffResponse = {
+            path: request.path,
+            status: original ? "modified" : "added",
+            documentType: current.documentType,
+            original,
+            modified: side(request.content),
+            lineDiff: diff(original?.content ?? null, request.content),
+          }
+          return jsonResponse(200, response)
+        }
+        default:
+          return undefined
+      }
+    },
+  }
+}
+
+export type MockEditStore = ReturnType<typeof mockEditStore>

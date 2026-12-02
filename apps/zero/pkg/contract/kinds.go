@@ -19,6 +19,9 @@ const (
 	KindUnsupported ErrorKind = "unsupported"
 	// KindUnprocessable: the content cannot be processed (binary, malformed).
 	KindUnprocessable ErrorKind = "unprocessable"
+	// KindConflict: the request's base no longer matches the server's state,
+	// e.g. a save whose file changed on disk (decision 0196).
+	KindConflict ErrorKind = "conflict"
 	// KindUnavailable: a server capability is not available now.
 	KindUnavailable ErrorKind = "unavailable"
 	// KindInternal: an unexpected failure.
@@ -32,6 +35,7 @@ var kindStatuses = map[ErrorKind]int{
 	KindTooLarge:      http.StatusRequestEntityTooLarge,
 	KindUnsupported:   http.StatusUnsupportedMediaType,
 	KindUnprocessable: http.StatusUnprocessableEntity,
+	KindConflict:      http.StatusConflict,
 	KindUnavailable:   http.StatusServiceUnavailable,
 	KindInternal:      http.StatusInternalServerError,
 }

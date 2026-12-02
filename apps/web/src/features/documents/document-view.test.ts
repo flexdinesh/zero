@@ -15,6 +15,7 @@ const emptyPage: PageData = {
   documentType: null, navigationSupported: false, binary: false, tooLarge: false, previewDisabled: false, searchExcluded: false,
   highlightDisabled: false, previewError: "", content: "", error: "", fileSize: 0,
   hasFile: false, rootName: "", repository: "", identity: "", projectKind: "folder", worktrees: 0, selected: "", at: "", source: "",
+  editable: false, editBlocked: "", revision: "",
 }
 
 function fileType(overrides: Partial<FileType>): FileType {

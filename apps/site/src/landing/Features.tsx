@@ -35,7 +35,7 @@ function FeatureCopy({ id }: { id: FeatureId }) {
           <h1>The code viewer for the agentic era.</h1>
           <p className="landing-lede">
             Browse files and review what agents change: diffs, commits, branches, and the walkthroughs agents
-            publish. Comment on a line and the agent answers in the thread. Read-only and lean. Local, or a remote
+            publish. Comment on a line and the agent answers in the thread. Fix a line in place. Local, or a remote
             box served to your laptop.
           </p>
           <InstallTabs />
@@ -126,8 +126,8 @@ function FeatureCopy({ id }: { id: FeatureId }) {
         <>
           <h2>Lean by construction.</h2>
           <p className="landing-lede">
-            One Go binary with its web app embedded. The desktop app uses the OS web view, not Electron. Files are
-            never written, and git objects are read directly, never through the git binary.
+            One Go binary with its web app embedded. The desktop app uses the OS web view, not Electron. Files
+            change only when you save an edit, and git objects are read directly, never through the git binary.
           </p>
           <InstallTabs />
           <Actions />

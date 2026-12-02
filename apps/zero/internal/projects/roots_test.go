@@ -305,3 +305,45 @@ func TestRootSetRemoveStopsServingExactRoot(t *testing.T) {
 		t.Fatal("Remove(a) twice = true")
 	}
 }
+
+// A read-only root covers what lies within it, and stops with the root
+// (decision 0196).
+func TestRootSetReadOnlyRoots(t *testing.T) {
+	parent, a, b := rootsFixture(t)
+	set, err := NewRootSet([]string{a, b})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if set.SetReadOnly(parent, true) {
+		t.Error("SetReadOnly(parent) = true; want false: not a root")
+	}
+	if !set.SetReadOnly(a, true) {
+		t.Fatal("SetReadOnly(a) = false")
+	}
+	inner := filepath.Join(a, "inner", "file")
+	if !set.ReadOnly(a) || !set.ReadOnly(inner) || set.ReadOnly(filepath.Join(b, "file")) || set.ReadOnly(parent) {
+		t.Errorf("ReadOnly = a %v, inner %v, b %v, parent %v; want only a's", set.ReadOnly(a), set.ReadOnly(inner), set.ReadOnly(filepath.Join(b, "file")), set.ReadOnly(parent))
+	}
+	set.SetReadOnly(a, false)
+	if set.ReadOnly(inner) {
+		t.Error("ReadOnly(inner) after clearing a = true")
+	}
+
+	set.SetReadOnly(a, true)
+	set.Remove(a)
+	if _, _, err := set.Add(a); err != nil {
+		t.Fatal(err)
+	}
+	if set.ReadOnly(inner) {
+		t.Error("a re-added after Remove is read-only; want editable")
+	}
+
+	set.SetReadOnly(a, true)
+	root, added, replaced, err := set.Cover(parent)
+	if err != nil || !added || len(replaced) != 2 {
+		t.Fatalf("Cover(parent) = %q, %v, %v, %v", root, added, replaced, err)
+	}
+	if set.ReadOnly(inner) {
+		t.Error("a root covering a read-only root is read-only; want editable")
+	}
+}

@@ -437,6 +437,7 @@ func (d *Documents) Page(request contract.PageRequest) (contract.PageData, error
 	family := d.config.Types.Lookup(selected)
 	fileType := family.Type()
 	var file indexedFile
+	var resolved string
 	if at != "" {
 		// A commit document is read from git, repository-scoped as history
 		// is; it has no preview content and no code navigation.
@@ -455,7 +456,7 @@ func (d *Documents) Page(request contract.PageRequest) (contract.PageData, error
 			data.Error, data.ErrorCode = failure.Message, failure.Code
 			return data, failure
 		}
-		resolved, err := index.Resolve(selected)
+		resolved, err = index.Resolve(selected)
 		if err != nil {
 			kind := contract.KindNotFound
 			if errors.Is(err, files.ErrPathEscape) {
@@ -471,6 +472,8 @@ func (d *Documents) Page(request contract.PageRequest) (contract.PageData, error
 		}
 		data.NavigationSupported = d.navigationSupported(fileType.ID)
 	}
+	data.EditBlocked, data.Revision = d.editability(project.Root, at, resolved, file)
+	data.Editable = data.EditBlocked == contract.EditAllowed
 	documentType := fileTypeContract(fileType)
 	data.DocumentType = &documentType
 	data.FileSize = file.size

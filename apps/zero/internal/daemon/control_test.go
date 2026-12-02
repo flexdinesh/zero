@@ -344,7 +344,7 @@ func TestControlOpenReportsUnsavedRoots(t *testing.T) {
 	client := serveControl(t, c.Handler(http.NotFoundHandler()))
 	dir := canonicalDir(t, t.TempDir(), "work")
 
-	_, err := client.Open(context.Background(), dir)
+	_, err := client.Open(context.Background(), dir, false)
 	var failure *ControlError
 	if !errors.As(err, &failure) || failure.Status != http.StatusInternalServerError || failure.Code != "rootsNotSaved" {
 		t.Fatalf("Open() = %v, want 500 rootsNotSaved", err)
@@ -372,14 +372,14 @@ func TestRunOpensPathsCoveringServedRoots(t *testing.T) {
 	ctx := context.Background()
 
 	// Within a served root: nothing is added; the project is the folder.
-	result, err := d.client.Open(ctx, inner+"/")
+	result, err := d.client.Open(ctx, inner+"/", false)
 	if want := (OpenResult{Root: inner, Replaced: []string{}, Project: inner}); err != nil || !reflect.DeepEqual(result, want) {
 		t.Fatalf("Open(inner) = %+v, %v; want %+v", result, err, want)
 	}
 
 	// Outside every root: added, replacing the roots inside it. Saved roots
 	// missing at start were dropped (decision 0146).
-	result, err = d.client.Open(ctx, parent)
+	result, err = d.client.Open(ctx, parent, false)
 	if want := (OpenResult{Root: parent, Added: true, Replaced: []string{inner}, Project: parent}); err != nil || !reflect.DeepEqual(result, want) {
 		t.Fatalf("Open(parent) = %+v, %v; want %+v", result, err, want)
 	}

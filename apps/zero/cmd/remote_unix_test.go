@@ -18,6 +18,7 @@ import (
 	"github.com/flexdinesh/zero/internal/daemon"
 	"github.com/flexdinesh/zero/internal/desktopapp"
 	"github.com/flexdinesh/zero/internal/tailscale"
+	"github.com/flexdinesh/zero/pkg/client"
 	"github.com/flexdinesh/zero/pkg/connection"
 	"github.com/flexdinesh/zero/pkg/contract"
 )
@@ -236,6 +237,36 @@ func TestRemoteWithoutAPathServesTheDaemonsFolders(t *testing.T) {
 	served, err := servedRoots(context.Background(), socket)
 	if err != nil || len(served) != 0 {
 		t.Errorf("served = %v, %v; want no folder", served, err)
+	}
+	if err := remoteStop(context.Background(), daemon.NewClient(socket), io.Discard); err != nil {
+		t.Fatal(err)
+	}
+}
+
+// --remote serves editable files unless --read-only, which the daemon
+// keeps until the root is opened again without it (decision 0196).
+func TestRemoteOpensRootsReadOnlyAsAsked(t *testing.T) {
+	disableColor(t)
+	root := appRoot(t)
+	if err := os.WriteFile(filepath.Join(root, "README.md"), []byte("# Hi\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	deps, socket := realRemote(t)
+	for _, readOnly := range []bool{true, false} {
+		opts := remoteOptions(root)
+		opts.readOnly = readOnly
+		var stderr bytes.Buffer
+		if err := serveRemote(context.Background(), opts, io.Discard, &stderr, deps); err != nil {
+			t.Fatalf("%v\n%s", err, stderr.String())
+		}
+		page, err := client.NewUnix(socket).Page(context.Background(), contract.PageRequest{Project: root, Path: "README.md"})
+		want := contract.EditAllowed
+		if readOnly {
+			want = contract.EditReadOnlyRoot
+		}
+		if err != nil || page.EditBlocked != want || page.Editable == readOnly {
+			t.Errorf("--read-only %v: page editable %v, blocked %q, %v; want %q", readOnly, page.Editable, page.EditBlocked, err, want)
+		}
 	}
 	if err := remoteStop(context.Background(), daemon.NewClient(socket), io.Discard); err != nil {
 		t.Fatal(err)

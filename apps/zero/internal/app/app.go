@@ -61,6 +61,9 @@ type Config struct {
 	// Server describes the running server for problem reports (decision
 	// 0152).
 	Server ServerInfo
+	// Unauthenticated reports that the server listens beyond loopback
+	// without authentication, so it saves nothing (decision 0196).
+	Unauthenticated bool
 }
 
 // App holds the domain services. Each is safe for concurrent use.
@@ -81,6 +84,8 @@ type state struct {
 	config Config
 	// scans keeps followed projects' indexes (decision 0192).
 	scans *scanCache
+	// saves serializes saves per file (decision 0196).
+	saves *pathLocks
 }
 
 // New composes the services over config.
@@ -111,7 +116,7 @@ func New(config Config) (*App, error) {
 		}
 		config.FeedbackDirectory = directory
 	}
-	shared := &state{config: config}
+	shared := &state{config: config, saves: &pathLocks{}}
 	generation := func(string) (uint64, bool) { return 0, false }
 	if config.Watches != nil {
 		generation = config.Watches.Generation

@@ -117,9 +117,17 @@ type DaemonRoots struct {
 	Skipped []string `json:"skipped"`
 }
 
-// DaemonPathRequest is the body of POST /_daemon/roots and /_daemon/open.
+// DaemonPathRequest is the body of POST /_daemon/roots.
 type DaemonPathRequest struct {
 	Path string `json:"path"`
+}
+
+// DaemonOpenRequest is the body of POST /_daemon/open. ReadOnly opens the
+// root that serves Path read-only, and its absence editable (--read-only,
+// decision 0196).
+type DaemonOpenRequest struct {
+	Path     string `json:"path"`
+	ReadOnly bool   `json:"readOnly,omitempty"`
 }
 
 // DaemonOpenResult is POST /_daemon/open's answer, the same shape as POST

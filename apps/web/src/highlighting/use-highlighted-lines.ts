@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react"
 
 import { createSourceHighlighter } from "./source-highlighter.ts"
+import type { SyntaxRun } from "./syntax-highlight.ts"
 
 // One worker highlights large Source and Format text for every tab.
 const highlighter = createSourceHighlighter(() => new Worker(new URL("./highlight-worker.ts", import.meta.url), { type: "module" }))
@@ -15,6 +16,12 @@ export function releaseHighlightResources(): void {
 // must not collect synchronous tokenization on the main thread.
 export function highlightFence(source: string, language: string, signal: AbortSignal): Promise<string[] | null> {
   return highlighter.highlight(source, language, signal, "worker")
+}
+
+// highlightEditorText highlights the editor's text as runs per row on the
+// Source highlighter, so editing colors code as Source does (decision 0196).
+export function highlightEditorText(source: string, language: string, signal: AbortSignal): Promise<(SyntaxRun[] | null)[] | null> {
+  return highlighter.runs(source, language, signal)
 }
 
 const noLines: readonly string[] = []

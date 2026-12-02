@@ -5,7 +5,7 @@ import { fileURLToPath, URL } from "node:url"
 
 import react from "@vitejs/plugin-react"
 import tailwindcss from "@tailwindcss/vite"
-import { isFeedback, isFeedbackSummary } from "@zero/contracts"
+import { isFeedback, isFeedbackSummary, isPageData, type PageData } from "@zero/contracts"
 import type { IncomingMessage } from "node:http"
 import { defineConfig, type Plugin } from "vite"
 
@@ -13,8 +13,10 @@ import {
   devServerPort,
   devServerUrls,
   formatDevServerUrl,
+  mockEditStore,
   mockFeedbackStore,
   mockFixtureName,
+  type MockEditStore,
   type MockFeedbackStore,
   primaryLanIpv4,
   shouldOpenBrowser,
@@ -83,6 +85,21 @@ async function loadFeedbackStore(): Promise<MockFeedbackStore> {
   return mockFeedbackStore(current, listed, undefined, new Map([["at-7hq2mx4kpa", new Uint8Array(screenshot)]]))
 }
 
+// readMockPage reads a path's working-tree page fixture; null without one.
+async function readMockPage(path: string): Promise<PageData | null> {
+  const fixture = mockFixtureName("GET", `/page?${new URLSearchParams({ path })}`)
+  if (fixture?.status !== 200) return null
+  const page = await readJSONFixture(fixture.name)
+  return isPageData(page) ? page : null
+}
+
+// loadEditStore answers saves; its diffs come from the tests' line diff
+// helper, loaded on first use (decision 0196).
+async function loadEditStore(): Promise<MockEditStore> {
+  const { lineDiffOf } = await import("./src/features/source-control/line-diff-testing.ts")
+  return mockEditStore(lineDiffOf)
+}
+
 async function readRequestBody(request: IncomingMessage): Promise<Buffer> {
   const chunks: Buffer[] = []
   for await (const chunk of request) chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(String(chunk)))
@@ -96,6 +113,7 @@ function mockApi(enabled: boolean): Plugin {
     configureServer(server) {
       if (!enabled) return
       let feedback: Promise<MockFeedbackStore> | undefined
+      let edits: Promise<MockEditStore> | undefined
       server.middlewares.use("/api", async (request, response, next) => {
         if (request.url?.startsWith("/feedback")) {
           try {
@@ -121,6 +139,24 @@ function mockApi(enabled: boolean): Plugin {
             return
           }
         }
+        if (request.method === "POST" && (request.url === "/save" || request.url === "/buffer-diff")) {
+          try {
+            edits ??= loadEditStore()
+            const bytes = await readRequestBody(request)
+            const answer = await (await edits).handle({ method: request.method, url: request.url, body: bytes.toString("utf8") }, readMockPage)
+            if (answer !== undefined) {
+              response.statusCode = answer.status
+              response.setHeader("Cache-Control", "no-store")
+              response.setHeader("Content-Type", "application/json; charset=utf-8")
+              response.end(answer.body)
+              return
+            }
+          } catch {
+            response.statusCode = 500
+            response.end('{"error":"mock edit unavailable"}')
+            return
+          }
+        }
         const fixture = mockFixtureName(request.method ?? "", request.url ?? "")
         if (fixture === undefined) {
           next()
@@ -131,7 +167,12 @@ function mockApi(enabled: boolean): Plugin {
           response.statusCode = fixture.status
           response.setHeader("Cache-Control", "no-store")
           response.setHeader("Content-Type", fixture.contentType ?? "application/json; charset=utf-8")
-          const body = await readFile(join(mockFixturesDirectory, fixture.name))
+          let body = await readFile(join(mockFixturesDirectory, fixture.name))
+          // Saved text lies over the page fixtures (decision 0196).
+          if (edits && fixture.status === 200 && request.url?.startsWith("/page?")) {
+            const page: unknown = JSON.parse(body.toString("utf8"))
+            if (isPageData(page)) body = Buffer.from(JSON.stringify((await edits).page(page)))
+          }
           if (fixture.event) response.write(`event: ${fixture.event}\ndata: ${body.toString("utf8").trim()}\n\n`)
           else response.end(body)
         } catch {
@@ -155,7 +196,7 @@ export default defineConfig(({ command, mode }) => ({
       resolveDependencies(filename, dependencies, { hostType }) {
         // WebKit can keep failed modulepreloads across reload (bug 270357).
         // Let the module loader fetch these feature graphs on demand.
-        return hostType === "js" && /^(ReviewDocument|ProjectPickerBody|SettingsDialogBody|ReportProblemDialogBody)-/.test(filename)
+        return hostType === "js" && /^(ReviewDocument|ProjectPickerBody|SettingsDialogBody|ReportProblemDialogBody|TextEditor|BufferCompare)-/.test(filename)
           ? []
           : dependencies
       },

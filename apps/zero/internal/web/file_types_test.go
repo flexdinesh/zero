@@ -2,6 +2,8 @@ package web
 
 import (
 	"bytes"
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"github.com/flexdinesh/zero/pkg/contract"
 	"net/http"
@@ -447,6 +449,14 @@ func TestAPIFixturesMatchServerDocumentContract(t *testing.T) {
 		if err := json.Unmarshal(content, &fixture); err != nil {
 			t.Fatalf("%s: %v", name, err)
 		}
+		// Editing (decision 0196): only a document is editable, its revision
+		// is its source's, and Editable is EditBlocked's absence.
+		if fixture.Editable != (fixture.HasFile && fixture.EditBlocked == contract.EditAllowed) {
+			t.Errorf("%s editable %v with editBlocked %q", name, fixture.Editable, fixture.EditBlocked)
+		}
+		if sum := sha256.Sum256([]byte(fixture.Source)); fixture.Revision != "" && fixture.Revision != hex.EncodeToString(sum[:]) {
+			t.Errorf("%s revision is not its source's", name)
+		}
 		if fixture.DocumentType == nil {
 			continue
 		}
@@ -463,6 +473,12 @@ func TestAPIFixturesMatchServerDocumentContract(t *testing.T) {
 		if fixture.Binary != served.Binary || fixture.TooLarge != served.TooLarge || fixture.SearchExcluded != served.SearchExcluded || fixture.PreviewDisabled != served.PreviewDisabled || fixture.HighlightDisabled != served.HighlightDisabled {
 			t.Errorf("%s flags = binary %v tooLarge %v searchExcluded %v previewDisabled %v highlightDisabled %v, server = %v %v %v %v %v", name,
 				fixture.Binary, fixture.TooLarge, fixture.SearchExcluded, fixture.PreviewDisabled, fixture.HighlightDisabled, served.Binary, served.TooLarge, served.SearchExcluded, served.PreviewDisabled, served.HighlightDisabled)
+		}
+		if fixture.At == "" && (fixture.Editable != served.Editable || fixture.EditBlocked != served.EditBlocked) {
+			t.Errorf("%s editable %v editBlocked %q, server = %v %q", name, fixture.Editable, fixture.EditBlocked, served.Editable, served.EditBlocked)
+		}
+		if fixture.At == "" && fixture.Source == served.Source && fixture.Revision != served.Revision {
+			t.Errorf("%s revision %q, server %q", name, fixture.Revision, served.Revision)
 		}
 	}
 }

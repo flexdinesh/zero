@@ -12,10 +12,12 @@
   display: none;
 }
 
+/* A tab is never wider than its strip, so the active one's close action
+   stays whole beside a fuller toolbar on phones. */
 .buffer-tab {
   position: relative;
   display: flex;
-  max-width: 12.5rem;
+  max-width: min(12.5rem, 100%);
   flex: none;
   align-items: center;
   border-right: 1px solid var(--color-border);

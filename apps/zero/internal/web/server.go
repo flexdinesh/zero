@@ -65,6 +65,9 @@ type Config struct {
 	// fallbacks, and each request at debug level (decision 0152); nil
 	// discards.
 	Log *slog.Logger
+	// Unauthenticated reports that the server listens beyond loopback
+	// without authentication, so it saves nothing (decision 0196).
+	Unauthenticated bool
 }
 
 // App adapts the application layer (internal/app) to the HTTP API.
@@ -142,6 +145,7 @@ func New(config Config) (*App, error) {
 		FeedbackDirectory:    config.FeedbackDirectory,
 		RootControl:          config.RootControl,
 		Server:               config.Server,
+		Unauthenticated:      config.Unauthenticated,
 	})
 	if err != nil {
 		return nil, err

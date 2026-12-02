@@ -1,0 +1,31 @@
+/* A confirm question: title, what is lost, and the actions at the end. */
+.ui-confirm {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-4);
+}
+
+.ui-confirm-title {
+  margin: 0;
+  color: var(--color-text-primary);
+  font-size: var(--text-base);
+  font-weight: 600;
+  line-height: var(--text-base--line-height);
+  overflow-wrap: anywhere;
+}
+
+.ui-confirm-detail {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--text-label);
+  line-height: var(--text-sm--line-height);
+  overflow-wrap: anywhere;
+}
+
+.ui-confirm-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}

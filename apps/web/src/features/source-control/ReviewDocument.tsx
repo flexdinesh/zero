@@ -43,7 +43,7 @@ import { diffLineAnchor, diffLineTarget, type DiffLineTarget } from "./diff-line
 import { diffMetrics } from "./diff-metrics.ts"
 import { effectiveDiffStyle, type DiffOptions, type InlineChanges } from "./diff-options.ts"
 import { DiffStatsText, FileStatsText } from "./DiffStatsText.tsx"
-import { DIFF_THEME } from "./diff-theme.ts"
+import { DIFF_CSS, DIFF_THEME } from "./diff-theme.ts"
 import type { CollapseRequest } from "./FilesTree.tsx"
 import { ImageDiff, ImageDiffProvider } from "./ImageDiff.tsx"
 import { createReviewDiffs, type ReviewDiffs, useReviewDiff, type RenderedDiff } from "./review-diffs.ts"
@@ -66,20 +66,6 @@ const poolOptions: WorkerPoolOptions = {
   poolSize: 2,
   mainThreadMaxCharacters: MAIN_THREAD_MAX_CHARACTERS,
 }
-
-// Browser surfaces inside Pierre's shadow root follow zero tokens: square
-// corners over Pierre's own radii (decision 0102), the selection, and wide
-// code's square, inset scrollbar thumb (decision 0055). Wide code keeps this
-// native bar, not the overlay: hiding it changes Pierre's row layout in
-// WebKit, and reveals then miss their lines (decision 0140). Find in file's
-// matches paint here too (decision 0172).
-const diffCSS = `*, ::before, ::after { border-radius: 0 !important; }
-::selection { color: var(--color-text-primary); background: var(--color-accent-subtle); }
-::highlight(zero-find-match) { background-color: var(--color-find-match); }
-::highlight(zero-find-current) { color: var(--color-text-primary); background-color: var(--color-find-current); }
-[data-code]::-webkit-scrollbar-thumb { border: 2px solid transparent; }
-:is([data-diff], [data-file]):hover [data-code]::-webkit-scrollbar-thumb { background-color: var(--color-scrollbar-thumb); }
-@supports not selector(::-webkit-scrollbar) { [data-code] { scrollbar-color: var(--color-scrollbar-thumb) transparent; } }`
 
 // Sections within this distance of the viewport begin reading their diffs.
 const nearMargin = "1600px 0px"
@@ -1123,7 +1109,7 @@ function DiffView({ annotation, rendered, lines, narrow, options, path, referenc
     lineDiffType: inline,
     expandUnchanged,
     disableFileHeader: true,
-    unsafeCSS: diffCSS,
+    unsafeCSS: DIFF_CSS,
     // Line numbers select lines: click, drag, or Shift-click to extend.
     enableLineSelection: true,
     // The gutter utility holds the copy button at the selection's last line.

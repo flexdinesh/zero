@@ -41,6 +41,7 @@ type transport struct {
 // the daemon's control API before it, and in process.
 type fixture struct {
 	root       string
+	roots      *projects.RootSet
 	transports []transport
 }
 
@@ -140,7 +141,7 @@ func serveFixtureWith(t *testing.T, root string, servers *lsp.Manager) fixture {
 		webApp.Close()
 		_ = os.RemoveAll(dir)
 	})
-	return fixture{root: root, transports: []transport{
+	return fixture{root: root, roots: roots, transports: []transport{
 		{name: "tcp", client: client.NewTCP(tcp.URL)},
 		{name: "remote", client: client.NewEndpoint(connection.TLS{Hosts: []string{"127.0.0.1"}, Port: securePort, Credential: identity.Credential})},
 		{name: "exec", client: client.NewEndpoint(connection.Exec{Argv: []string{os.Args[0]}, Env: append(os.Environ(), relayEnv+"="+relaySocket)})},

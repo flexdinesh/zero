@@ -155,7 +155,9 @@ zero . --port 0 --no-open
 Use the URL printed at startup. Each server serves its own roots and stops
 independently. An occupied explicit port fails without stopping another server.
 Open Zero by `localhost` or an IP address; other hostnames are refused, so
-websites cannot reach it through DNS rebinding.
+websites cannot reach it through DNS rebinding. A `--host` other than loopback
+serves plain http with no authentication, so that server never saves edits
+([Editing](/docs/editing)).
 If the range is full, Zero can stop all verified instances after confirmation.
 
 ## Files
@@ -172,6 +174,9 @@ file in the tree, and global content search every served text file, regardless
 of the tree filter. Markdown image dependencies remain available within the
 served root. Source Control lists and diffs every change and commit in the
 repository checkout, regardless of `--depth` and skipped folders.
+
+Any served text file can be edited and saved unless the folder was opened with
+`--read-only`; see [Editing](/docs/editing).
 
 ## Daemon
 

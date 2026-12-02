@@ -1,0 +1,152 @@
+/* Edit mode (decision 0196): the editor fills the pane under an optional
+   bar; the toolbar names the mode beside Save and Done. */
+main.edit-mode {
+  padding: 0;
+  overflow: hidden;
+}
+
+.edit-surface {
+  display: flex;
+  height: 100%;
+  min-height: 0;
+  flex-direction: column;
+}
+
+.edit-editor {
+  min-height: 0;
+  flex: 1 1 auto;
+}
+
+.edit-editor[hidden] {
+  display: none;
+}
+
+.text-editor {
+  height: 100%;
+}
+
+.edit-banner {
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.edit-banner-text {
+  min-width: 0;
+  flex: 1 1 16rem;
+  overflow-wrap: anywhere;
+}
+
+.edit-banner-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.edit-compare {
+  display: flex;
+  min-height: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.edit-compare-header {
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-workspace-chrome);
+}
+
+.edit-compare-sides {
+  flex: none;
+  color: var(--color-text-muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-metadata);
+  white-space: nowrap;
+}
+
+.edit-compare-body {
+  min-height: 0;
+  flex: 1 1 auto;
+  overflow: auto;
+}
+
+.edit-toolbar {
+  display: flex;
+  min-width: 0;
+  flex: none;
+  align-items: stretch;
+}
+
+.edit-state {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 0 var(--space-2);
+  color: var(--color-text-secondary);
+  font-size: var(--text-label);
+  white-space: nowrap;
+}
+
+/* Unsaved changes: a square dot, as the tab shows it; the label says it to
+   assistive technology. */
+.edit-dirty,
+.tab-dirty-dot {
+  display: block;
+  width: var(--indicator-size);
+  height: var(--indicator-size);
+  flex: none;
+  background: var(--color-accent);
+}
+
+/* A dirty tab's close action shows the dot until the pointer or focus
+   reaches it, as in VS Code. */
+.buffer-tab-close .tab-dirty-dot {
+  display: none;
+}
+
+.buffer-tab[data-dirty] .buffer-tab-close .tab-dirty-dot {
+  display: block;
+}
+
+.buffer-tab[data-dirty] .buffer-tab-close:not(:hover, :focus-visible) > svg {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .buffer-tab[data-dirty]:not(.active, :hover, :focus-within) .buffer-tab-close {
+    opacity: 1;
+  }
+}
+
+.buffer-tab[data-dirty] .buffer-tab-close:is(:hover, :focus-visible) .tab-dirty-dot {
+  display: none;
+}
+
+/* The status bar's lock: the root was opened read-only. */
+.status-read-only {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.status-read-only svg {
+  width: var(--icon-xs);
+  height: var(--icon-xs);
+  flex: none;
+}
+
+@media (max-width: 48rem) {
+  /* Phones keep the dot; the word stays for assistive technology. */
+  .edit-state-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .edit-compare-sides {
+    display: none;
+  }
+}

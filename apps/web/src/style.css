@@ -26,6 +26,7 @@
 @import "./components/ui/kbd.css" layer(ui);
 @import "./components/ui/brand-mark.css" layer(ui);
 @import "./components/ui/dialog-shell.css" layer(ui);
+@import "./components/ui/confirm-dialog.css" layer(ui);
 @import "./components/ui/menu.css" layer(ui);
 @import "./components/ui/hover-card.css" layer(ui);
 @import "./components/ui/overlay-scrollbars.css" layer(ui);
@@ -41,6 +42,7 @@
 @import "./workspace/command-palette.css" layer(features);
 @import "./features/documents/prose.css" layer(features);
 @import "./features/documents/source.css" layer(features);
+@import "./features/editing/editing.css" layer(features);
 @import "./highlighting/syntax.css" layer(features);
 @import "./features/projects/projects.css" layer(features);
 @import "./workspace/quick-pick.css" layer(features);

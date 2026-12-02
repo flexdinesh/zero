@@ -28,22 +28,33 @@ func sameOrigin(r *http.Request) bool {
 	return err == nil && (parsed.Scheme == "http" || parsed.Scheme == "https") && parsed.Path == "" && strings.EqualFold(parsed.Host, r.Host)
 }
 
-// writeForeignOrigin refuses a write from another site; it reports whether
-// it did.
-func writeForeignOrigin(w http.ResponseWriter, r *http.Request) bool {
+// writeForeignOrigin refuses a write from another site with message, which
+// names what it would change; it reports whether it did.
+func writeForeignOrigin(w http.ResponseWriter, r *http.Request, message string) bool {
 	if sameOrigin(r) {
 		return false
 	}
-	writeJSON(w, http.StatusForbidden, errorResponse{Error: "Walkthroughs can't be changed from another site.", Code: contract.CodeForeignOrigin})
+	writeJSON(w, http.StatusForbidden, errorResponse{Error: message, Code: contract.CodeForeignOrigin})
 	return true
 }
 
+// writeNotJSON refuses a body that is not application/json with message;
+// it reports whether it did.
+func writeNotJSON(w http.ResponseWriter, r *http.Request, message string) bool {
+	if mediaType, _, err := mime.ParseMediaType(r.Header.Get("Content-Type")); err == nil && mediaType == "application/json" {
+		return false
+	}
+	writeJSON(w, http.StatusUnsupportedMediaType, errorResponse{Error: message, Code: contract.CodeUnsupportedMediaType})
+	return true
+}
+
+const walkthroughForeignOrigin = "Walkthroughs can't be changed from another site."
+
 func (a *App) servePublishWalkthrough(w http.ResponseWriter, r *http.Request) {
-	if writeForeignOrigin(w, r) {
+	if writeForeignOrigin(w, r, walkthroughForeignOrigin) {
 		return
 	}
-	if mediaType, _, err := mime.ParseMediaType(r.Header.Get("Content-Type")); err != nil || mediaType != "application/json" {
-		writeJSON(w, http.StatusUnsupportedMediaType, errorResponse{Error: "Send the walkthrough as Content-Type: application/json.", Code: contract.CodeUnsupportedMediaType})
+	if writeNotJSON(w, r, "Send the walkthrough as Content-Type: application/json.") {
 		return
 	}
 	draft, err := app.DecodeWalkthroughDraft(http.MaxBytesReader(w, r.Body, app.MaxWalkthroughBytes))
@@ -75,7 +86,7 @@ func (a *App) servePublishWalkthrough(w http.ResponseWriter, r *http.Request) {
 }
 
 func (a *App) serveDeleteWalkthrough(w http.ResponseWriter, r *http.Request, projectID, id string) {
-	if writeForeignOrigin(w, r) {
+	if writeForeignOrigin(w, r, walkthroughForeignOrigin) {
 		return
 	}
 	if err := a.app.Walkthroughs.Delete(projectID, id); err != nil {

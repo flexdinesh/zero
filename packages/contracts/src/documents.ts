@@ -148,6 +148,13 @@ export interface PageData {
   highlightDisabled: boolean
   searchExcluded: boolean
   previewError: string
+  // editable reports that the selected document can be saved (decision
+  // 0196); EditBlocked says why not when it cannot.
+  editable: boolean
+  editBlocked: EditBlock
+  // revision is the selected working-tree document's content hash, the
+  // base a save names; empty without one.
+  revision: string
 }
 
 export function isPageData(value: unknown): value is PageData {
@@ -179,7 +186,65 @@ export function isPageData(value: unknown): value is PageData {
     && isBoolean(value.highlightDisabled)
     && isBoolean(value.searchExcluded)
     && isString(value.previewError)
+    && isBoolean(value.editable)
+    && isEditBlock(value.editBlocked)
+    && isString(value.revision)
     && (value.hasFile !== true || value.documentType !== null)
+}
+
+// EditBlock names why a document cannot be edited (decision 0196); empty
+// when it can.
+export type EditBlock = "" | "readOnlyRoot" | "unauthenticated" | "noPermission" | "readOnlyFileSystem" | "snapshot" | "binary" | "tooLarge" | "notUTF8" | "mixedLineEndings"
+
+export function isEditBlock(value: unknown): value is EditBlock {
+  return value === "" || value === "readOnlyRoot" || value === "unauthenticated" || value === "noPermission" || value === "readOnlyFileSystem" || value === "snapshot" || value === "binary" || value === "tooLarge" || value === "notUTF8" || value === "mixedLineEndings"
+}
+
+// SaveDocument is POST /api/save: a working-tree document's new text,
+// written only while the file on disk is still BaseRevision. An empty
+// BaseRevision recreates a file deleted on disk (decision 0196).
+export interface SaveDocument {
+  project: string
+  path: string
+  baseRevision: string
+  content: string
+}
+
+export function isSaveDocument(value: unknown): value is SaveDocument {
+  return isRecord(value)
+    && isString(value.project)
+    && isString(value.path)
+    && isString(value.baseRevision)
+    && isString(value.content)
+}
+
+// DocumentSaved answers POST /api/save: the saved content's revision.
+export interface DocumentSaved {
+  revision: string
+  size: number
+}
+
+export function isDocumentSaved(value: unknown): value is DocumentSaved {
+  return isRecord(value)
+    && isString(value.revision)
+    && isNumber(value.size)
+}
+
+// BufferDiffRequest is POST /api/buffer-diff: unsaved text to compare with
+// the document on disk (decision 0196). It answers a DiffResponse whose
+// Original is the disk's side, null when the file was deleted, and whose
+// Modified is the unsaved text.
+export interface BufferDiffRequest {
+  project: string
+  path: string
+  content: string
+}
+
+export function isBufferDiffRequest(value: unknown): value is BufferDiffRequest {
+  return isRecord(value)
+    && isString(value.project)
+    && isString(value.path)
+    && isString(value.content)
 }
 
 // FormatResult is GET /api/format: the formatter's text, which the UI
