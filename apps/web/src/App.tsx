@@ -987,6 +987,7 @@ export function App({ project }: AppProps) {
     changes: changes.result ? changes.result.files.length : null,
     repository: changes.result?.repository ?? true,
     walkthroughs: walkthroughs.list.result?.length ?? null,
+    feedbackThreads: feedbackView.session.feedback?.threads.length ?? null,
   }
 
   function changeDocumentMode(mode: DocumentMode) {

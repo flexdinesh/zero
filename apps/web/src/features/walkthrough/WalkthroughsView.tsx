@@ -1,5 +1,5 @@
 import {
-  ArrowLeftIcon, BookOpenIcon, CheckIcon, CopyIcon, FileClockIcon, FileCodeIcon, GitCompareArrowsIcon, PresentationIcon, RefreshCwIcon, RouteIcon, StickyNoteIcon,
+  ArrowLeftIcon, BookOpenIcon, CheckIcon, FileClockIcon, FileCodeIcon, GitCompareArrowsIcon, PresentationIcon, RefreshCwIcon, RouteIcon, StickyNoteIcon,
   Trash2Icon, XIcon,
 } from "lucide-react"
 import { useEffect, useMemo, useState, type ReactNode } from "react"
@@ -10,10 +10,10 @@ import { ListRow } from "../../components/ui/list-row.tsx"
 import { Notice, StatusMessage } from "../../components/ui/notice.tsx"
 import { ViewHeader } from "../../components/ui/view-header.tsx"
 import type { Walkthrough, WalkthroughStep } from "@zero/contracts"
-import { useClipboardCopy } from "../../lib/clipboard.ts"
 import { useRovingRows } from "../../lib/use-roving-rows.ts"
 import { shareableOrigin } from "../../lib/shareable-origin.ts"
-import { agentWhere, machineLabel } from "../../lib/agent-place.ts"
+import { agentWhere } from "../../lib/agent-place.ts"
+import { CopyPrompt } from "../agent-prompt/CopyPrompt.tsx"
 import { useServerPlace } from "../projects/ServerPlaceProvider.tsx"
 import { commitAge, commitDate, type CompareContext } from "../source-control/compare.ts"
 import { agentInstructions } from "./agent-instructions.ts"
@@ -21,7 +21,7 @@ import type { WalkthroughSession } from "./use-walkthrough-session.ts"
 import { stepLabel, stepTarget, type StepPosition } from "./walkthrough-steps.ts"
 
 interface WalkthroughsViewProps {
-  // project is the absolute path the copied agent instructions publish to.
+  // project is the absolute path the copied prompt publishes to.
   project: string
   session: WalkthroughSession
   context: CompareContext
@@ -47,14 +47,14 @@ function stepIcon(step: WalkthroughStep): ReactNode {
 // project's walkthroughs, newest first, then one walkthrough's steps.
 // Choosing a step opens its file or review with the narration in place.
 export function WalkthroughsView({ context, mobile, onDismiss, onPresent, project, session, shown }: WalkthroughsViewProps) {
-  const copy = <CopyInstructions project={project} />
+  const copy = <CopyWalkthroughPrompt project={project} />
   const close = mobile ? <IconButton label="Close walkthroughs" icon={<XIcon aria-hidden="true" />} onClick={onDismiss} /> : null
   if (!session.selectedId) {
     return (
       <div className="walkthroughs-view">
         <ViewHeader className="explorer-header sidebar-header" title="Walkthroughs" actions={<>
-          <IconButton label="Refresh" icon={<RefreshCwIcon aria-hidden="true" />} onClick={session.list.refresh} />
           {copy}
+          <IconButton label="Refresh" icon={<RefreshCwIcon aria-hidden="true" />} onClick={session.list.refresh} />
           {close}
         </>} />
         <WalkthroughList session={session} project={project} shown={shown} onOpened={mobile ? onDismiss : undefined} />
@@ -79,30 +79,12 @@ export function WalkthroughsView({ context, mobile, onDismiss, onPresent, projec
   )
 }
 
-// CopyInstructions copies the prompt that teaches an agent to prepare and
-// publish a walkthrough to this zero (decision 0049): an icon in the view
-// header, or a labeled button in the empty list. When the project is not
-// local, both name the machine the agent runs on (decision 0187).
-function CopyInstructions({ project, labeled = false }: { project: string; labeled?: boolean }) {
-  const { status, copy } = useClipboardCopy()
-  const place = useServerPlace()
-  const machine = machineLabel(place)
-  const where = agentWhere(place)
-  const onClick = () => { void copy(agentInstructions(shareableOrigin(window.location.origin), project, place)) }
-  const icon = status === "copied" ? <CheckIcon aria-hidden="true" /> : status === "failed" ? <XIcon aria-hidden="true" /> : <CopyIcon aria-hidden="true" />
-  const copied = where ? `Copied: paste into your agent ${where}` : "Agent instructions copied"
-  return (
-    <>
-      {labeled
-        ? <Button variant="outline" data-status={status} title={status === "copied" && where ? copied : undefined} onClick={onClick}>
-          {icon}{status === "copied" ? "Copied" : status === "failed" ? "Copy failed" : machine ? `Copy agent instructions for ${machine}` : "Copy agent instructions"}
-        </Button>
-        : <IconButton label={machine ? `Copy Agent Instructions for ${machine}` : "Copy Agent Instructions"}
-          title={status === "failed" ? "Copy failed" : status === "copied" && where ? copied : where ? `Copy Agent Instructions for your agent ${where}` : undefined}
-          tone={status === "copied" ? "success" : status === "failed" ? "destructive" : "default"} data-status={status} icon={icon} onClick={onClick} />}
-      <span className="visually-hidden" role="status">{status === "copied" ? copied : status === "failed" ? "Copy failed" : ""}</span>
-    </>
-  )
+// CopyWalkthroughPrompt copies the prompt that teaches an agent to prepare
+// and publish a walkthrough to this zero (decisions 0049, 0202): an icon in
+// the view header, or a labeled button in the empty list.
+function CopyWalkthroughPrompt({ project, labeled = false }: { project: string; labeled?: boolean }) {
+  return <CopyPrompt labeled={labeled} text={(place) => agentInstructions(shareableOrigin(window.location.origin), project, place)}
+    purpose={(where) => `teach your agent${where ? ` ${where}` : ""} to publish walkthroughs`} />
 }
 
 interface ListProps {
@@ -141,6 +123,7 @@ function useListTime(active: boolean) {
 
 function WalkthroughList({ session, project, onOpened, shown }: ListProps) {
   const { error, refresh, result } = session.list
+  const where = agentWhere(useServerPlace())
   const entries = useMemo(() => result ?? [], [result])
   const now = useListTime(shown && entries.length > 0)
   const open = (index: number) => {
@@ -152,20 +135,20 @@ function WalkthroughList({ session, project, onOpened, shown }: ListProps) {
   const { container, tabIndex, setFocused, onKeyDown } = useRovingRows(entries.length, -1, open)
   if (error && !result) {
     return (
-      <div className="walkthroughs-message">
+      <div className="sidebar-message">
         <StatusMessage tone="error" role="alert">{error}</StatusMessage>
         <Button variant="outline" onClick={refresh}>Retry</Button>
       </div>
     )
   }
-  if (!result) return <div className="walkthroughs-message"><StatusMessage>Loading walkthroughs…</StatusMessage></div>
+  if (!result) return <div className="sidebar-message"><StatusMessage>Loading walkthroughs…</StatusMessage></div>
   if (entries.length === 0) {
     return (
-      <div className="walkthroughs-message">
+      <div className="sidebar-message">
         {error && <StatusMessage tone="error" role="alert">{error}</StatusMessage>}
         <StatusMessage>No walkthroughs for this project yet.</StatusMessage>
-        <StatusMessage>Ask an agent to explain a change or feature as a walkthrough. Paste these instructions into it first.</StatusMessage>
-        <CopyInstructions project={project} labeled />
+        <StatusMessage>Copy the prompt into your agent{where ? ` ${where}` : ""}, then ask it to explain a change or feature.</StatusMessage>
+        <CopyWalkthroughPrompt project={project} labeled />
       </div>
     )
   }
@@ -207,7 +190,7 @@ function WalkthroughDetailView({ context, session, onOpened }: DetailProps) {
   const { detail } = session
   if (detail.kind === "missing") {
     return (
-      <div className="walkthroughs-message">
+      <div className="sidebar-message">
         <StatusMessage>This walkthrough was deleted.</StatusMessage>
         <Button variant="outline" onClick={session.close}>All Walkthroughs</Button>
       </div>
@@ -215,13 +198,13 @@ function WalkthroughDetailView({ context, session, onOpened }: DetailProps) {
   }
   if (detail.kind === "error") {
     return (
-      <div className="walkthroughs-message">
+      <div className="sidebar-message">
         <StatusMessage tone="error" role="alert">{detail.message}</StatusMessage>
         <Button variant="outline" onClick={session.retry}>Retry</Button>
       </div>
     )
   }
-  if (detail.kind !== "ready") return <div className="walkthroughs-message"><StatusMessage>Loading walkthrough…</StatusMessage></div>
+  if (detail.kind !== "ready") return <div className="sidebar-message"><StatusMessage>Loading walkthrough…</StatusMessage></div>
   return <StepList key={detail.walkthrough.id} walkthrough={detail.walkthrough} context={context} session={session} onOpened={onOpened} />
 }
 

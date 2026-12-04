@@ -1,6 +1,6 @@
 # 0049: Copyable agent instructions for walkthroughs
 
-- Status: Accepted; CLI publish added by [0065](0065-walkthrough-publish-cli.md)
+- Status: Accepted; CLI publish added by [0065](0065-walkthrough-publish-cli.md); label revised by [0202](0202-one-vocabulary-for-agent-prompts.md)
 - Date: 2026-10-27
 - Extends: [0047](0047-walkthroughs.md)
 

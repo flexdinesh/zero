@@ -21,6 +21,26 @@
   font-weight: 500;
 }
 
+/* A sidebar view's message: empty, loading, and failed states, then their
+   action, one muted column on the views' text inset (decision 0202). */
+.sidebar-message {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  line-height: var(--text-xs--line-height);
+}
+
+.sidebar-message p {
+  margin: 0;
+}
+
+.sidebar-message code {
+  font-family: var(--font-mono);
+}
+
 .explorer-header > span {
   min-width: 0;
   flex: 1;
