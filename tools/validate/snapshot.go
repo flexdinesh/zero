@@ -333,13 +333,14 @@ func selected(group, name string) bool {
 	}
 	// browser takes the desktop app's guest page script, which its tests run
 	// in a stand-in page (decision 0177); desktop takes the guest fixture its
-	// end-to-end tests serve (decision 0180).
+	// end-to-end tests serve (decision 0180). go takes the agent skills,
+	// whose samples and labels its tests check against the CLI.
 	prefixes := map[string][]string{
 		"repo":           {"apps/zero/", "apps/desktop/", "tools/", "packages/contracts/"},
 		"web-static":     {"apps/web/", "packages/contracts/"},
 		"tooling-static": {"scripts/", "tests/", "packages/contracts/"},
 		"site-static":    {"apps/site/"},
-		"go":             {"apps/zero/", "tools/", "testdata/", "apps/web/", "packages/contracts/"},
+		"go":             {"apps/zero/", "tools/", "testdata/", "apps/web/", "packages/contracts/", "skills/"},
 		"frontend":       {"apps/web/", "testdata/", "packages/contracts/"},
 		"tooling":        {"scripts/", "tests/", "tools/validate/", "testdata/"},
 		"docs":           {"apps/site/"},

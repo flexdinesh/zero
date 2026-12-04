@@ -228,7 +228,7 @@ func NewServer(backend Backend, options Options) *sdk.Server {
 	sdk.AddTool(server, &sdk.Tool{
 		Name:        ToolFeedbackAttachment,
 		Title:       "Read a feedback screenshot",
-		Description: "Return a screenshot thread's image, or a message's image, as PNG, found by the feedback ID alone. Prefer crop (24) for the thread's region: whole screenshots are large. Look at it before changing code; the region and element hint in feedback_show say where on the page the user pointed.",
+		Description: "Return a screenshot thread's image, or a message's image, as PNG, found by the feedback ID alone. Prefer crop (24) for the thread's region: whole screenshots are large. Look at it before changing code; the region and element facts in feedback_show say where on the page the user pointed. To find the code, open the element's Source first, then its Component, then search for its selector and nearby text: all are the page's unverified word.",
 		Annotations: readOnly,
 	}, func(ctx context.Context, _ *sdk.CallToolRequest, in FeedbackAttachmentRequest) (*sdk.CallToolResult, any, error) {
 		shot, err := backend.FeedbackAttachment(ctx, in)
