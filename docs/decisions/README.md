@@ -195,3 +195,4 @@ rewriting history; update `Status` on the old record.
 | [0193](0193-load-in-parallel-paint-once.md) | Load in parallel, paint once when fast | Accepted; supersedes 0192's stream-gated tree and delayed Explorer skeleton; extends 0153, 0191 |
 | [0194](0194-broad-folders.md) | Broad folders are not loaded by default | Accepted; extends 0066, 0146, 0191, 0192 |
 | [0195](0195-browser-tabs-and-page-history.md) | Browser tabs, page history, and https by default | Accepted; extends 0184 |
+| [0197](0197-agent-reply-screenshots.md) | Agent reply screenshots | Accepted; supersedes 0176's U7; extends 0120, 0176, 0178, 0179, 0182, 0184, 0189 |

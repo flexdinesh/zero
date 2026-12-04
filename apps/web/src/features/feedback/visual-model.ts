@@ -1,4 +1,4 @@
-import type { FeedbackColorScheme, FeedbackElement, FeedbackElementPair, FeedbackPage, FeedbackRect, FeedbackThread, FeedbackVisual } from "@zero/contracts"
+import type { FeedbackAttachment, FeedbackColorScheme, FeedbackElement, FeedbackElementPair, FeedbackPage, FeedbackRect, FeedbackThread, FeedbackVisual } from "@zero/contracts"
 import { clipToBounds, cssToImage, frameSize, imageToCSS, regionClip, toImage, type Size } from "./visual-geometry.ts"
 
 // Pure model of visual feedback threads (decision 0176): how a screenshot
@@ -102,7 +102,21 @@ export function elementDetails(element: FeedbackElement): ElementDetail[] {
   return details
 }
 
-// attachmentURL is where a visual thread's screenshot is read.
+// ReplyImage is a message's stored image: what a thread's stage can show
+// beside its screenshot (decision 0197).
+export interface ReplyImage {
+  message: number
+  attachment: FeedbackAttachment
+}
+
+// replyImages lists the messages of thread whose images are stored, oldest
+// first.
+export function replyImages(thread: FeedbackThread): ReplyImage[] {
+  return thread.messages.flatMap((message) => message.image?.available ? [{ message: message.number, attachment: message.image.attachment }] : [])
+}
+
+// attachmentURL is where a visual thread's screenshot, or a message's
+// image, is read.
 export function attachmentURL(project: string, feedbackId: string, attachment: string): string {
   return `/api/feedback-attachment?${new URLSearchParams({ project, id: feedbackId, attachment }).toString()}`
 }

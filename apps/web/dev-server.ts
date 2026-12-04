@@ -395,7 +395,7 @@ function isMockStatus(value: unknown): value is FeedbackStatus {
 // checkout's branch's feedback; listed summarizes other branches', which read
 // as empty until written. Locations stay as written; the server resolves them.
 // attachments seeds screenshots by attachment id; uploads join them when a
-// visual thread takes them (decision 0176). The mock is the project's own
+// visual thread or a message takes them (decisions 0176, 0197). The mock is the project's own
 // host, so loopback pages read as the project's.
 export function mockFeedbackStore(
   current: Feedback,
@@ -538,6 +538,8 @@ export function mockFeedbackStore(
     const status = isMockStatus(draft.status) ? draft.status : undefined
     const author = draft.author === "agent" ? "agent" : "user"
     if (!body && !status) return invalidFeedback(["body: is empty and no status is set"])
+    const attachment = typeof draft.attachment === "string" && draft.attachment ? staged.get(draft.attachment) : undefined
+    if (typeof draft.attachment === "string" && draft.attachment && !attachment) return invalidFeedback(["attachment: is not an upload of this repository, or it expired after 1 hour"])
     const existing = id ? find(id, project) : null
     if (!existing) return unavailable(id)
     const target = existing.threads.find((thread) => thread.number === draft.thread)
@@ -547,8 +549,9 @@ export function mockFeedbackStore(
     const next = status ?? (reopen ? "open" : target.status)
     const message = {
       number: target.messages.length + 1, author, ...(typeof draft.name === "string" && draft.name ? { name: draft.name } : {}),
-      body, bodyHTML: mockBodyHTML(body), ...(status ? { status } : {}), createdAt: time,
+      body, bodyHTML: mockBodyHTML(body), ...(status ? { status } : {}), ...(attachment ? { image: { attachment, available: true } } : {}), createdAt: time,
     } satisfies FeedbackThread["messages"][number]
+    if (attachment) staged.delete(attachment.id)
     const updated: FeedbackThread = { ...target, status: next, messages: [...target.messages, message], updatedAt: time }
     const thread = { ...updated, awaiting: awaitingOf(updated) }
     save({ ...existing, threads: existing.threads.map((entry) => entry.number === thread.number ? thread : entry), updatedAt: time })
@@ -577,7 +580,9 @@ export function mockFeedbackStore(
           return upload(bytes)
         case "GET /feedback-attachment": {
           const image = images.get(params.get("attachment") ?? "")
-          const known = find(id, project)?.threads.some((thread) => thread.visual?.available && thread.visual.attachment.id === params.get("attachment"))
+          const wanted = params.get("attachment")
+          const known = find(id, project)?.threads.some((thread) => (thread.visual?.available && thread.visual.attachment.id === wanted)
+            || thread.messages.some((message) => message.image?.available && message.image.attachment.id === wanted))
           return image && known ? { status: 200, body: "", bytes: image, contentType: "image/png" } : unavailable(id)
         }
         case "POST /feedback-messages": {

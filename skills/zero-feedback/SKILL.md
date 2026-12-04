@@ -13,7 +13,9 @@ Zero's configuration and data paths keep their canonical names.
 If your tools include Zero's MCP tools (`feedback_show`, `feedback_reply`,
 `feedback_comment`, `feedback_list`, `feedback_attachment`), prefer them:
 they do what the commands below do, take the same values as arguments, and
-`feedback_attachment` returns the screenshot as an image. Otherwise use the
+`feedback_attachment` returns the screenshot as an image. `feedback_reply`
+takes `attach`, the absolute path of a PNG on the machine that serves the
+project. Otherwise use the
 CLI as written here.
 
 Feedback is a set of comment threads a user writes while reviewing code in
@@ -116,6 +118,28 @@ Screenshot: zero feedback attachment fb-3k2q8m at-7hq2mx4kpa [--crop -o region.p
 
 Agents cannot start screenshot threads; reply to them as to any thread.
 
+#### Show the fix
+
+After fixing a screenshot thread, capture the same region of the page again
+and attach it to your reply, so the user sees before and after side by side
+without reloading anything:
+
+```sh
+zero feedback reply fb-3k2q8m 5 -m "Save now sits inside the card padding." --attach after.png --resolve
+```
+
+- Capture the page as the thread's `Page` line describes it (URL, viewport,
+  scale, scheme) and crop to the region plus a margin, as
+  `attachment --crop` does. Only attach what you actually rendered; never
+  edit or fake an image.
+- PNG only, at most 8 MiB, one image per reply; zero strips its metadata.
+  Code threads take `--attach` too.
+- Replies with an image print `Image: zero feedback attachment <id> <at>
+  [-o image.png]` in `show`, and `messages[].image` in `--json`, with the
+  file in `image.attachment.path` and `image.available`. Another agent
+  reads it with `zero feedback attachment`, without `--crop`: a reply's
+  image has no region.
+
 ## 2. Work through the threads
 
 For each thread awaiting you, in order:
@@ -138,8 +162,9 @@ zero feedback reply fb-3k2q8m 1 -m "Moved the greeting to \`greeting\` in code/m
 
 `-m -` reads the message from standard input, for long or multi-line
 replies. `--name NAME` signs your messages (`agent (NAME)`); use it when
-several agents work on one branch. `--json` prints the updated thread.
-zero prints `replied to thread 1 (resolved)`.
+several agents work on one branch. `--attach after.png` shows a PNG with
+the reply (see "Show the fix"). `--json` prints the updated thread. zero
+prints `replied to thread 1 (resolved)`.
 
 Good replies are short and concrete:
 

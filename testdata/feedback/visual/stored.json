@@ -173,6 +173,14 @@
           "name": "claude",
           "body": "Added a \"New project\" button to the empty state.",
           "status": "resolved",
+          "image": {
+            "id": "at-w6h4t9b2nf",
+            "mediaType": "image/png",
+            "width": 480,
+            "height": 160,
+            "bytes": 18950,
+            "sha256": "9d2f4b6a8c0e1d3f5a7b9c1e3d5f7a9b0c2e4d6f8a1b3c5e7d9f0a2c4e6b8d1f"
+          },
           "createdAt": "2026-11-18T10:20:00Z"
         }
       ],

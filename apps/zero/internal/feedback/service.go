@@ -56,13 +56,15 @@ type NewThread struct {
 }
 
 // NewMessage is a reply, a status change, or both, to thread Thread. A user
-// message without a status reopens a closed thread.
+// message without a status reopens a closed thread. Image is a live
+// upload's ID and metadata (Store.Staged) to attach (decision 0197).
 type NewMessage struct {
 	Thread int
 	Author string
 	Name   string
 	Body   string
 	Status string
+	Image  *Attachment
 }
 
 // List returns a repository's feedback, most recently updated first.
@@ -106,7 +108,7 @@ func (s *Service) AddThread(target Target, thread NewThread) (Feedback, Thread, 
 			return fmt.Errorf("%w: feedback %s has %d threads, the most it may hold", ErrFull, f.ID, MaxThreads)
 		}
 		if thread.Visual != nil {
-			if err := s.store.adopt(f, thread.Visual.Attachment.ID, now); err != nil {
+			if err := s.store.adopt(f, thread.Visual.Attachment.ID, "visual.attachment", now); err != nil {
 				return err
 			}
 		}
@@ -136,8 +138,10 @@ func (s *Service) AddThread(target Target, thread NewThread) (Feedback, Thread, 
 
 // AddMessage adds a message to a thread of repository's feedback id and
 // applies its status: a given status is set (open reopens); a user message
-// without one reopens a closed thread and records that it did. A thread the
-// feedback lacks is a Problems error.
+// without one reopens a closed thread and records that it did. A message's
+// image moves into the feedback as a visual thread's upload does
+// (Store.adopt). A thread the feedback lacks, or an upload that is gone, is
+// a Problems error.
 func (s *Service) AddMessage(repository, id, project string, message NewMessage) (Feedback, Thread, error) {
 	now := s.now().UTC()
 	var changed Thread
@@ -150,6 +154,11 @@ func (s *Service) AddMessage(repository, id, project string, message NewMessage)
 		if len(thread.Messages) >= MaxMessages {
 			return fmt.Errorf("%w: thread %d has %d messages, the most it may hold", ErrFull, thread.Number, MaxMessages)
 		}
+		if message.Image != nil {
+			if err := s.store.adopt(f, message.Image.ID, "attachment", now); err != nil {
+				return err
+			}
+		}
 		status := message.Status
 		if status == "" && message.Author == AuthorUser && thread.Status != StatusOpen {
 			status = StatusOpen
@@ -157,7 +166,7 @@ func (s *Service) AddMessage(repository, id, project string, message NewMessage)
 		if status != "" {
 			thread.Status = status
 		}
-		thread.Messages = append(thread.Messages, Message{Number: len(thread.Messages) + 1, Author: message.Author, Name: message.Name, Body: message.Body, Status: status, CreatedAt: now})
+		thread.Messages = append(thread.Messages, Message{Number: len(thread.Messages) + 1, Author: message.Author, Name: message.Name, Body: message.Body, Status: status, Image: message.Image, CreatedAt: now})
 		thread.UpdatedAt = now
 		f.Project = project
 		f.UpdatedAt = now
@@ -171,7 +180,7 @@ func (s *Service) AddMessage(repository, id, project string, message NewMessage)
 }
 
 // DeleteThread removes a thread of repository's feedback id, and its
-// attachment; its number is never reused. A thread the feedback lacks is a
+// attachments; its number is never reused. A thread the feedback lacks is a
 // Problems error.
 func (s *Service) DeleteThread(repository, id string, number int) (Feedback, error) {
 	now := s.now().UTC()
@@ -186,9 +195,13 @@ func (s *Service) DeleteThread(repository, id string, number int) (Feedback, err
 		f.UpdatedAt = now
 		return nil
 	})
-	if err == nil && removed.Visual != nil && ValidAttachmentID(removed.Visual.Attachment.ID) {
-		// No thread names it now; a sweep removes it if this fails.
-		_ = os.Remove(s.store.AttachmentFile(repository, id, removed.Visual.Attachment.ID))
+	if err == nil {
+		for _, attachment := range removed.attachments() {
+			if ValidAttachmentID(attachment.ID) {
+				// No thread names it now; a sweep removes it if this fails.
+				_ = os.Remove(s.store.AttachmentFile(repository, id, attachment.ID))
+			}
+		}
 	}
 	return stored, err
 }
@@ -200,7 +213,7 @@ type Upload struct {
 }
 
 // Stage checks and cleans a PNG (CleanPNG) and stages it for repository's
-// next visual thread. Errors wrap ErrInvalidImage for an image zero does not
+// next visual thread or message image. Errors wrap ErrInvalidImage for an image zero does not
 // store.
 func (s *Service) Stage(repository string, data []byte) (Upload, error) {
 	if len(data) > MaxAttachmentBytes {
@@ -233,19 +246,14 @@ func (s *Service) HasAttachment(repository, id, attachment string) bool {
 }
 
 // AttachmentFile returns the file of the attachment a thread of feedback f
-// names, with its metadata, or ErrNotFound when no thread names it or its
-// file is gone.
+// names, as its screenshot or a message's image, with its metadata, or
+// ErrNotFound when no thread names it or its file is gone.
 func (s *Service) AttachmentFile(f Feedback, attachment string) (string, Attachment, error) {
-	for _, thread := range f.Threads {
-		if thread.Visual == nil || thread.Visual.Attachment.ID != attachment {
-			continue
-		}
-		if !s.store.HasAttachment(f.Repository, f.ID, attachment) {
-			break
-		}
-		return s.store.AttachmentFile(f.Repository, f.ID, attachment), thread.Visual.Attachment, nil
+	metadata, ok := f.Attachment(attachment)
+	if !ok || !s.store.HasAttachment(f.Repository, f.ID, attachment) {
+		return "", Attachment{}, ErrNotFound
 	}
-	return "", Attachment{}, ErrNotFound
+	return s.store.AttachmentFile(f.Repository, f.ID, attachment), metadata, nil
 }
 
 // newAttachmentID is at- and ten random lowercase base32 characters.

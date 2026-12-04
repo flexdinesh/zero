@@ -274,8 +274,8 @@ export function isFeedbackAttachment(value: unknown): value is FeedbackAttachmen
 }
 
 // FeedbackUpload is POST /api/feedback-attachments: an image staged for the
-// project's repository until ExpiresAt (an RFC 3339 time) or a thread takes
-// it.
+// project's repository until ExpiresAt (an RFC 3339 time) or a thread or a
+// message takes it.
 export interface FeedbackUpload {
   id: string
   mediaType: string
@@ -339,9 +339,23 @@ export function isFeedbackLocation(value: unknown): value is FeedbackLocation {
     && (value.lines === undefined || isArrayOf(value.lines, isNumber))
 }
 
+// FeedbackImage is a message's attached screenshot (decision 0197).
+// Available is false once it is gone (evicted or its file missing).
+export interface FeedbackImage {
+  attachment: FeedbackAttachment
+  available: boolean
+}
+
+export function isFeedbackImage(value: unknown): value is FeedbackImage {
+  return isRecord(value)
+    && isFeedbackAttachment(value.attachment)
+    && isBoolean(value.available)
+}
+
 // FeedbackMessage is one message of a thread. Number counts from 1 within
 // the thread. Name is the agent's own name, when it gave one. Status is the
-// status this message set, absent when it set none.
+// status this message set, absent when it set none. Image is the
+// screenshot attached to it, absent when it has none (decision 0197).
 export interface FeedbackMessage {
   number: number
   author: FeedbackAuthor
@@ -349,6 +363,7 @@ export interface FeedbackMessage {
   body: string
   bodyHTML: string
   status?: FeedbackStatus
+  image?: FeedbackImage
   // createdAt is an RFC 3339 time.
   createdAt: string
 }
@@ -361,6 +376,7 @@ export function isFeedbackMessage(value: unknown): value is FeedbackMessage {
     && isString(value.body)
     && isString(value.bodyHTML)
     && (value.status === undefined || isFeedbackStatus(value.status))
+    && (value.image === undefined || isFeedbackImage(value.image))
     && isString(value.createdAt)
 }
 

@@ -6,7 +6,7 @@ import { isFeedback, type Feedback, type FeedbackPage } from "@zero/contracts"
 import { feedbackMarkdown, threadPrompt } from "./feedback-model.ts"
 import {
   attachmentURL, canOpenPage, elementDetails, elementDraft, elementLabel, isLoopback, isVisualThread, pageAddress, pageOpener, pageWhere, planVisual,
-  visualPlace, type VisualThread,
+  replyImages, visualPlace, type VisualThread,
 } from "./visual-model.ts"
 
 async function repositoryFile(path: string): Promise<string> {
@@ -231,4 +231,18 @@ test("element facts print as the CLI's lines, each in code spans, and an element
   assert.ok(lines.includes("Source: `src/a.tsx:3`"))
   assert.ok(lines.includes("Selected text: `` a `tick` ``"))
   assert.ok(!lines.some((line) => line.startsWith("Attributes") || line.startsWith("Styles") || line.startsWith("Component")))
+})
+
+test("a thread's stage lists the stored images of its messages (decision 0197)", async () => {
+  const feedback = await visualFixture()
+  // Thread 6's reply image is not stored, so its stage has none.
+  assert.deepEqual(replyImages(visual(feedback, 6)), [])
+  const thread = visual(feedback, 5)
+  const attachment = { id: "at-r7k3m2x5qa", mediaType: "image/png", width: 468, height: 144, bytes: 1, sha256: "a" }
+  const replied: VisualThread = {
+    ...thread,
+    messages: [...thread.messages, { number: 2, author: "agent", body: "Fixed.", bodyHTML: "<p>Fixed.</p>\n", image: { attachment, available: true }, createdAt: "2026-11-20T09:00:00Z" }],
+  }
+  assert.deepEqual(replyImages(replied), [{ message: 2, attachment }])
+  assert.ok(threadPrompt(feedback, replied).includes("Fixed.\nImage: zero feedback attachment fb-3k2q8m at-r7k3m2x5qa [-o image.png]\n"))
 })

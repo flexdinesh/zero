@@ -326,8 +326,8 @@ func checkLine(add addProblem, field, text string, limit int, unit string) {
 	}
 }
 
-// staleUpload is the problem of an attachment that is not a live upload.
-const staleUpload = "is not an upload of this repository, or it expired after 1 hour"
+// StaleUpload is the problem of an attachment that is not a live upload.
+const StaleUpload = "is not an upload of this repository, or it expired after 1 hour"
 
 // CheckVisualImage checks a normalized visual draft against the upload it
 // names: image is the upload's metadata, nil when the repository has none,
@@ -342,7 +342,7 @@ func CheckVisualImage(visual VisualDraft, image *Attachment, live bool) Problems
 	var problems Problems
 	add := collector(&problems)
 	if !live {
-		add("visual.attachment", staleUpload)
+		add("visual.attachment", StaleUpload)
 	}
 	if image == nil {
 		return problems

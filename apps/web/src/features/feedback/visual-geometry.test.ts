@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import test from "node:test"
 
-import { clipToBounds, cssToImage, expand, fraction, frameSize, imageToCSS, regionClip, thumbnail, toImage } from "./visual-geometry.ts"
+import { clipToBounds, cropView, cssToImage, expand, fraction, frameSize, imageToCSS, regionClip, thumbnail, toImage } from "./visual-geometry.ts"
 
 // testdata/feedback/visual/README.md: 1440×900 CSS px at 2× is a
 // 2880×1800 frame; the kept clip is 1114,544 612×288; the button is image
@@ -53,4 +53,19 @@ test("thumbnails keep their box's aspect, center on the rectangle, and stay insi
   assert.ok(Math.abs(view.left - (-90 / 432) * 100) < 1e-9)
   const corner = thumbnail({ x: 0, y: 0, width: 10, height: 10 }, { width: 1000, height: 1000 }, 1, 5)
   assert.deepEqual(corner, { width: 5000, height: 5000, left: 0, top: 0 })
+})
+
+test("a crop view fills its box with exactly the rectangle (decision 0197)", () => {
+  // The README's button plus Copy crop's 24 px: image 72,72 468×144.
+  const area = expand(buttonImage, 24, { width: 612, height: 288 })
+  assert.deepEqual(area, { x: 72, y: 72, width: 468, height: 144 })
+  const view = cropView(area, { width: 612, height: 288 })
+  assert.equal(view.aspect, 468 / 144)
+  assert.equal(view.width, (612 / 468) * 100)
+  assert.equal(view.height, 200)
+  assert.equal(view.left, (-72 / 468) * 100)
+  assert.equal(view.top, -50)
+  // The whole image is the whole box.
+  const whole = cropView({ x: 0, y: 0, width: 612, height: 288 }, { width: 612, height: 288 })
+  assert.deepEqual([whole.aspect, whole.width, whole.height, whole.left + 0, whole.top + 0], [612 / 288, 100, 100, 0, 0])
 })

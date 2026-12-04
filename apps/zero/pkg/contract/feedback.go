@@ -194,8 +194,8 @@ type FeedbackAttachment struct {
 }
 
 // FeedbackUpload is POST /api/feedback-attachments: an image staged for the
-// project's repository until ExpiresAt (an RFC 3339 time) or a thread takes
-// it.
+// project's repository until ExpiresAt (an RFC 3339 time) or a thread or a
+// message takes it.
 type FeedbackUpload struct {
 	ID        string `json:"id"`
 	MediaType string `json:"mediaType"`
@@ -230,9 +230,17 @@ type FeedbackLocation struct {
 	Lines []int               `json:"lines,omitempty"`
 }
 
+// FeedbackImage is a message's attached screenshot (decision 0197).
+// Available is false once it is gone (evicted or its file missing).
+type FeedbackImage struct {
+	Attachment FeedbackAttachment `json:"attachment"`
+	Available  bool               `json:"available"`
+}
+
 // FeedbackMessage is one message of a thread. Number counts from 1 within
 // the thread. Name is the agent's own name, when it gave one. Status is the
-// status this message set, absent when it set none.
+// status this message set, absent when it set none. Image is the
+// screenshot attached to it, absent when it has none (decision 0197).
 type FeedbackMessage struct {
 	Number   int            `json:"number"`
 	Author   FeedbackAuthor `json:"author"`
@@ -240,6 +248,7 @@ type FeedbackMessage struct {
 	Body     string         `json:"body"`
 	BodyHTML string         `json:"bodyHTML"`
 	Status   FeedbackStatus `json:"status,omitempty"`
+	Image    *FeedbackImage `json:"image,omitempty"`
 	// CreatedAt is an RFC 3339 time.
 	CreatedAt string `json:"createdAt"`
 }

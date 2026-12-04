@@ -9,11 +9,12 @@ import { shortHash } from "../../lib/commit-hash.ts"
 import { commitAge, commitDate } from "../source-control/compare.ts"
 import { threadRoute, threadTitle, type ThreadRoute } from "./feedback-model.ts"
 import { FeedbackThreadZone } from "./FeedbackThreadZone.tsx"
+import type { StageImage } from "./MessageImage.tsx"
 import { copyImage, cropPNG } from "./screen-image.ts"
 import type { FeedbackActions, FeedbackSession } from "./use-feedback.ts"
 import { VisualShot } from "./VisualTarget.tsx"
 import { copyMargin, expand } from "./visual-geometry.ts"
-import { attachmentURL, elementDetails, elementLabel, isVisualThread, pageAddress, pageOpener, pageWhere, visualPlace } from "./visual-model.ts"
+import { attachmentURL, elementDetails, elementLabel, isVisualThread, pageAddress, pageOpener, pageWhere, replyImages, visualPlace } from "./visual-model.ts"
 
 interface ScreenThreadTabProps {
   project: string
@@ -101,6 +102,8 @@ function ScreenThread({ actions, feedbackId, navigate, onPin, project, reviewPag
   const canvas = useRef<HTMLDivElement>(null)
   const [failed, setFailed] = useState(false)
   const [scale, setScale] = useState<Scale>("fit")
+  // The stage shows the screenshot, or a reply's image (decision 0197).
+  const [stage, setStage] = useState<StageImage>("screenshot")
   const [copy, setCopy] = useState<"idle" | "copied" | "failed">("idle")
   const [allDetails, setAllDetails] = useState(false)
   const pin = useRef(onPin)
@@ -116,7 +119,7 @@ function ScreenThread({ actions, feedbackId, navigate, onPin, project, reviewPag
     if (scale !== "actual" || !area) return
     const mark = area.querySelector(".visual-mark")
     if (mark instanceof HTMLElement) mark.scrollIntoView({ block: "center", inline: "center" })
-  }, [scale])
+  }, [scale, stage])
   // Writing in the tab keeps it: replies and status changes pin it.
   const zoneActions = useMemo(() => ({
     reply: (number: number, body: string, status?: FeedbackStatus) => actions.reply(number, body, status).then((updated) => {
@@ -129,7 +132,15 @@ function ScreenThread({ actions, feedbackId, navigate, onPin, project, reviewPag
   const { attachment, element, head, page, rect } = visual
   const src = attachmentURL(project, feedbackId, attachment.id)
   const shown = visual.available && !failed
+  // A reply's image shows at the screenshot's scale: the agent captured
+  // the same page again.
   const dsf = page?.viewport.deviceScaleFactor ?? 1
+  const replies = replyImages(thread)
+  const reply = typeof stage === "number" ? replies.find((entry) => entry.message === stage) ?? null : null
+  const showImage = (image: StageImage) => {
+    setStage(image)
+    canvas.current?.focus({ preventScroll: true })
+  }
   const place = visualPlace(visual)
   const opener = useMemo(() => page ? pageOpener(page, reviewPage !== null) : null, [page, reviewPage])
   const where = page ? pageWhere(page) : ""
@@ -153,17 +164,39 @@ function ScreenThread({ actions, feedbackId, navigate, onPin, project, reviewPag
       <div className="screen-tab-layout">
         <section className="screen-tab-stage" aria-label="Screenshot">
           <div className="screen-tab-bar">
-            {shown && (
+            {replies.length > 0 && (
+              <SegmentedControl size="sm" aria-label="Image on the stage">
+                <SegmentedItem pressed={!reply} onClick={() => setStage("screenshot")}>Screenshot</SegmentedItem>
+                {replies.map((entry) => (
+                  <SegmentedItem key={entry.message} pressed={reply?.message === entry.message} onClick={() => setStage(entry.message)}>Reply {entry.message}</SegmentedItem>
+                ))}
+              </SegmentedControl>
+            )}
+            {(shown || reply) && (
               <SegmentedControl size="sm" aria-label="Zoom">
                 <SegmentedItem pressed={scale === "fit"} onClick={() => setScale("fit")}>Fit</SegmentedItem>
                 <SegmentedItem pressed={scale === "actual"} onClick={() => setScale("actual")}>Actual size</SegmentedItem>
               </SegmentedControl>
             )}
             <span className="screen-tab-readout">
-              Region <span className="screen-figure">{rect.width} × {rect.height}</span> of <span className="screen-figure">{attachment.width} × {attachment.height}</span> px
+              {reply
+                ? <>Reply {reply.message} image <span className="screen-figure">{reply.attachment.width} × {reply.attachment.height}</span> px</>
+                : <>Region <span className="screen-figure">{rect.width} × {rect.height}</span> of <span className="screen-figure">{attachment.width} × {attachment.height}</span> px</>}
             </span>
           </div>
-          {shown
+          {reply
+            ? <div ref={canvas} className="screen-tab-canvas" data-scale={scale} tabIndex={0}
+              aria-label={`Image of reply ${reply.message}, ${reply.attachment.width} by ${reply.attachment.height} pixels`}>
+              <div className="screen-tab-frame"
+                style={scale === "fit"
+                  ? { width: `min(100cqw, calc(100cqh * ${reply.attachment.width} / ${reply.attachment.height}))` }
+                  : { width: `${reply.attachment.width / dsf}px`, height: `${reply.attachment.height / dsf}px` }}>
+                <span className="visual-shot" style={{ aspectRatio: `${reply.attachment.width} / ${reply.attachment.height}` }}>
+                  <img className="visual-image" src={attachmentURL(project, feedbackId, reply.attachment.id)} alt="" draggable={false} />
+                </span>
+              </div>
+            </div>
+            : shown
             ? <div ref={canvas} className="screen-tab-canvas" data-scale={scale} tabIndex={0}
               aria-label={`Screenshot of ${place}, ${attachment.width} by ${attachment.height} pixels, region ${rect.width} by ${rect.height} at ${rect.x}, ${rect.y} marked`}>
               <div className="screen-tab-frame"
@@ -222,7 +255,7 @@ function ScreenThread({ actions, feedbackId, navigate, onPin, project, reviewPag
             </dl>
             {(shown || opener) && (
               <div className="visual-actions">
-                {shown && <>
+                {shown && !reply && <>
                   <Button size="sm" variant="outline" data-status={copy} onClick={copyCrop}>
                     {copy === "copied" ? <CheckIcon aria-hidden="true" /> : copy === "failed" ? <XIcon aria-hidden="true" /> : <ClipboardCopyIcon aria-hidden="true" />}
                     {copy === "copied" ? "Copied" : copy === "failed" ? "Copy failed" : "Copy crop"}
@@ -237,7 +270,8 @@ function ScreenThread({ actions, feedbackId, navigate, onPin, project, reviewPag
               </div>
             )}
           </div>
-          <FeedbackThreadZone thread={thread} feedbackId={feedbackId} project={project} actions={zoneActions} navigate={navigate} collapsible={false} />
+          <FeedbackThreadZone thread={thread} feedbackId={feedbackId} project={project} actions={zoneActions} navigate={navigate} collapsible={false}
+            shownImage={reply ? reply.message : "screenshot"} onShowImage={showImage} />
         </aside>
       </div>
     </div>

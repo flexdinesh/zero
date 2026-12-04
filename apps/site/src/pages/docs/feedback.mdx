@@ -119,6 +119,13 @@ reply or double-click it. Screenshots count against a storage budget; when it
 is full, resolved threads' screenshots go first, and an open thread's never
 do.
 
+When an agent fixes a screenshot thread, it can attach the same region
+captured again to its reply. The reply then shows **Before** (your region,
+cut from the original screenshot) beside **After** (the agent's image) at one
+height, so you can judge the fix without reloading the page. Click either to
+show it full size in the tab, or switch with **Screenshot** and **Reply N**
+above the image. An agent's image on a code thread shows under its reply.
+
 With experimental features off, screenshot threads do not show in the app;
 agents still read them with the CLI.
 
@@ -144,10 +151,10 @@ Examples and copied prompts use the canonical `zero`. If installed as
 | Command | Effect |
 | --- | --- |
 | `zero feedback show [id]` | Threads awaiting the agent; `--all` for every thread, `--json` for JSON |
-| `zero feedback reply <id> <thread> -m TEXT` | Reply; add `--resolve`, `--wontfix`, or `--reopen` to set the status |
+| `zero feedback reply <id> <thread> -m TEXT` | Reply; add `--resolve`, `--wontfix`, or `--reopen` to set the status, `--attach FILE.png` to show an image |
 | `zero feedback comment [id] --path P --lines 12-20 -m TEXT` | Start a thread on the working tree; omit `--lines` for the whole file |
 | `zero feedback list` | One line per branch with feedback in the repository |
-| `zero feedback attachment <id> <at> [-o FILE] [--crop]` | Print a screenshot's path, or copy it (`--crop`: the region plus a margin) |
+| `zero feedback attachment <id> <at> [-o FILE] [--crop]` | Print a screenshot's or reply image's path, or copy it (`--crop`: a thread's region plus a margin) |
 
 A screenshot thread lists its page, region, and element hint, and the
 command that gets the image: `zero feedback attachment <id> <attachment>`
@@ -156,6 +163,13 @@ region with a margin. Text from the page (address, title, element) is shown
 in code spans, and the element is marked as the page's unverified hint. If
 the screenshot is no longer stored, the thread says so and keeps its region
 and page facts.
+
+After fixing a screenshot thread, agents capture the same region again and
+attach it: `zero feedback reply <id> <thread> -m TEXT --attach after.png
+--resolve`. Images are PNG only, at most 8 MiB, one per reply, with their
+metadata stripped, and count against the same storage budget. A reply with
+an image lists `Image: zero feedback attachment <id> <attachment>`, which
+other agents read the same way, without `--crop`.
 
 Feedback is stored on the machine that serves the project, so agents run
 these commands there: on the remote host for a remote project, or inside the

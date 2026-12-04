@@ -261,14 +261,18 @@ type FeedbackAttachmentRequest struct {
 // FeedbackMessageDraft is POST /api/feedback-messages: a reply to thread
 // Thread of feedback ID, a status change, or both. An empty Body needs a
 // Status. A user reply without a status reopens a closed thread.
+// Attachment is an upload staged for the project's repository (POST
+// /api/feedback-attachments) to attach as the message's image (decision
+// 0197).
 type FeedbackMessageDraft struct {
-	Project string         `json:"project"`
-	ID      string         `json:"id"`
-	Thread  int            `json:"thread"`
-	Body    string         `json:"body,omitempty"`
-	Status  FeedbackStatus `json:"status,omitempty"`
-	Author  FeedbackAuthor `json:"author,omitempty"`
-	Name    string         `json:"name,omitempty"`
+	Project    string         `json:"project"`
+	ID         string         `json:"id"`
+	Thread     int            `json:"thread"`
+	Body       string         `json:"body,omitempty"`
+	Status     FeedbackStatus `json:"status,omitempty"`
+	Author     FeedbackAuthor `json:"author,omitempty"`
+	Name       string         `json:"name,omitempty"`
+	Attachment string         `json:"attachment,omitempty"`
 }
 
 // FeedbackDeleteRequest is DELETE /api/feedback-threads (Thread set) or

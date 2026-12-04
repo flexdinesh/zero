@@ -70,7 +70,7 @@ func TestStageAndAdoptAnAttachment(t *testing.T) {
 	}
 
 	// An upload taken once is no longer staged.
-	if _, _, err := service.AddThread(Target{Repository: "r", ID: feedback.ID, Project: "/p"}, NewThread{Visual: &Visual{Attachment: image}, Author: AuthorUser, Body: "again"}); err == nil || err.Error() != "invalid feedback: visual.attachment: "+staleUpload {
+	if _, _, err := service.AddThread(Target{Repository: "r", ID: feedback.ID, Project: "/p"}, NewThread{Visual: &Visual{Attachment: image}, Author: AuthorUser, Body: "again"}); err == nil || err.Error() != "invalid feedback: visual.attachment: "+StaleUpload {
 		t.Errorf("adopting an upload twice = %v", err)
 	}
 

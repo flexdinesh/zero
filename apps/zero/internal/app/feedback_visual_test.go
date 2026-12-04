@@ -233,3 +233,55 @@ func TestFeedbackVisualThreadWithoutGitHasNoHead(t *testing.T) {
 		t.Errorf("OpenAttachment = %d bytes of %d; want %d", len(data), size, thread.Visual.Attachment.Bytes)
 	}
 }
+
+func TestFeedbackMessageImages(t *testing.T) {
+	r := newFeedbackRepo(t)
+	ctx := context.Background()
+	thread, err := r.feedback.CreateThread(ctx, r.visualDraft("draft-minimal.json", 1280, 720))
+	if err != nil {
+		t.Fatal(err)
+	}
+	stored, err := r.feedback.Get(ctx, contract.FeedbackRequest{Project: r.root})
+	if err != nil {
+		t.Fatal(err)
+	}
+	reply := contract.FeedbackMessageDraft{Project: r.root, ID: stored.ID, Thread: thread.Number, Body: "Fixed.", Author: contract.FeedbackAuthorAgent}
+
+	for name, test := range map[string]struct{ attachment, want string }{
+		"malformed": {"shot.png", "attachment: must be at- and ten lowercase letters or digits, such as at-7hq2mx4kpa"},
+		"unknown":   {"at-zzzzzzzzzz", "attachment: is not an upload of this repository, or it expired after 1 hour"},
+	} {
+		draft := reply
+		draft.Attachment = test.attachment
+		if got := problemLines(t, func() error { _, err := r.feedback.PostMessage(ctx, draft); return err }()); !reflect.DeepEqual(got, []string{test.want}) {
+			t.Errorf("%s attachment = %q, want %q", name, got, test.want)
+		}
+	}
+
+	upload, err := r.feedback.UploadAttachment(r.root, encodePNG(t, 40, 20))
+	if err != nil {
+		t.Fatal(err)
+	}
+	draft := reply
+	draft.Attachment = upload.ID
+	replied, err := r.feedback.PostMessage(ctx, draft)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := &contract.FeedbackImage{Attachment: contract.FeedbackAttachment{ID: upload.ID, MediaType: upload.MediaType, Width: 40, Height: 20, Bytes: upload.Bytes, SHA256: upload.SHA256}, Available: true}
+	if got := replied.Messages[1].Image; !reflect.DeepEqual(got, want) {
+		t.Fatalf("reply image = %+v, want %+v", got, want)
+	}
+	// Any transport reads it as a thread's screenshot is read.
+	name, err := r.feedback.AttachmentPath(contract.FeedbackAttachmentRequest{Project: r.root, ID: stored.ID, Attachment: upload.ID})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Remove(name); err != nil {
+		t.Fatal(err)
+	}
+	read, err := r.feedback.Get(ctx, contract.FeedbackRequest{Project: r.root, ID: stored.ID})
+	if err != nil || read.Threads[0].Messages[1].Image == nil || read.Threads[0].Messages[1].Image.Available || !read.Threads[0].Visual.Available {
+		t.Errorf("after the image's file is gone = %+v, %v; want it not available, the screenshot still", read.Threads[0].Messages, err)
+	}
+}

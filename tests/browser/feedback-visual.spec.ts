@@ -17,6 +17,8 @@ test.use({ seed: gitFixtureRoot })
 
 // The contract fixture's screenshot: 612 × 288.
 const screenshot = readFileSync(path.join(import.meta.dirname, "../../testdata/api/default/feedback-attachment.png"))
+// The fixed region captured again: 468 × 144 (decision 0197).
+const afterShot = readFileSync(path.join(import.meta.dirname, "../../testdata/api/default/feedback-reply.png"))
 
 interface Live {
   root: string
@@ -180,4 +182,57 @@ test("a screen tab shows the agent's reply beside the stored screenshot, and key
   await expect(main.getByText(`Thread ${other} was deleted.`)).toBeVisible()
   await main.getByRole("button", { name: "Close tab" }).click()
   await expect(screenTabButton(page, id, other)).toHaveCount(0)
+})
+
+test("an agent's reply image reads as before and after, and either goes on the stage", async ({ page, request, live }, testInfo) => {
+  test.setTimeout(60_000)
+  await experimentalDesktop(page)
+  const project = encodeURIComponent(live.root)
+  const shot = await startVisual(request, live, "Save overlaps the card edge.")
+  const id = await feedbackId(request, live)
+  const upload = await request.post(`${live.origin}/api/feedback-attachments?project=${project}`, {
+    data: afterShot, headers: { "Content-Type": "image/png", Origin: live.origin },
+  })
+  expect(upload.ok()).toBe(true)
+  const { id: attachment }: { id: string } = await upload.json()
+  const answered = await request.post(`${live.origin}/api/feedback-messages`, {
+    data: { project: live.root, id, thread: shot, body: "Moved Save inside the card padding.", status: "resolved", author: "agent", attachment },
+    headers: { Origin: live.origin },
+  })
+  expect(answered.ok()).toBe(true)
+
+  await page.goto(`${live.origin}/view?project=${project}&fb=${id}&thread=${shot}`)
+  const main = page.getByRole("main")
+  const pair = main.getByRole("figure", { name: "Before and after" })
+  const before = pair.getByRole("button", { name: /^Before: show the thread's region/ })
+  const after = pair.getByRole("button", { name: /^After: show the image of message 2/ })
+  await expect(before).toHaveAttribute("aria-pressed", "true")
+  await expect(after).toHaveAttribute("aria-pressed", "false")
+  await expect(pair.locator("img.feedback-image-picture")).toHaveJSProperty("naturalWidth", 468)
+  // Both frames share one height.
+  const heights = await pair.locator(".feedback-image-frame").evaluateAll((frames) => frames.map((frame) => Math.round(frame.getBoundingClientRect().height)))
+  expect(heights).toHaveLength(2)
+  expect(Math.abs((heights[0] ?? 0) - (heights[1] ?? 0))).toBeLessThanOrEqual(1)
+  await page.screenshot({ path: testInfo.outputPath("reply-pair.png") })
+
+  // After goes on the stage, at the screenshot's scale; Screenshot comes back.
+  const stage = main.getByRole("region", { name: "Screenshot" })
+  await after.click()
+  await expect(after).toHaveAttribute("aria-pressed", "true")
+  await expect(stage.getByRole("button", { name: "Reply 2" })).toHaveAttribute("aria-pressed", "true")
+  await expect(stage.locator("img.visual-image")).toHaveJSProperty("naturalWidth", 468)
+  await expect(stage.locator(".visual-mark")).toHaveCount(0)
+  await expect(stage.getByText("Reply 2 image 468 × 144 px")).toBeVisible()
+  await expect(main.getByRole("button", { name: "Copy crop" })).toHaveCount(0)
+  await page.screenshot({ path: testInfo.outputPath("reply-on-stage.png") })
+  await stage.getByRole("button", { name: "Actual size" }).click()
+  await expect.poll(() => stage.locator("img.visual-image").evaluate((element) => Math.round(element.getBoundingClientRect().width))).toBe(468)
+  await stage.getByRole("button", { name: "Screenshot", exact: true }).click()
+  await expect(before).toHaveAttribute("aria-pressed", "true")
+  await expect(stage.locator(".visual-mark")).toHaveCount(1)
+
+  // Any client reads the reply's image as it reads a screenshot.
+  const file = await request.get(`${live.origin}/api/feedback-attachment?project=${project}&id=${id}&attachment=${attachment}`)
+  expect(file.ok()).toBe(true)
+  expect(file.headers()["content-type"]).toBe("image/png")
 })
