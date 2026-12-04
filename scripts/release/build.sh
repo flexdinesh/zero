@@ -16,6 +16,9 @@ trap 'rm -rf "$stage"' EXIT
 mkdir "$stage/assets"
 git clone --quiet --shared --no-checkout . "$stage/src"
 git -C "$stage/src" checkout --quiet --detach "$commit"
+# Tools reached through mise shims now see the same committed configuration
+# in the private checkout. Scope trust to this build process.
+export MISE_TRUSTED_CONFIG_PATHS="$stage/src"
 cd "$stage/src"
 short=$(git rev-parse --short=12 HEAD)
 

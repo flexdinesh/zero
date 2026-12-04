@@ -64,17 +64,17 @@ type Environment struct {
 // Detect reports how the running zero was installed. A malformed or
 // unreadable ownership record means KindUnknown.
 func Detect(env Environment) Method {
-	switch {
-	case env.InstallMethod != "":
-		return Method{Kind: KindManaged, Manager: env.InstallMethod}
-	case env.GoInstall:
-		return Method{Kind: KindGoInstall}
-	}
 	if buildidentity.Channel == "dev" {
 		if owned := ownedMethod(env); owned.Kind == KindBundled {
 			return owned
 		}
 		return Method{Kind: KindDev}
+	}
+	switch {
+	case env.InstallMethod != "":
+		return Method{Kind: KindManaged, Manager: env.InstallMethod}
+	case env.GoInstall:
+		return Method{Kind: KindGoInstall}
 	}
 	if _, ok := ParseRelease(env.Version); !ok {
 		return Method{Kind: KindDev}

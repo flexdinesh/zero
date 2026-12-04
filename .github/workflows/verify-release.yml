@@ -9,7 +9,10 @@ on:
       - .github/workflows/release.yml
       - .github/workflows/verify-release.yml
       - scripts/release/**
-      - scripts/install.sh
+      - scripts/install*.sh
+      - scripts/uninstall.sh
+      - apps/desktop/scripts/packaging-smoke.sh
+      - apps/zero/scripts/dist.sh
       - apps/desktop/scripts/package.sh
       - apps/desktop/mygo.json
       - apps/zero/Dockerfile

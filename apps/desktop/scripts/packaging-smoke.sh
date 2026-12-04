@@ -6,11 +6,13 @@
 # origin and release download fixture supply those archives without egress.
 set -eu
 version=${1:?release version required}
+repo=$(pwd)
 release=$(cd "${2:?release directory required}" && pwd)
 dev_assets=$(cd "${3:?dev directory required}" && pwd)
 export version release dev_assets
 
 work=$(mktemp -d /tmp/zero-install.XXXXXX)
+cd "$work"
 export HOME="$work/home" XDG_CONFIG_HOME="$work/config" XDG_DATA_HOME="$work/data"
 export XDG_RUNTIME_DIR="$work/run" XDG_CACHE_HOME="$work/cache" XDG_STATE_HOME="$work/state"
 export GIT_CONFIG_GLOBAL="$work/gitconfig" DOCKER_HOST="unix://$work/no-docker"
@@ -46,7 +48,7 @@ case "$1" in
 esac
 EOF
 chmod +x "$work/download/curl"
-stable_install() { PATH="$work/download:$PATH" sh scripts/install.sh; }
+stable_install() { PATH="$work/download:$PATH" sh "$repo/scripts/install.sh"; }
 
 # The installer clones the requested ref and asks its mise task for assets.
 # Use the exact dev archives produced by dist, including their embedded CLIs.
@@ -58,7 +60,7 @@ EOF
 git -C "$work/origin" add mise.toml
 git -C "$work/origin" -c user.name=Smoke -c user.email=smoke@example.invalid commit -qm smoke
 git config --global "url.file://$work/origin.insteadOf" https://github.com/flexdinesh/zero.git
-dev_install() { sh scripts/install-dev.sh --ref smoke; }
+dev_install() { sh "$repo/scripts/install-dev.sh" --ref smoke; }
 
 apps="$XDG_DATA_HOME/applications"
 icons="$XDG_DATA_HOME/icons/hicolor/512x512/apps"
@@ -70,7 +72,7 @@ check_install() {
   "$bin/$name" --version | grep -F "$name $expected "
   "$app/$name-app" --version | grep -F "$name-app $expected"
   cmp "$bin/$name" "$app/bin/zero"
-  cmp "apps/desktop/resources/$icon.png" "$icons/$name-app.png"
+  cmp "$repo/apps/desktop/resources/$icon.png" "$icons/$name-app.png"
   grep -Fxq "Name=$title" "$entry"
   grep -Fxq "Exec=$app/$name-app %U" "$entry"
   grep -Fxq "Icon=$name-app" "$entry"
@@ -121,7 +123,7 @@ stable_install
 if "$bin/zero" daemon status; then fail "stable update left its daemon running"; fi
 [ "$(check_daemon zero-dev "$dev_version")" = "$dev_pid" ] || fail "stable update restarted dev"
 
-sh scripts/uninstall.sh
+sh "$repo/scripts/uninstall.sh"
 check_removed zero
 check_install zero-dev "Zero Dev" icon-dev "$dev_version"
 open_project zero-dev
@@ -130,7 +132,7 @@ stable_install
 "$bin/zero" daemon ensure
 stable_pid=$(check_daemon zero "$version")
 "$bin/zero-dev" daemon stop
-sh scripts/uninstall.sh --dev
+sh "$repo/scripts/uninstall.sh" --dev
 check_removed zero-dev
 check_install zero Zero icon "$version"
 open_project zero

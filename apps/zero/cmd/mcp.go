@@ -336,7 +336,7 @@ func (b mcpBackend) projectHint(project string, err error) error {
 	if project != "" {
 		return err
 	}
-	return fmt.Errorf("%w; pass project, the repository's absolute root (or start %s mcp with --project)", err, buildidentity.Name())
+	return fmt.Errorf("%w; pass project, the repository's absolute root (or start %s mcp with --project)", err, b.opts.name)
 }
 
 // walkthroughError lists a rejected draft's problems by field.
@@ -399,11 +399,11 @@ func newMCPConfigCommand(executable func() (string, error)) *cobra.Command {
 	var opts mcpConfigOptions
 	command := &cobra.Command{
 		Use:   "config",
-		Short: "Print the setup that starts zero mcp from an agent",
-		Long: "Print the setup that starts zero mcp from an agent: a Claude Code command, a\n" +
+		Short: "Print the setup that starts " + buildidentity.Name() + " mcp from an agent",
+		Long: "Print the setup that starts " + buildidentity.Name() + " mcp from an agent: a Claude Code command, a\n" +
 			"Codex config.toml entry, or the mcpServers JSON most other agents read\n" +
 			"(Cursor's mcp.json, the default). --container starts it inside a sandbox\n" +
-			"attached with zero attach, for an agent on the sandbox's host.",
+			"attached with " + buildidentity.Name() + " attach, for an agent on the sandbox's host.",
 		Args:          cobra.NoArgs,
 		SilenceUsage:  true,
 		SilenceErrors: true,
@@ -420,7 +420,7 @@ func newMCPConfigCommand(executable func() (string, error)) *cobra.Command {
 		},
 	}
 	command.Flags().StringVar(&opts.agent, "agent", "", "claude, codex, or cursor (default: mcpServers JSON)")
-	command.Flags().StringVar(&opts.container, "container", "", "a Docker container attached with zero attach: start zero mcp inside it")
+	command.Flags().StringVar(&opts.container, "container", "", "a Docker container to run the installed agent server in")
 	return command
 }
 

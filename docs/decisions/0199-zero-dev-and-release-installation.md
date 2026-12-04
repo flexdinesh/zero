@@ -34,6 +34,9 @@ socket, install record, and user storage. This includes settings, WebKit page
 state, served roots, feedback, walkthroughs, connection credentials, caches,
 and logs. A copied app link selects its app. An agent command for a project's
 feedback selects the CLI on the machine that serves the project.
+`/api/projects` supplies the optional `cliName` for these commands. Its
+absence means `zero`, preserving behavior with older servers. In a dev
+sandbox the command runs at `/tmp/.zero-dev/zero-dev`.
 
 Zero Dev starts fresh. Data and ownership records from all earlier installs,
 including development builds installed as Zero, belong to stable Zero.

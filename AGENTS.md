@@ -156,7 +156,7 @@ For every addition:
 
 ## Distribution
 
-- `apps/zero/pkg/buildidentity/` owns the stamped install identity (decision 0199). Ordinary builds default to stable. Isolated dev builds use `zero-dev` for the command, storage namespace, and app links. Keep the two daemons, credentials, feedback, WebKit state, and ownership records separate. Older installs retain the stable namespace.
+- `apps/zero/pkg/buildidentity/` owns the stamped install identity (decision 0199). Ordinary builds default to stable. Isolated dev builds use `zero-dev` for the command, storage namespace, and app links. Copied agent commands use the serving project's `cliName` (absent means `zero`). Keep the two daemons, credentials, feedback, WebKit state, and ownership records separate. Older installs retain the stable namespace.
 - `mise run release:next`, `mise run release`, and `mise run release:verify` select, build, and verify stable assets locally and in Actions. A manual dispatch on `main` publishes the eight packages, checksums, and matching GHCR image.
 - The CLI must run from one self-contained Go binary. The desktop app is a separate artifact that bundles that binary (`resources/bin/zero`) and uses the OS web view (decisions 0094, 0095).
 - Node, pnpm, and other JavaScript tooling are build-time only for the CLI. Optional, user-installed language servers may require their own runtimes; browsing never requires them.

@@ -7,8 +7,8 @@ identity, see [development](development.md#install-a-branch-or-commit).
 
 ## Build and verify locally
 
-From a checkout with the repository's mise tools installed, fetch the tags and
-build the commit you want to verify:
+Install the tools pinned by mise and have Git, Bash, jq, zip, unzip, and
+Python 3 on `PATH`. Fetch the tags and build the commit you want to verify:
 
 ```sh
 git fetch origin --tags
@@ -29,9 +29,13 @@ frontend, and writes the packages and `checksums.txt` to
 against the expected names and SHA-256 checksums. It checks each package's
 architecture and compares the bundled CLI with its standalone binary. It
 exercises the host's binaries and embedded web UI. On a Mac it also runs
-the installer's signing step on the unpacked bundle. Use `ZERO_RELEASE_OUT`
-for a different output directory, passing the same value to both tasks. These
-commands operate on local artifacts. Publication requires the manual workflow.
+the installer's signing step on the unpacked bundle.
+
+For an explicit version and output directory, set `ZERO_RELEASE_VERSION`
+(a stable `X.Y.Z` or `vX.Y.Z`) and `ZERO_RELEASE_OUT` to the same values for
+both commands. These overrides affect local packaging and verification.
+Actions selects the tag from `.release-version` and the repository tags.
+Only the manual workflow publishes.
 
 ## Stable releases
 

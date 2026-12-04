@@ -11,7 +11,6 @@ import (
 	"testing"
 
 	"github.com/flexdinesh/zero/internal/daemon"
-	"github.com/flexdinesh/zero/pkg/buildidentity"
 	"github.com/flexdinesh/zero/pkg/client"
 )
 
@@ -73,8 +72,14 @@ func TestStableAndDevServeIndependently(t *testing.T) {
 		}
 		api := client.NewUnix(status.Socket)
 		root := t.TempDir()
-		if _, err := api.OpenRoot(t.Context(), root); err != nil {
-			t.Fatal(err)
+		started := install.invoke(env, root, "--remote", "--host", "127.0.0.1", "--port", "0", "--no-copy")
+		if started.err != nil {
+			t.Fatalf("%s remote start: %v %s", install.name, started.err, started.stderr)
+		}
+		invite := printedInvite(t, install.name, started.stdout)
+		connected := install.invoke(env, "connect", "--no-open", invite)
+		if connected.err != nil || !strings.Contains(connected.stdout, "desktop: "+install.name+"://r-") {
+			t.Fatalf("%s connect: %+v", install.name, connected)
 		}
 		projects, err := api.Projects(t.Context())
 		if err != nil || projects.CLIName != install.reportedCLI || len(projects.Roots) != 1 || projects.Roots[0].Path != root {

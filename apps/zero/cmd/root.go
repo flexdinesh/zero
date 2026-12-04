@@ -15,13 +15,13 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/flexdinesh/zero/internal/sandbox"
 	"github.com/flexdinesh/zero/internal/app"
 	"github.com/flexdinesh/zero/internal/browser"
 	"github.com/flexdinesh/zero/internal/control"
 	"github.com/flexdinesh/zero/internal/daemon"
 	"github.com/flexdinesh/zero/internal/projects"
 	"github.com/flexdinesh/zero/internal/runtime"
+	"github.com/flexdinesh/zero/internal/sandbox"
 	"github.com/flexdinesh/zero/internal/version"
 	"github.com/flexdinesh/zero/pkg/buildidentity"
 	"github.com/flexdinesh/zero/pkg/contract"
@@ -89,7 +89,7 @@ func newRootCommandWith(runApp, runBrowser runner) *cobra.Command {
 
 func newNamedRootCommand(name cliName, runApp, runBrowser runner) *cobra.Command {
 	command := newServeCommand(name.String()+" [path]", runApp, addRemoteFlags)
-	command.Short = "Open local files in the Zero app, falling back to a web browser"
+	command.Short = "Open local files in the " + buildidentity.DisplayName() + " app, falling back to a web browser"
 	command.Flags().Lookup("no-open").Usage = "print the desktop app URL instead of opening it (in browser mode, do not open the browser)"
 	command.Version = version.String()
 	command.SetVersionTemplate("{{.Version}}\n")
@@ -114,7 +114,7 @@ func newNamedRootCommand(name cliName, runApp, runBrowser runner) *cobra.Command
 // addRemoteFlags adds what only the root command accepts.
 func addRemoteFlags(command *cobra.Command, opts *options) {
 	flags := command.Flags()
-	flags.BoolVar(&opts.remote, "remote", false, "serve to other machines over TLS and print a zero connect string")
+	flags.BoolVar(&opts.remote, "remote", false, "serve to other machines over TLS and print a "+buildidentity.Name()+" connect string")
 	flags.BoolVar(&opts.tailscale, "tailscale", false, "serve to your tailnet over HTTPS with tailscale serve (--port sets the HTTPS port, default 7971)")
 	flags.BoolVar(&opts.web, "web", false, "with --remote, also print a browser link")
 	flags.BoolVar(&opts.noCopy, "no-copy", false, "with --remote, do not copy the connect command to the clipboard")

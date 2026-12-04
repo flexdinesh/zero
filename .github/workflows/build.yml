@@ -52,6 +52,19 @@ jobs:
       - name: Verify archives, checksums and native Linux executables
         run: mise run release:verify
 
+      - name: Build the Linux development packages
+        env:
+          ZERO_DIST_VERSION: 0.0.0-dev.smoke
+          ZERO_DIST_OUT: ${{ github.workspace }}/.dev/release-smoke-dev
+        run: mise run dist
+
+      - name: Install, update and uninstall both channels together
+        run: |
+          export ZERO_SMOKE_MISE
+          ZERO_SMOKE_MISE=$(realpath "$(command -v mise)")
+          docker compose -f scripts/release/compose.yaml run --rm --build smoke \
+            "$ZERO_RELEASE_VERSION" /src/release-dist /src/.dev/release-smoke-dev
+
       - uses: actions/upload-artifact@v7
         with:
           name: assets

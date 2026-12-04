@@ -7,13 +7,13 @@ set -euo pipefail
   exit 1
 }
 source scripts/release/assets.sh
+arch=$(go env GOHOSTARCH)
 stage=$(mktemp -d)
 trap 'rm -rf "$stage"' EXIT
 mkdir -p "$stage/bin" "$stage/assets" "$stage/home" "$stage/broken"
 export HOME="$stage/home" PATH="$stage/bin:$stage/home/.local/bin:$PATH"
 unset XDG_CONFIG_HOME XDG_DATA_HOME XDG_CACHE_HOME XDG_STATE_HOME
 export SMOKE_ASSETS="$stage/assets" SMOKE_TAG="v$version"
-arch=$(go env GOHOSTARCH)
 cli="zero_${version}_darwin_${arch}.tar.gz"
 package="zero-app_${version}_darwin_${arch}.zip"
 cp "$out/$cli" "$out/$package" "$out/checksums.txt" "$SMOKE_ASSETS/"
