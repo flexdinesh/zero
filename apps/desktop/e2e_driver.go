@@ -40,7 +40,7 @@ func startE2EDriver(h *host) {
 	_ = os.Remove(path)
 	listener, err := net.Listen("unix", path)
 	if err != nil {
-		log.Printf("zero-app: e2e driver: %v", err)
+		log.Printf("e2e driver: %v", err)
 		return
 	}
 	go func() {

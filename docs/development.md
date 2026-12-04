@@ -9,50 +9,63 @@ mise tasks                                     # list every task
 
 ## Install a branch or commit
 
-`install-dev.sh` builds any branch of `github.com/flexdinesh/zero`, or a commit
-on one, on your machine and installs the CLI and desktop app (decision 0134).
-CI publishes no development builds. Fork commits are refused.
+Install **Zero Dev** to try a published branch or commit alongside stable
+Zero. `zero-dev .` opens Zero Dev, identified by a cobalt tile with a white
+Z. `zero .` opens stable Zero. Each has its own daemon, settings, credentials,
+feedback, walkthroughs, and desktop page state. Data from older development
+installs that used `zero` belongs to stable Zero. If your `zero --version`
+still reports a dev build, rerun the [stable installer](../README.md#install)
+to put the released CLI and app back over that owned installation. Zero Dev
+starts fresh.
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/flexdinesh/zero/main/scripts/install-dev.sh | sh                       # main
-curl -fsSL https://raw.githubusercontent.com/flexdinesh/zero/main/scripts/install-dev.sh | sh -s -- --ref feat/x     # a branch
-curl -fsSL https://raw.githubusercontent.com/flexdinesh/zero/main/scripts/install-dev.sh | sh -s -- --ref 1a2b3c4d   # a commit
-curl -fsSL https://raw.githubusercontent.com/flexdinesh/zero/main/scripts/install.sh | sh                            # back to stable
-curl -fsSL https://raw.githubusercontent.com/flexdinesh/zero/main/scripts/uninstall.sh | sh                          # remove all
+# Latest main
+curl -fsSL https://raw.githubusercontent.com/flexdinesh/zero/main/scripts/install-dev.sh | sh
+# Named origin branch
+curl -fsSL https://raw.githubusercontent.com/flexdinesh/zero/main/scripts/install-dev.sh | sh -s -- --ref feat/x
+# Commit on an origin branch
+curl -fsSL https://raw.githubusercontent.com/flexdinesh/zero/main/scripts/install-dev.sh | sh -s -- --ref 1a2b3c4d
+
+zero-dev --version
+zero-dev .
+zero-dev feedback show
 ```
 
-It needs git, mise, and jq, and never installs them. It clones the repository
-without file contents into a temporary directory, checks out the ref, and runs
-that ref's `mise run dist` with `mise.lock`'s toolchain (linux amd64 and arm64,
-macOS arm64; pnpm has no macOS Intel build). A first build downloads the
-toolchain and takes minutes; mise, Go, and pnpm keep their caches, so later
-builds are faster. When Docker runs it also builds the `zero-dev:<version>`
-image that `zero attach` uses for development builds; without it, attach is
-unavailable for that build. Refs from before `install-dev.sh` have no `dist`
-task and are refused. There is no `--cli-only`. Once installed, it stops a
-running daemon with the new CLI, so the next `zero` starts this build's daemon
-and its web app (decision 0136).
+The installer needs Git, mise, and jq. It clones
+`github.com/flexdinesh/zero` into a temporary directory and builds the selected
+commit with that ref's own `mise run dist` and locked tools. It accepts an
+origin branch or a 7 to 40 digit hexadecimal commit ID reachable from one.
+Tags, fork-only commits, and local edits are outside that selection. A ref
+that predates isolated Zero Dev packaging is refused before installation.
+Use a newer ref or build the old checkout manually.
 
-Builds report `0.0.0-dev.<branch>` (runs of other characters become `-`), or
-`0.0.0-dev.g<commit>` for a commit, then the commit and its date.
+Supported hosts are Linux amd64/arm64 and macOS arm64. The first build
+downloads tools. Later builds reuse mise, Go, and pnpm caches. The script
+installs both the CLI and the desktop app. When Docker runs it also builds
+`zero-dev:<version>` for `zero-dev attach`. Branch versions have the form
+`0.0.0-dev.<branch>` and commit versions `0.0.0-dev.g<sha12>`.
+The version output includes the source commit and date.
 
-Stable and dev installs share collision checks and remember the installed
-command name. If `zero` is taken, confirm available `zero-cli` through the
-terminal or use `sh -s -- --name my-zero`; without a terminal, a collision
-requires `--name`. Substitute the chosen name for `zero` below. See
-[installation details](../apps/site/src/pages/docs/getting-started.mdx#command-name-collisions).
-Existing srcz installs and data stay untouched; Zero starts with fresh data.
+If the default name is occupied, the installer offers `zero-dev-cli` when
+available. Use `--name NAME` to choose an unused command explicitly. The
+installer remembers the choice for dev updates and uninstall.
 
-Run it:
+Quit Zero Dev and rerun the dev installer to update, using the same `--ref`
+to follow a branch. Its next launch starts the updated dev daemon. Use
+`zero-dev mcp config` for agents reviewing work in Zero Dev. A copied
+`zero-dev://` link opens the dev app.
+
+To remove the development installation and keep its user data:
 
 ```sh
-zero --version              # zero 0.0.0-dev.main <commit> <date>
-zero .                      # desktop app, else browser
-zero browser .              # browser
-which -a zero               # which install wins on PATH
+curl -fsSL https://raw.githubusercontent.com/flexdinesh/zero/main/scripts/uninstall.sh | sh -s -- --dev
 ```
 
-From a checkout:
+## Build from your working tree
+
+These commands build a CLI from local edits. Ordinary unstamped binaries use
+stable Zero's storage and daemon. For the isolated installed profile, use the
+Zero Dev installer above.
 
 ```sh
 mise run install                                                  # go install to $(go env GOBIN) (mise's Go bin; on PATH in mise shells)
@@ -132,6 +145,5 @@ Details: [validation](validation.md). Adding file types: `AGENTS.md`, "Adding La
 
 ## Package
 
-`apps/desktop/scripts/package.sh` packages the desktop app from CLI archives, as `build.yml` does.
-
-Releases and docs deploy: [release](release.md).
+`mise run release` builds stable release assets. For the version selection,
+verification, and publishing commands, see the [release guide](release.md).

@@ -83,6 +83,8 @@ make_tmp() {
 }
 # shared:base:end
 
+PROFILE=zero
+
 # shared:desktop:begin
 DESKTOP_DATA="${XDG_DATA_HOME:-}"
 case "$DESKTOP_DATA" in
@@ -95,10 +97,13 @@ case "$DESKTOP_CONFIG" in
   *) DESKTOP_CONFIG="$HOME/.config" ;;
 esac
 # The app has a directory of its own: WebKit keeps the page's localStorage
-# beside it in zero-app/, which updates and uninstall leave alone.
-DESKTOP_HOME="$DESKTOP_DATA/zero-app/app"
-DESKTOP_ID="zero-app.desktop"
-DESKTOP_ICON="$DESKTOP_DATA/icons/hicolor/512x512/apps/zero-app.png"
+# beside the app, which lets updates and uninstall keep the user's state.
+APP_NAME=Zero
+if [ "$PROFILE" = zero-dev ]; then APP_NAME="Zero Dev"; fi
+DESKTOP_SLUG="$PROFILE-app"
+DESKTOP_HOME="$DESKTOP_DATA/$DESKTOP_SLUG/app"
+DESKTOP_ID="$DESKTOP_SLUG.desktop"
+DESKTOP_ICON="$DESKTOP_DATA/icons/hicolor/512x512/apps/$DESKTOP_SLUG.png"
 # The app was zero-desktop before decision 0151; installs retire those paths.
 OLD_DESKTOP_HOME="$DESKTOP_DATA/zero-desktop/app"
 OLD_DESKTOP_ID="zero-desktop.desktop"
@@ -107,11 +112,11 @@ OLD_DESKTOP_ICON="$DESKTOP_DATA/icons/hicolor/512x512/apps/zero-desktop.png"
 desktop_running() {
   has pgrep || return 1
   if [ "$OS" = darwin ]; then
-    pgrep -f 'Zero\.app/Contents/MacOS/Zero' >/dev/null 2>&1 ||
-      pgrep -f 'zero-desktop\.app/Contents/MacOS/zero-desktop' >/dev/null 2>&1
+    pgrep -f "/$APP_NAME\\.app/Contents/MacOS/$APP_NAME([[:space:]]|$)" >/dev/null 2>&1 ||
+      { [ "$PROFILE" = zero ] && pgrep -f 'zero-desktop\.app/Contents/MacOS/zero-desktop' >/dev/null 2>&1; }
   else
-    pgrep -x -u "$(id -u)" zero-app >/dev/null 2>&1 ||
-      pgrep -x -u "$(id -u)" zero-desktop >/dev/null 2>&1
+    pgrep -x -u "$(id -u)" "$DESKTOP_SLUG" >/dev/null 2>&1 ||
+      { [ "$PROFILE" = zero ] && pgrep -x -u "$(id -u)" zero-desktop >/dev/null 2>&1; }
   fi
 }
 # shared:desktop:end
@@ -178,9 +183,9 @@ init_records() {
   has sha256sum || has shasum || fail "sha256sum or shasum is required"
   TAB="$(printf '\t')"
   if [ "$OS" = darwin ]; then
-    ZERO_CONFIG="$HOME/Library/Application Support/zero"
+    ZERO_CONFIG="$HOME/Library/Application Support/$PROFILE"
   else
-    ZERO_CONFIG="$DESKTOP_CONFIG/zero"
+    ZERO_CONFIG="$DESKTOP_CONFIG/$PROFILE"
   fi
   RECORD="$ZERO_CONFIG/install.tsv"
   OLD_RECORD="$TMP/old-record"
@@ -209,11 +214,11 @@ init_records() {
         seen="$seen$role "
         case "$role:$path" in
           "cli:$HOME/.local/bin/$OLD_NAME" | "cli:$HOME/bin/$OLD_NAME" | \
-          "app:$DESKTOP_HOME" | 'app:/Applications/Zero.app' | "app:$HOME/Applications/Zero.app" | \
-          "entry:$DESKTOP_DATA/applications/$DESKTOP_ID" | "icon:$DESKTOP_ICON" | \
+          "app:$DESKTOP_HOME" | "app:/Applications/$APP_NAME.app" | "app:$HOME/Applications/$APP_NAME.app" | \
+          "entry:$DESKTOP_DATA/applications/$DESKTOP_ID" | "icon:$DESKTOP_ICON") ;;
           "link:$HOME/.local/bin/zero-desktop" | "link:$HOME/bin/zero-desktop" | \
           "app:$OLD_DESKTOP_HOME" | 'app:/Applications/zero-desktop.app' | "app:$HOME/Applications/zero-desktop.app" | \
-          "entry:$DESKTOP_DATA/applications/$OLD_DESKTOP_ID" | "icon:$OLD_DESKTOP_ICON") ;;
+          "entry:$DESKTOP_DATA/applications/$OLD_DESKTOP_ID" | "icon:$OLD_DESKTOP_ICON") [ "$PROFILE" = zero ] || fail "invalid ownership path in $RECORD" ;;
           *) fail "invalid ownership path in $RECORD" ;;
         esac
         case "$digest" in *[!a-f0-9:ldx]*) fail "invalid fingerprint in $RECORD" ;; esac
@@ -300,32 +305,33 @@ rerun() {
 }
 select_name() {
   choose_bin_dir
-  NAME="${REQUESTED_NAME:-${OLD_NAME:-zero}}"
+  NAME="${REQUESTED_NAME:-${OLD_NAME:-$PROFILE}}"
+  fallback="$PROFILE-cli"
   if name_available "$NAME"; then return; fi
   warn "collision: $COLLISION is unrelated or modified; left untouched"
   if [ -n "$REQUESTED_NAME" ]; then
     rerun NAME
     fail "explicit name $NAME is occupied"
   fi
-  if [ "$NAME" = zero-cli ] || ! name_available zero-cli; then
+  if [ "$NAME" = "$fallback" ] || ! name_available "$fallback"; then
     rerun NAME
-    fail "cannot use $NAME or zero-cli; choose an available --name NAME"
+    fail "cannot use $NAME or $fallback; choose an available --name NAME"
   fi
   # /dev/tty reads the controlling terminal even when sh reads its script on stdin.
   # Open in a subshell: a failed special-builtin redirect must not kill the script.
   if ! (exec 3<>/dev/tty) 2>/dev/null; then
-    rerun zero-cli
+    rerun "$fallback"
     fail "confirmation requires a terminal; no destinations changed"
   fi
   answer=""
   answer="$(
     exec 3<>/dev/tty
-    printf 'Install as zero-cli instead? [y/N] ' >&3
+    printf 'Install as %s instead? [y/N] ' "$fallback" >&3
     IFS= read -r reply <&3 || exit 1
     printf '%s' "$reply"
   )" || answer=""
-  case "$answer" in y | Y | yes | YES) NAME=zero-cli ;;
-    *) rerun zero-cli; fail "installation cancelled; no destinations changed" ;;
+  case "$answer" in y | Y | yes | YES) NAME="$fallback" ;;
+    *) rerun "$fallback"; fail "installation cancelled; no destinations changed" ;;
   esac
 }
 
@@ -394,14 +400,14 @@ finish_records() {
 # alone then.
 stop_daemon() {
   if desktop_running; then
-    warn "the Zero app is running, so its daemon keeps the old build; quit the app, then run '$NAME daemon stop'"
+    warn "the $APP_NAME app is running, so its daemon keeps the old build; quit the app, then run '$NAME daemon stop'"
     return 0
   fi
   if ! stopped="$("$BIN_DIR/$NAME" daemon stop 2>&1)"; then
-    warn "could not stop the running zero daemon; run '$NAME daemon stop'"
+    warn "could not stop the running $PROFILE daemon; run '$NAME daemon stop'"
     return 0
   fi
-  if [ "$stopped" = stopped ]; then ok "stopped the running zero daemon; the next $NAME starts this build"; fi
+  if [ "$stopped" = stopped ]; then ok "stopped the running $PROFILE daemon; the next $NAME starts this build"; fi
 }
 # shared:daemon:end
 
@@ -442,7 +448,7 @@ check_webkit() {
 LSREGISTER="/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister"
 
 check_desktop_conflicts() {
-  if desktop_running; then fail "the Zero app is running; quit it, then run this again"; fi
+  if desktop_running; then fail "the $APP_NAME app is running; quit it, then run this again"; fi
   if [ "$OS" = linux ]; then
     APP_TARGET="$DESKTOP_HOME"
     check_target "$DESKTOP_DATA/applications/$DESKTOP_ID"
@@ -450,7 +456,7 @@ check_desktop_conflicts() {
   else
     apps=/Applications
     if [ ! -d "$apps" ] || [ ! -w "$apps" ]; then apps="$HOME/Applications"; fi
-    APP_TARGET="$apps/Zero.app"
+    APP_TARGET="$apps/$APP_NAME.app"
   fi
   check_target "$APP_TARGET"
   writable_dir "$(dirname "$APP_TARGET")" || fail "cannot write $APP_TARGET"
@@ -497,28 +503,28 @@ install_file() {
 }
 
 # install_desktop_linux DIR installs the unpacked Linux archive DIR, its
-# desktop entry and icon, and makes it the zero:// handler.
+# desktop entry and icon, and registers its URL scheme.
 install_desktop_linux() {
-  if ! [ -x "$1/zero-app" ] || ! [ -x "$1/bin/zero" ]; then
-    fail "$package has no zero-app app"
+  if ! [ -x "$1/$DESKTOP_SLUG" ] || ! [ -x "$1/bin/zero" ]; then
+    fail "$package has no $DESKTOP_SLUG app"
   fi
   mkdir -p "$(dirname "$DESKTOP_HOME")"
   replace_path "$1" "$DESKTOP_HOME"
   record_path app "$DESKTOP_HOME"
-  ok "installed $DESKTOP_HOME (zero-app $VERSION)"
-  exec_arg="$(desktop_exec "$DESKTOP_HOME/zero-app")"
+  ok "installed $DESKTOP_HOME ($DESKTOP_SLUG $VERSION)"
+  exec_arg="$(desktop_exec "$DESKTOP_HOME/$DESKTOP_SLUG")"
   mkdir -p "$DESKTOP_DATA/applications" "$(dirname "$DESKTOP_ICON")" "$DESKTOP_CONFIG"
-  install_file "$DESKTOP_HOME/zero-app.png" "$DESKTOP_ICON"
+  install_file "$DESKTOP_HOME/$DESKTOP_SLUG.png" "$DESKTOP_ICON"
   cat >"$TMP/desktop-entry" <<EOF2
 [Desktop Entry]
 Type=Application
-Name=Zero
-Comment=Browse local files with Zero
+Name=$APP_NAME
+Comment=Browse local files with $APP_NAME
 Exec=$exec_arg %U
-Icon=zero-app
+Icon=$DESKTOP_SLUG
 Terminal=false
 Categories=Development;
-MimeType=x-scheme-handler/zero;
+MimeType=x-scheme-handler/$PROFILE;
 EOF2
   install_file "$TMP/desktop-entry" "$DESKTOP_DATA/applications/$DESKTOP_ID"
   record_path entry "$DESKTOP_DATA/applications/$DESKTOP_ID"
@@ -526,14 +532,14 @@ EOF2
   if has update-desktop-database; then
     update-desktop-database "$DESKTOP_DATA/applications" >/dev/null 2>&1 || true
   fi
-  if has xdg-mime && xdg-mime default "$DESKTOP_ID" x-scheme-handler/zero; then
-    ok "registered zero:// links"
+  if has xdg-mime && xdg-mime default "$DESKTOP_ID" "x-scheme-handler/$PROFILE"; then
+    ok "registered $PROFILE:// links"
   else
-    warn "could not set the zero:// handler (xdg-mime); $NAME . may serve in a browser instead"
+    warn "could not set the $PROFILE:// handler (xdg-mime); $NAME . may serve in a browser instead"
   fi
 }
 
-# install_desktop_macos APP installs Zero.app into /Applications, or
+# install_desktop_macos APP installs the bundle into /Applications, or
 # ~/Applications when /Applications is not writable.
 install_desktop_macos() {
   replace_path "$1" "$APP_TARGET"
@@ -549,10 +555,11 @@ install_desktop() {
   if [ "$OS" = linux ]; then
     install_desktop_linux "$TMP/desktop"
   else
-    [ -d "$TMP/desktop/Zero.app" ] || fail "$package has no Zero.app"
-    install_desktop_macos "$TMP/desktop/Zero.app"
+    [ -d "$TMP/desktop/$APP_NAME.app" ] || fail "$package has no $APP_NAME.app"
+    install_desktop_macos "$TMP/desktop/$APP_NAME.app"
   fi
 }
+# shared:desktop-install:end
 
 # has_state DIR reports whether DIR holds anything besides the app itself.
 has_state() {
@@ -596,7 +603,29 @@ migrate_desktop_state() {
   fi
   rmdir "$looks_from" 2>/dev/null || true
 }
-# shared:desktop-install:end
+
+# shared:mac-sign:begin
+# Sign only the outer bundle. The bundled CLI already has its own signature.
+sign_staged_app() {
+  codesign=/usr/bin/codesign
+  [ -x "$codesign" ] || fail "missing $codesign; nothing installed"
+  if signature="$(LC_ALL=C "$codesign" --display --verbose=4 "$1" 2>&1)"; then
+    if ! printf '%s\n' "$signature" | grep -qx 'Signature=adhoc'; then
+      # Keep certificate signatures, including Developer ID. An invalid
+      # signature must fail verification, never fall back to ad-hoc signing.
+      "$codesign" --verify --strict "$1" || fail "could not verify the signed $1; nothing installed"
+      return 0
+    fi
+  else
+    case "$signature" in
+      *": code object is not signed at all") ;;
+      *) fail "could not inspect $1: $signature; nothing installed" ;;
+    esac
+  fi
+  "$codesign" --force --sign - "$1" || fail "could not sign $1; nothing installed"
+  "$codesign" --verify --strict "$1" || fail "could not verify $1; nothing installed"
+}
+# shared:mac-sign:end
 
 # shared:unpack:begin
 validate_members() {
@@ -613,9 +642,9 @@ validate_tar() {
   if LC_ALL=C grep -q '^[^d-]' "$TMP/archive-types"; then fail "unsafe archive entry in $1"; fi
 }
 
-# unpack_cli ARCHIVE extracts zero_<VERSION>_<OS>_<ARCH>.tar.gz and sets CLI.
+# unpack_cli ARCHIVE extracts the selected CLI package and sets CLI.
 unpack_cli() {
-  name="zero_${VERSION}_${OS}_${ARCH}"
+  name="${PROFILE}_${VERSION}_${OS}_${ARCH}"
   validate_tar "$1"
   mkdir -p "$TMP/cli"
   tar -xzf "$1" -C "$TMP/cli"
@@ -626,9 +655,9 @@ unpack_cli() {
 # desktop_package sets package, the desktop app's asset name for VERSION.
 desktop_package() {
   if [ "$OS" = linux ]; then
-    package="zero-app_${VERSION}_linux_${ARCH}.tar.gz"
+    package="${DESKTOP_SLUG}_${VERSION}_linux_${ARCH}.tar.gz"
   else
-    package="zero-app_${VERSION}_darwin_${ARCH}.zip"
+    package="${DESKTOP_SLUG}_${VERSION}_darwin_${ARCH}.zip"
   fi
 }
 
@@ -651,12 +680,15 @@ unpack_desktop() {
     fi
   fi
   if [ "$OS" = linux ]; then
-    { [ -f "$TMP/desktop/zero-app" ] && [ -x "$TMP/desktop/zero-app" ] &&
+    { [ -f "$TMP/desktop/$DESKTOP_SLUG" ] && [ -x "$TMP/desktop/$DESKTOP_SLUG" ] &&
       [ -f "$TMP/desktop/bin/zero" ] && [ -x "$TMP/desktop/bin/zero" ] &&
-      [ -f "$TMP/desktop/zero-app.png" ]; } || fail "$package has no valid zero-app app"
+      [ -f "$TMP/desktop/$DESKTOP_SLUG.png" ]; } || fail "$package has no valid $DESKTOP_SLUG app"
   else
-    { [ -x "$TMP/desktop/Zero.app/Contents/MacOS/Zero" ] &&
-      [ -x "$TMP/desktop/Zero.app/Contents/Resources/bin/zero" ]; } || fail "$package has no valid Zero.app"
+    app="$TMP/desktop/$APP_NAME.app"
+    for executable in "$app/Contents/MacOS/$APP_NAME" "$app/Contents/Resources/bin/zero"; do
+      { [ -f "$executable" ] && [ -x "$executable" ]; } || fail "$package has no valid $APP_NAME.app"
+    done
+    sign_staged_app "$app"
   fi
 }
 # shared:unpack:end
@@ -694,7 +726,7 @@ verify_asset() {
 }
 
 download_cli() {
-  name="zero_${VERSION}_${OS}_${ARCH}"
+  name="${PROFILE}_${VERSION}_${OS}_${ARCH}"
   step "downloading zero $TAG ($OS/$ARCH)"
   fetch_checksums
   fetch "$(release_url "$name.tar.gz")" "$TMP/$name.tar.gz" || fail "could not download $name.tar.gz from zero $TAG"

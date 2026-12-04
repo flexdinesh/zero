@@ -15,6 +15,7 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/flexdinesh/zero/internal/sandbox"
 	"github.com/flexdinesh/zero/internal/app"
 	"github.com/flexdinesh/zero/internal/browser"
 	"github.com/flexdinesh/zero/internal/control"
@@ -22,6 +23,7 @@ import (
 	"github.com/flexdinesh/zero/internal/projects"
 	"github.com/flexdinesh/zero/internal/runtime"
 	"github.com/flexdinesh/zero/internal/version"
+	"github.com/flexdinesh/zero/pkg/buildidentity"
 	"github.com/flexdinesh/zero/pkg/contract"
 	"github.com/spf13/cobra"
 )
@@ -67,6 +69,13 @@ type runner func(context.Context, options, io.Reader, io.Writer, io.Writer) erro
 
 // Execute runs the root command until the server exits or receives a signal.
 func Execute() error {
+	// A CLI installed by attach shares the stdio server's HOME, even when
+	// invoked directly by an agent or by docker exec for MCP.
+	if self, err := os.Executable(); err == nil && self == sandbox.BinaryPath() {
+		if err := os.Setenv("HOME", sandbox.InstallDir); err != nil {
+			return err
+		}
+	}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 	return newNamedRootCommand(cliName(filepath.Base(os.Args[0])), runApp, run).ExecuteContext(ctx)
@@ -75,7 +84,7 @@ func Execute() error {
 // newRootCommandWith builds zero: bare, it opens the desktop app with
 // runApp; `zero browser` serves in a web browser with runBrowser.
 func newRootCommandWith(runApp, runBrowser runner) *cobra.Command {
-	return newNamedRootCommand("zero", runApp, runBrowser)
+	return newNamedRootCommand(cliName(buildidentity.Name()), runApp, runBrowser)
 }
 
 func newNamedRootCommand(name cliName, runApp, runBrowser runner) *cobra.Command {

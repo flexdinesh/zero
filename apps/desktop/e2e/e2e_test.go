@@ -13,6 +13,7 @@ package e2e
 import (
 	"bufio"
 	"bytes"
+	"context"
 	"crypto/sha256"
 	"encoding/base64"
 	"encoding/binary"
@@ -28,6 +29,7 @@ import (
 	"net"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -267,6 +269,31 @@ func newWorld(t *testing.T) (*world, string) {
 		_ = os.WriteFile(filepath.Join(out, "report.json"), data, 0o644)
 	})
 	return w, base
+}
+
+// registerHandler makes xdg-open dispatch a test install's links to its app.
+func registerHandler(t *testing.T, scheme, bin, dataHome string, env []string) {
+	t.Helper()
+	apps := filepath.Join(dataHome, "applications")
+	if err := os.MkdirAll(apps, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	desktop := scheme + "-app.desktop"
+	mime := "x-scheme-handler/" + scheme
+	entry := "[Desktop Entry]\nType=Application\nName=" + scheme + "\nExec=" + bin + " %U\nTerminal=false\nMimeType=" + mime + ";\n"
+	if err := os.WriteFile(filepath.Join(apps, desktop), []byte(entry), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	register := exec.Command("xdg-mime", "default", desktop, mime)
+	register.Env = env
+	if output, err := register.CombinedOutput(); err != nil {
+		t.Fatalf("xdg-mime default: %v\n%s", err, output)
+	}
+	query := exec.Command("xdg-mime", "query", "default", mime)
+	query.Env = env
+	if output, err := query.CombinedOutput(); err != nil || strings.TrimSpace(string(output)) != desktop {
+		t.Fatalf("xdg-mime query = %q, %v; want %s", output, err, desktop)
+	}
 }
 
 func TestWebViewApp(t *testing.T) {
@@ -1523,13 +1550,6 @@ func TestWebViewApp(t *testing.T) {
 		t.Helper()
 		home := filepath.Join(base, name)
 		dataHome := filepath.Join(home, "data")
-		if err := os.MkdirAll(filepath.Join(dataHome, "applications"), 0o700); err != nil {
-			t.Fatal(err)
-		}
-		entry := "[Desktop Entry]\nType=Application\nName=Zero\nExec=" + w.bin + " %U\nTerminal=false\nMimeType=x-scheme-handler/zero;\n"
-		if err := os.WriteFile(filepath.Join(dataHome, "applications", "zero-app.desktop"), []byte(entry), 0o644); err != nil {
-			t.Fatal(err)
-		}
 		// The CLI knows only the default socket and roots: so must the app here.
 		run := filepath.Join(base, name+"-r")
 		if err := os.MkdirAll(run, 0o700); err != nil {
@@ -1543,16 +1563,7 @@ func TestWebViewApp(t *testing.T) {
 			stop.Env = w.env
 			_ = stop.Run()
 		})
-		register := exec.Command("xdg-mime", "default", "zero-app.desktop", "x-scheme-handler/zero")
-		register.Env = w.env
-		if output, err := register.CombinedOutput(); err != nil {
-			t.Fatalf("xdg-mime default: %v\n%s", err, output)
-		}
-		query := exec.Command("xdg-mime", "query", "default", "x-scheme-handler/zero")
-		query.Env = w.env
-		if output, err := query.CombinedOutput(); err != nil || strings.TrimSpace(string(output)) != "zero-app.desktop" {
-			t.Fatalf("xdg-mime query = %q, %v", output, err)
-		}
+		registerHandler(t, "zero", w.bin, dataHome, w.env)
 	}
 
 	// The way users get here: `zero <dir>` asks the OS for the zero://
@@ -1577,6 +1588,49 @@ func TestWebViewApp(t *testing.T) {
 		app.waitEval("the folder's project in the window", `return location.origin === "zero-app://local" && new URLSearchParams(location.search).get("project") === `+strconv.Quote(other))
 		app.waitEval("the project's tree", treeShows("README.md"))
 		app.capture("cli-open.png")
+
+		t.Run("dev links and storage alongside stable", func(t *testing.T) {
+			// Both apps run under the same home and session bus. Each has its
+			// own driver and daemon socket. The WebKit profile and instance lock
+			// are selected by the application itself.
+			dev := *w
+			dev.t = t
+			dev.bin = filepath.Join(base, "zero-dev-app")
+			build := exec.Command("go", "build", "-tags", "e2e", "-ldflags", "-X github.com/flexdinesh/zero/pkg/buildidentity.Channel=dev", "-o", dev.bin, ".")
+			build.Dir = ".."
+			if output, err := build.CombinedOutput(); err != nil {
+				t.Fatalf("building Zero Dev: %v\n%s", err, output)
+			}
+			dev.sock, dev.driverSock = filepath.Join(base, "dev-a.sock"), filepath.Join(base, "dev-e.sock")
+			dev.daemon = filepath.Join(base, "dev-d.sock")
+			dev.env = append(w.env[:len(w.env):len(w.env)], "MYGO_AUTOMATION="+dev.sock, "ZERO_E2E_DRIVER="+dev.driverSock,
+				"ZERO_DESKTOP_SOCKET="+dev.daemon, "ZERO_DESKTOP_ROOTS_FILE="+filepath.Join(base, "dev-roots.json"))
+			t.Cleanup(func() {
+				stop := exec.Command(binary, "daemon", "stop", "--socket", dev.daemon)
+				stop.Env = dev.env
+				_ = stop.Run()
+			})
+			registerHandler(t, "zero-dev", dev.bin, filepath.Join(base, "handler", "data"), dev.env)
+			app.eval(`localStorage.setItem("e2e-channel", "stable"); return true`)
+			peer := dev.launch(w.project)
+			defer peer.stop()
+			peer.waitEval("the dev bridge", `return window.zeroDesktop?.installIdentity === "zero-dev"`)
+			if got := peer.eval(`return localStorage.getItem("e2e-channel")`); got != nil {
+				t.Fatalf("dev sees stable storage: %v", got)
+			}
+			peer.eval(`localStorage.setItem("e2e-channel", "dev"); return true`)
+			ctx, cancel := context.WithTimeout(t.Context(), pageTimeout)
+			defer cancel()
+			open := exec.CommandContext(ctx, "xdg-open", "zero-dev://local/view?project="+url.QueryEscape(w.project)+"&path=main.go")
+			open.Env = dev.env
+			if output, err := open.CombinedOutput(); err != nil {
+				t.Fatalf("open dev link: %v\n%s", err, output)
+			}
+			peer.waitEval("dev link in the dev window", `return new URLSearchParams(location.search).get("path") === "main.go"`)
+			if got := app.eval(`return [window.zeroDesktop.installIdentity, localStorage.getItem("e2e-channel"), new URLSearchParams(location.search).get("project")]`); fmt.Sprint(got) != fmt.Sprint([]string{"zero", "stable", other}) {
+				t.Errorf("stable identity, storage, project = %v", got)
+			}
+		})
 	})
 
 	const browsing = `const input = document.querySelector('dialog[open] input[aria-label="Folder path"]'); return input !== null && input.value.startsWith("/") && input.value.endsWith("/")`

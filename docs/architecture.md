@@ -99,17 +99,20 @@ No local convention provides remote enforcement.
 
 ## Distribution
 
-Vite writes hashed assets to `apps/zero/internal/web/dist`, which no branch
-or tag tracks. `.github/workflows/build.yml` builds it before Go compilation
-and publishes only GitHub release assets (decision 0079): a `vX.Y.Z` tag on a
-`main` commit publishes that stable release. CI builds nothing else;
-`scripts/install-dev.sh` builds any branch or commit on the developer's
-machine with the ref's own `mise run dist` (decision 0134). Installed releases
-contain no Node.js runtime or frontend sidecar; the install scripts are the
-supported install.
+Vite writes hashed assets to `apps/zero/internal/web/dist` before Go
+compilation. The Go binary embeds them. A manual release dispatch on `main`
+uses the same mise commands as a local release build and publishes verified
+GitHub release assets and the matching GHCR image. The stable installer
+downloads the latest release. On macOS it signs or verifies the staged app
+before installation. See [release](release.md).
 
-Both build CLI archives and desktop packages (macOS zip, Linux tar.gz per
-arch): `mygo build` bundles that build's Go binary as `resources/bin/zero`.
+`scripts/install-dev.sh` checks out an origin branch or reachable commit and
+runs that ref's `mise run dist` on the developer's machine. Zero Dev has a
+build-time identity, including its own daemon socket, stores, app links, and
+launcher. See [decision 0199](decisions/0199-zero-dev-and-release-installation.md).
+
+Both channels build CLI archives and desktop packages (macOS zip, Linux tar.gz per
+arch). The desktop package carries the matching CLI in its resources.
 Bare `zero [path]` opens the installed app through the daemon and otherwise
 serves in a browser.
 

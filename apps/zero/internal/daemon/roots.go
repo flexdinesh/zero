@@ -7,6 +7,8 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+
+	"github.com/flexdinesh/zero/pkg/buildidentity"
 )
 
 // rootsVersion is the roots file format version.
@@ -27,7 +29,7 @@ func DefaultRootsFile() (string, error) {
 	if err != nil {
 		return "", fmt.Errorf("locate user config: %w", err)
 	}
-	return filepath.Join(directory, "zero", "roots.json"), nil
+	return filepath.Join(directory, buildidentity.Name(), "roots.json"), nil
 }
 
 // LoadRoots reads the saved roots; a missing file is an empty list. A

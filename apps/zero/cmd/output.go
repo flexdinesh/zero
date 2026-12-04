@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/fatih/color"
+	"github.com/flexdinesh/zero/pkg/buildidentity"
 )
 
 type startupInfo struct {
@@ -128,7 +129,7 @@ func writeRemoteStartup(output io.Writer, info remoteStartup) {
 // connectCommand is what to run on the user's computer for connect, a string
 // ready for a shell.
 func connectCommand(connect string) string {
-	return "zero connect " + connect
+	return buildidentity.Name() + " connect " + connect
 }
 
 func writeDiscovery(output io.Writer, label, count, duration *color.Color, info startupInfo) {

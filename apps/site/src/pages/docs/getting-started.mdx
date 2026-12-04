@@ -23,7 +23,9 @@ curl -fsSL https://raw.githubusercontent.com/flexdinesh/zero/main/scripts/instal
 
 It puts the latest release's CLI in `~/.local/bin` (or `~/bin` when that is
 on your `PATH`), and prints the line to add when the directory is not on `PATH`.
-The desktop app needs WebKitGTK 4.1 on Linux.
+The desktop app needs WebKitGTK 4.1 on Linux. On macOS the script signs the
+downloaded app locally or verifies its existing certificate signature. This
+requires no Apple account. [Desktop installation](/docs/desktop#install).
 
 The install scripts are the supported way to install Zero; Homebrew and
 `go install` are no longer offered. Versioned archives are on
@@ -88,9 +90,22 @@ Existing `srcz` installs and data stay untouched and can coexist with Zero.
 Zero starts fresh: settings, tabs, saved roots, connections, identity, and
 walkthroughs are not migrated. Old connection strings do not carry across.
 
-The first Zero stable release is v0.2.0. Until its `zero_*` and
-`zero-app_*` assets are published, the new stable installer fails clearly
-without changing your installation.
+### Run Zero Dev alongside Zero
+
+To try the latest `main`, install Zero Dev on a machine with Git, mise, and jq:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/flexdinesh/zero/main/scripts/install-dev.sh | sh
+zero-dev .
+```
+
+The script builds the CLI and desktop app locally. Zero Dev has a cobalt icon
+with a white Z and opens `zero-dev://` links. It starts with its own settings,
+saved roots, credentials, feedback, and daemon. Your existing Zero installation
+keeps its data, including data from earlier dev builds installed as Zero.
+Use `zero-dev feedback show` for reviews in Zero Dev. To follow a particular
+branch or install a commit, see the
+[development guide](https://github.com/flexdinesh/zero/blob/main/docs/development.md#install-a-branch-or-commit).
 
 ### Uninstall
 
@@ -102,7 +117,11 @@ It remembers the installed CLI name and removes only installer-owned paths
 whose fingerprints still match, including the desktop app. Modified or
 unrelated paths are retained and reported. It keeps user data and leaves
 existing `srcz` installs and data untouched. Remove unmanaged copies with the
-tool that installed them.
+tool that installed them. To remove Zero Dev, pass `--dev`:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/flexdinesh/zero/main/scripts/uninstall.sh | sh -s -- --dev
+```
 
 ## Run
 

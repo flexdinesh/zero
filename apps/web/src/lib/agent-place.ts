@@ -6,6 +6,7 @@ import type { ServerPlace } from "@zero/contracts"
 export interface AgentPlace {
   place: ServerPlace
   host: string
+  cliName?: "zero" | "zero-dev"
 }
 
 // localPlace is the assumption until the server says otherwise: the page
@@ -17,8 +18,9 @@ export const localPlace: AgentPlace = { place: "local", host: "" }
 export const sandboxZero = "/tmp/.zero/zero"
 
 // zeroCommand is how an agent where the projects are runs zero.
-export function zeroCommand({ place }: AgentPlace): string {
-  return place === "sandbox" ? sandboxZero : "zero"
+export function zeroCommand({ place, cliName = "zero" }: AgentPlace): string {
+  if (place !== "sandbox") return cliName
+  return cliName === "zero-dev" ? "/tmp/.zero-dev/zero-dev" : sandboxZero
 }
 
 // takesHttp reports whether a copied prompt may offer HTTP to this page's
@@ -51,7 +53,7 @@ export function whereToRun(place: AgentPlace): string {
     return `Run this on ${machine}: the files and zero are there, not on the reviewer's computer.\n`
   }
   if (place.place === "sandbox") {
-    return `Run this inside the sandbox${place.host ? ` (${place.host})` : ""} that serves this project, where zero is ${sandboxZero}.
+    return `Run this inside the sandbox${place.host ? ` (${place.host})` : ""} that serves this project, where zero is ${zeroCommand(place)}.
 From its host instead, prefix each command with: docker exec <container>
 `
   }

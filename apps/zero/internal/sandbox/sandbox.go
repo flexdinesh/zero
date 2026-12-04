@@ -12,11 +12,15 @@ import (
 	"strings"
 
 	"github.com/flexdinesh/zero/internal/sandbox/docker"
+	"github.com/flexdinesh/zero/pkg/buildidentity"
 )
 
 // InstallDir is where providers install zero, and its HOME there. `zero
 // serve-stdio` deletes its own binary on exit only when it runs from here.
-const InstallDir = "/tmp/.zero"
+var InstallDir = "/tmp/." + buildidentity.Name()
+
+// BinaryPath is the installed CLI for agents running inside a sandbox.
+func BinaryPath() string { return path.Join(InstallDir, buildidentity.Name()) }
 
 // Environment is a running sandbox zero can be installed in and run in.
 type Environment interface {

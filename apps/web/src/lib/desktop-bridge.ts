@@ -318,6 +318,7 @@ export interface NotificationStatus {
 // results; the app reopens its windows when that changes (decision 0184).
 export interface DesktopBridge {
   version: number
+  installIdentity: "zero" | "zero-dev"
   experimental: ExperimentalState | null
   setExperimental: ((enabled: boolean) => Promise<ExperimentalState | null>) | null
   closeWindow: (() => void) | null
@@ -400,6 +401,7 @@ export function readDesktopBridge(value: unknown): DesktopBridge | null {
   const { viewedMarks, setViewedMarks, findProject, openProject } = value
   return {
     version: value.version,
+    installIdentity: value.installIdentity === "zero-dev" ? "zero-dev" : "zero",
     experimental: readExperimentalState(value.experimental),
     browserTabs: value.browserTabs === true,
     setExperimental: typeof setExperimental === "function"
@@ -577,6 +579,10 @@ export function readDesktopBridge(value: unknown): DesktopBridge | null {
 // desktopBridge is the bridge the desktop app exposes, or null in browsers.
 export function desktopBridge(): DesktopBridge | null {
   return typeof window === "undefined" ? null : readDesktopBridge(window.zeroDesktop)
+}
+
+export function desktopAppName(): string {
+  return desktopBridge()?.installIdentity === "zero-dev" ? "Zero Dev" : "Zero"
 }
 
 // experimentalEnabled reports whether features still being built show

@@ -4,6 +4,8 @@ package version
 import (
 	"runtime/debug"
 	"strings"
+
+	"github.com/flexdinesh/zero/pkg/buildidentity"
 )
 
 var (
@@ -21,7 +23,7 @@ var (
 func String() string {
 	version, commit, date := metadata()
 
-	parts := []string{"zero", version}
+	parts := []string{buildidentity.Name(), version}
 	if strings.TrimSpace(commit) != "" {
 		parts = append(parts, commit)
 	}

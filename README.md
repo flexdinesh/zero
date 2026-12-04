@@ -119,12 +119,16 @@ curl -fsSL https://raw.githubusercontent.com/flexdinesh/zero/main/scripts/instal
 curl -fsSL https://raw.githubusercontent.com/flexdinesh/zero/main/scripts/install.sh | sh -s -- --cli-only
 # choose an unused CLI name
 curl -fsSL https://raw.githubusercontent.com/flexdinesh/zero/main/scripts/install.sh | sh -s -- --name my-zero
-# uninstall everything (keeps user data)
+# uninstall stable Zero (keeps user data)
 curl -fsSL https://raw.githubusercontent.com/flexdinesh/zero/main/scripts/uninstall.sh | sh
 ```
 
-Update with `zero update` (or run the script again). Latest `main` builds: see
-[development](docs/development.md#install-from-main).
+Update stable Zero with `zero update`. On macOS the installer verifies the
+download and signs the app locally. No Apple account is required.
+
+To try a branch alongside stable, install **Zero Dev**. Run it with `zero-dev .`
+and look for the cobalt icon with a white Z. It has its own settings, daemon,
+and feedback. [Install Zero Dev](docs/development.md#install-a-branch-or-commit).
 
 <details>
 <summary>Command name collisions and existing installs</summary>

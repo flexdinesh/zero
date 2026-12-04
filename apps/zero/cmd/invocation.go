@@ -7,6 +7,7 @@ import (
 
 	"github.com/flexdinesh/zero/internal/daemon"
 	"github.com/flexdinesh/zero/internal/desktopapp"
+	"github.com/flexdinesh/zero/pkg/buildidentity"
 )
 
 // cliName is presentation only. Its zero value keeps constructors and direct
@@ -15,24 +16,24 @@ type cliName string
 
 func (name cliName) String() string {
 	if name == "" {
-		return "zero"
+		return buildidentity.Name()
 	}
 	return string(name)
 }
 
 func (name cliName) installHint(goos string) string {
 	hint := desktopapp.InstallHint(goos)
-	if name.String() == "zero" {
+	if name.String() == buildidentity.Name() {
 		return hint
 	}
-	hint = strings.Replace(hint, "`zero browser`", "`"+name.String()+" browser`", 1)
+	hint = strings.Replace(hint, "`"+buildidentity.Name()+" browser`", "`"+name.String()+" browser`", 1)
 	return strings.Replace(hint, "| sh\n", "| sh -s -- --name "+name.String()+"\n", 1)
 }
 
 // explainError adapts known local recovery instructions while preserving the
 // underlying error for errors.Is/As. Product and daemon identity stay canonical.
 func (name cliName) explainError(err error) error {
-	if err == nil || name.String() == "zero" {
+	if err == nil || name.String() == buildidentity.Name() {
 		return err
 	}
 	message := ""

@@ -324,7 +324,7 @@ func storeWalkthrough(ctx context.Context, opts publishOptions, draft walkthroug
 	viewer := ""
 	announced := announceToDaemon(ctx, opts.socket, stored.Project, stored.ID, published.Created, stderr)
 	if local && announced && desktopAppInstalled(ctx, opts) {
-		viewer = "zero://local/view?" + viewerQuery.Encode()
+		viewer = desktopLink("local") + "view?" + viewerQuery.Encode()
 		if open {
 			openApp := opts.openApp
 			if openApp == nil {
@@ -365,7 +365,7 @@ func storeWalkthrough(ctx context.Context, opts publishOptions, draft walkthroug
 	desktop := ""
 	if viewer == "" && announced {
 		if id := remoteConnectionID(ctx, opts.socket); id != "" {
-			desktop = "zero://" + id + "/view?" + viewerQuery.Encode()
+			desktop = desktopLink(id) + "view?" + viewerQuery.Encode()
 		}
 	}
 	return publishResult{ID: stored.ID, Project: stored.Project, Created: published.Created, URL: viewer, DesktopURL: desktop}, nil

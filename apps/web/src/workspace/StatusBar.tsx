@@ -18,7 +18,7 @@ import type { ChangePosition } from "../features/source-control/diff-hunks.ts"
 import type { LiveStatus } from "../api/events-contract.ts"
 import { liveIndicator } from "../features/live-updates/live-updates.ts"
 import { useServerPlace } from "../features/projects/ServerPlaceProvider.tsx"
-import { machineLabel, sandboxZero } from "../lib/agent-place.ts"
+import { machineLabel, zeroCommand } from "../lib/agent-place.ts"
 import { editBlockReason, lockedRoot } from "../features/editing/edit-model.ts"
 
 // DiffStatus describes the active diff tab, which replaces document status.
@@ -72,7 +72,7 @@ function PlaceIndicator() {
       <div className="ui-popover status-process-panel status-place-panel">
         <strong>{heading}</strong>
         <p>{sandbox
-          ? <>These files are inside the sandbox, not on this computer. Run agents and zero commands there; zero is <code>{sandboxZero}</code>.</>
+          ? <>Run agents inside this sandbox. The CLI is <code>{zeroCommand(place)}</code>.</>
           : <>These files are on {name}, not on this computer. Run agents and zero commands there.</>}</p>
         <p>Copied prompts say where to run them.</p>
       </div>

@@ -31,6 +31,7 @@ import (
 	"github.com/flexdinesh/zero/apps/desktop/internal/notifier"
 	"github.com/flexdinesh/zero/apps/desktop/internal/proxy"
 	"github.com/flexdinesh/zero/apps/desktop/internal/viewed"
+	"github.com/flexdinesh/zero/pkg/buildidentity"
 	"github.com/flexdinesh/zero/pkg/client"
 	"github.com/flexdinesh/zero/pkg/connection"
 	"github.com/flexdinesh/zero/pkg/contract"
@@ -95,6 +96,11 @@ func main() {
 		fmt.Println(versionLine())
 		return
 	}
+	// mygo keys its instance lock, window state and named storage by the app
+	// name. Preserve the unpackaged console's default name for stable builds.
+	if buildidentity.Channel == "dev" {
+		mygo.App.SetName(buildidentity.DisplayName())
+	}
 	if !mygo.App.RequestSingleInstanceLock() {
 		return // the first instance handles our arguments
 	}
@@ -114,7 +120,7 @@ func main() {
 	app.browsers.announcing = map[browserTopic]bool{}
 	storePath, err := connection.DefaultStorePath()
 	if err != nil {
-		log.Printf("zero-app: %v", err)
+		log.Print(err)
 	}
 	app.store = connection.NewStore(storePath)
 	// Sandbox connections run the same zero the daemon does (decision 0128).
@@ -294,7 +300,7 @@ func (h *host) openWindow(start string) {
 			return
 		}
 		if err := page.LoadURL(proxy.OriginOf(connectionHost) + proxy.CrashedPath); err != nil {
-			log.Printf("zero-app: %v", err)
+			log.Print(err)
 		}
 	})
 }
@@ -322,10 +328,10 @@ func (h *host) followThemeColor(connectionHost string, window *mygo.Window, c co
 	if !ok || !opaque {
 		background = appearance.DefaultBackground
 	} else if err := h.looks.SetBackground(connectionHost, background); err != nil {
-		log.Printf("zero-app: %v", err)
+		log.Print(err)
 	}
 	if err := window.SetBackgroundColor(background); err != nil {
-		log.Printf("zero-app: %v", err)
+		log.Print(err)
 	}
 }
 
@@ -333,7 +339,7 @@ func (h *host) followThemeColor(connectionHost string, window *mygo.Window, c co
 // follow, and applies it while that window is in front.
 func (h *host) setAppearance(connectionHost string, window *mygo.Window, source string) {
 	if err := h.looks.SetAppearance(connectionHost, source); err != nil {
-		log.Printf("zero-app: %v", err)
+		log.Print(err)
 	}
 	if focused := mygo.FocusedWindow(); focused == nil || focused == window {
 		h.applyAppearance(connectionHost)
@@ -363,7 +369,7 @@ func looksPath() string { return userDataFile("appearance.json") }
 func userDataFile(name string) string {
 	dir, err := mygo.App.Path(mygo.PathUserData)
 	if err != nil {
-		log.Printf("zero-app: %v", err)
+		log.Print(err)
 		return ""
 	}
 	return filepath.Join(dir, name)
@@ -380,7 +386,7 @@ func (h *host) experimental() experimental.State {
 func (h *host) setExperimental(enabled bool) experimental.State {
 	before := h.experimental()
 	if err := h.experiments.Set(enabled); err != nil {
-		log.Printf("zero-app: %v", err)
+		log.Print(err)
 	}
 	after := h.experimental()
 	if after.Enabled != before.Enabled {
@@ -441,10 +447,11 @@ func windowStateKey(connectionHost string) string {
 }
 
 func windowTitle(connectionHost, label string) string {
+	displayName := buildidentity.DisplayName()
 	if connectionHost == proxy.Host || label == "" {
-		return "Zero"
+		return displayName
 	}
-	return "Zero: " + label
+	return displayName + ": " + label
 }
 
 // hostOf is a page URL's connection.
@@ -474,7 +481,7 @@ func (h *host) staysInApp(connectionHost, raw string) bool {
 		if h.connections.Known(u.Host) {
 			go h.load(raw)
 		}
-	case link.Scheme:
+	case buildidentity.Name():
 		go h.openLink(raw)
 	case "http", "https", "mailto":
 		go func() { _ = mygo.Shell.OpenExternal(raw) }()
@@ -489,9 +496,9 @@ func (h *host) staysInApp(connectionHost, raw string) bool {
 // startURL resolves a launch's arguments into the first page.
 func (h *host) startURL(args []string, workingDir string) string {
 	start := proxy.Origin + "/"
-	request, err := link.FromArgs(args, workingDir)
+	request, err := link.FromArgs(buildidentity.Name(), args, workingDir)
 	if err != nil {
-		h.report("Not a zero link.", err.Error())
+		h.report("Not a "+buildidentity.Name()+" link.", err.Error())
 		return start
 	}
 	if request.Link != nil {
@@ -512,9 +519,9 @@ func (h *host) startURL(args []string, workingDir string) string {
 }
 
 func (h *host) handleArgs(args []string, workingDir string) {
-	request, err := link.FromArgs(args, workingDir)
+	request, err := link.FromArgs(buildidentity.Name(), args, workingDir)
 	if err != nil {
-		h.report("Not a zero link.", err.Error())
+		h.report("Not a "+buildidentity.Name()+" link.", err.Error())
 		return
 	}
 	switch {
@@ -526,9 +533,9 @@ func (h *host) handleArgs(args []string, workingDir string) {
 }
 
 func (h *host) openLink(raw string) {
-	target, err := link.Parse(raw)
+	target, err := link.Parse(buildidentity.Name(), raw)
 	if err != nil {
-		h.report("Not a zero link.", raw)
+		h.report("Not a "+buildidentity.Name()+" link.", raw)
 		return
 	}
 	h.loadLink(target)
@@ -545,7 +552,7 @@ func (h *host) loadLink(target link.Target) {
 }
 
 func (h *host) reportNotPaired() {
-	h.report("This computer has no such zero connection", proxy.NotPairedDetail)
+	h.report("This computer has no such zero connection", proxy.NotPairedDetail())
 }
 
 func (h *host) openAndLoad(folder string) {
@@ -595,7 +602,7 @@ func (h *host) load(target string) {
 		return
 	}
 	if err := h.page(window).LoadURL(target); err != nil {
-		log.Printf("zero-app: %v", err)
+		log.Print(err)
 	}
 }
 
@@ -607,7 +614,7 @@ func onlyNamesConnection(raw string) bool {
 
 // report tells the user something failed without blocking anything.
 func (h *host) report(message, detail string) {
-	log.Printf("zero-app: %s: %s", message, detail)
+	log.Printf("%s: %s", message, detail)
 	h.notify(message, detail)
 }
 
@@ -623,5 +630,5 @@ func appURL(target link.Target) string {
 }
 
 func versionLine() string {
-	return strings.TrimSpace("zero-app " + version + " " + commit)
+	return strings.TrimSpace(buildidentity.Name() + "-app " + version + " " + commit)
 }

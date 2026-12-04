@@ -11,6 +11,8 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+
+	"github.com/flexdinesh/zero/pkg/buildidentity"
 )
 
 // Kind is how the running zero was installed.
@@ -38,6 +40,8 @@ type Method struct {
 	Manager string
 	// Desktop: a KindScript record also owns the desktop app.
 	Desktop bool
+	// CLIName is the PATH command recorded alongside a bundled copy.
+	CLIName string
 }
 
 // Environment is what Detect inspects.
@@ -66,9 +70,20 @@ func Detect(env Environment) Method {
 	case env.GoInstall:
 		return Method{Kind: KindGoInstall}
 	}
+	if buildidentity.Channel == "dev" {
+		if owned := ownedMethod(env); owned.Kind == KindBundled {
+			return owned
+		}
+		return Method{Kind: KindDev}
+	}
 	if _, ok := ParseRelease(env.Version); !ok {
 		return Method{Kind: KindDev}
 	}
+	return ownedMethod(env)
+}
+
+// ownedMethod checks only this installation's record.
+func ownedMethod(env Environment) Method {
 	if env.Executable == "" || env.Home == "" || env.ConfigDir == "" {
 		return Method{Kind: KindUnknown}
 	}
@@ -86,7 +101,7 @@ func Detect(env Environment) Method {
 	if app, found := record.rows["app"]; found {
 		if resolved, err := filepath.EvalSymlinks(app.path); err == nil &&
 			strings.HasPrefix(env.Executable, resolved+string(filepath.Separator)) {
-			return Method{Kind: KindBundled}
+			return Method{Kind: KindBundled, CLIName: record.name}
 		}
 	}
 	return Method{Kind: KindUnknown}
@@ -97,13 +112,13 @@ func Detect(env Environment) Method {
 // when absolute, else ~/.config/zero.
 func ConfigDir(goos string, getenv func(string) string, home string) string {
 	if goos == "darwin" {
-		return filepath.Join(home, "Library", "Application Support", "zero")
+		return filepath.Join(home, "Library", "Application Support", buildidentity.Name())
 	}
 	base := getenv("XDG_CONFIG_HOME")
 	if !strings.HasPrefix(base, "/") {
 		base = filepath.Join(home, ".config")
 	}
-	return filepath.Join(base, "zero")
+	return filepath.Join(base, buildidentity.Name())
 }
 
 type recordRow struct {
@@ -112,6 +127,7 @@ type recordRow struct {
 }
 
 type record struct {
+	name string
 	rows map[string]recordRow
 }
 
@@ -139,7 +155,7 @@ func readRecord(path, home string) (record, bool) {
 	if !ok || kind != "name" || !validName(name) {
 		return record{}, false
 	}
-	parsed := record{rows: map[string]recordRow{}}
+	parsed := record{name: name, rows: map[string]recordRow{}}
 	for scanner.Scan() {
 		fields := strings.Split(scanner.Text(), "\t")
 		if len(fields) != 3 || fields[2] == "" || strings.Trim(fields[2], "abcdef0123456789:ldx") != "" {

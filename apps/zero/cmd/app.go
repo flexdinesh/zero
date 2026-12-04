@@ -12,6 +12,7 @@ import (
 	"github.com/flexdinesh/zero/internal/daemon"
 	"github.com/flexdinesh/zero/internal/desktopapp"
 	"github.com/flexdinesh/zero/internal/projects"
+	"github.com/flexdinesh/zero/pkg/buildidentity"
 )
 
 // appDeps are the effects bare zero uses to open the desktop app; tests
@@ -77,11 +78,11 @@ func chooseLaunch(opts options, goos string, getenv func(string) string) launch 
 }
 
 // errNoUI is bare zero on a machine with no UI (decision 0098).
-var errNoUI = errors.New("no display here; run `zero <path> --remote` to open this machine's files from your computer")
+var errNoUI = errors.New("no display here; run `" + buildidentity.Name() + " <path> --remote` to open this machine's files from your computer")
 
 // errNoPath is browser mode without a folder: it cannot open one from the
 // page, so it serves nothing implicitly (decision 0191).
-var errNoPath = errors.New("pass a folder to serve, as in `zero browser .`")
+var errNoPath = errors.New("pass a folder to serve, as in `" + buildidentity.Name() + " browser .`")
 
 // runApp opens the paths in the desktop app through the daemon, falling back
 // to browser mode with a notice when the app or daemon is unavailable.
@@ -148,13 +149,13 @@ func openInApp(ctx context.Context, opts options, stdin io.Reader, stdout, stder
 
 	// Without a path the app opens on the daemon's folders and asks which
 	// (decision 0191).
-	target := "zero://local/"
+	target := desktopLink("local")
 	if project != "" {
-		target = withRepo("zero://local/?"+url.Values{"project": {project}}.Encode(), project)
+		target = withRepo(target+"?"+url.Values{"project": {project}}.Encode(), project)
 	}
 	if opts.repo != "" {
 		project = opts.repo
-		target = "zero://local/?" + url.Values{"repo": {opts.repo}}.Encode()
+		target = desktopLink("local") + "?" + url.Values{"repo": {opts.repo}}.Encode()
 	}
 	link := hyperlink(target, deps.terminal(stdout) && deps.getenv("TERM") != "dumb")
 	if opts.noOpen {
@@ -168,12 +169,15 @@ func openInApp(ctx context.Context, opts options, stdin io.Reader, stdout, stder
 		return fallback(fmt.Sprintf("could not open the Zero app (%v)", err), hint)
 	}
 	if project == "" {
-		_, _ = fmt.Fprintf(stdout, "opened zero\ndesktop: %s\n", link)
+		_, _ = fmt.Fprintf(stdout, "opened %s\ndesktop: %s\n", buildidentity.Name(), link)
 		return nil
 	}
-	_, _ = fmt.Fprintf(stdout, "opened %s in zero\ndesktop: %s\n", project, link)
+	_, _ = fmt.Fprintf(stdout, "opened %s in %s\ndesktop: %s\n", project, buildidentity.Name(), link)
 	return nil
 }
+
+// desktopLink opens a host (local or a saved connection) in this installation.
+func desktopLink(host string) string { return buildidentity.Name() + "://" + host + "/" }
 
 // ensureAppDaemon starts the daemon unless it runs, as `zero daemon ensure`
 // does.

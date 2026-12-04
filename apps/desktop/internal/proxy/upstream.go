@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"github.com/flexdinesh/zero/apps/desktop/internal/connect"
+	"github.com/flexdinesh/zero/pkg/buildidentity"
 	"github.com/flexdinesh/zero/pkg/connection"
 	"github.com/flexdinesh/zero/pkg/contract"
 )
@@ -221,14 +222,16 @@ func (c *Connections) Close() {
 }
 
 // NotPairedDetail says how to save a connection.
-const NotPairedDetail = "Run `zero connect` with the string `zero <path> --remote` prints on the server, or `zero attach` with a container."
+func NotPairedDetail() string {
+	return fmt.Sprintf("Run `%[1]s connect` with the string `zero <path> --remote` prints on the server, or `%[1]s attach` with a container.", buildidentity.Name())
+}
 
 func notPaired() *Failure {
 	return &Failure{
 		Status: http.StatusNotFound,
 		Code:   "unknownConnection",
 		Title:  "This computer has no such zero connection",
-		Detail: NotPairedDetail,
+		Detail: NotPairedDetail(),
 	}
 }
 
@@ -435,7 +438,7 @@ func (r *Remote) checkVersion(ctx context.Context, document bool) *Failure {
 	r.checked = true
 	local := r.versions.Local
 	compat := connection.Compare(local, server)
-	warning := connection.VersionWarning(compat, local, server, "zero")
+	warning := connection.VersionWarning(compat, local, server, buildidentity.Name())
 	switch {
 	case compat == connection.CompatIncompatible:
 		r.refusal = &Failure{
@@ -487,7 +490,7 @@ func (r *Remote) Send(request *http.Request, body []byte, document bool) (*http.
 			Status: http.StatusBadGateway,
 			Code:   "remoteIdentityChanged",
 			Title:  r.saved.Label + " has a different identity",
-			Detail: "Its credential was rotated, or something else answers at this address. Run `zero <path> --remote` there, then `zero connect` with the new string.",
+			Detail: "Its credential was rotated, or something else answers at this address. Run `zero <path> --remote` there, then `" + buildidentity.Name() + " connect` with the new string.",
 		}
 	}
 	if err != nil {
@@ -499,7 +502,7 @@ func (r *Remote) Send(request *http.Request, body []byte, document bool) (*http.
 			Status: http.StatusUnauthorized,
 			Code:   "remoteRefused",
 			Title:  r.saved.Label + " refused this connection",
-			Detail: "Run `zero <path> --remote` there, then `zero connect` with the new string.",
+			Detail: "Run `zero <path> --remote` there, then `" + buildidentity.Name() + " connect` with the new string.",
 		}
 	}
 	return response, nil
@@ -512,7 +515,7 @@ func (r *Remote) unreachable(err error) *Failure {
 			Status:      http.StatusServiceUnavailable,
 			Code:        "sandboxUnavailable",
 			Title:       "zero can't reach " + r.saved.Label,
-			Detail:      fmt.Sprintf("If it stopped or was replaced, start it and run `zero attach %s` again. %v", r.saved.Label, err),
+			Detail:      fmt.Sprintf("If it stopped or was replaced, start it and run `%s attach %s` again. %v", buildidentity.Name(), r.saved.Label, err),
 			jsonMessage: fmt.Sprintf("zero can't reach %s: %v", r.saved.Label, err),
 		}
 	}

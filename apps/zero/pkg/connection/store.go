@@ -9,6 +9,8 @@ import (
 	"path/filepath"
 	"slices"
 	"time"
+
+	"github.com/flexdinesh/zero/pkg/buildidentity"
 )
 
 const (
@@ -178,7 +180,7 @@ func DefaultStorePath() (string, error) {
 	if err != nil {
 		return "", fmt.Errorf("locate user config: %w", err)
 	}
-	return filepath.Join(directory, "zero", "connections.json"), nil
+	return filepath.Join(directory, buildidentity.Name(), "connections.json"), nil
 }
 
 // NewStore returns the store at path.

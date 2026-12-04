@@ -32,6 +32,11 @@ func installedCLI(t *testing.T, name string) func([]string, ...string) cliResult
 	if err := os.Symlink(executable, installed); err != nil {
 		t.Fatal(err)
 	}
+	return invokeCLI(t, installed)
+}
+
+func invokeCLI(t *testing.T, installed string) func([]string, ...string) cliResult {
+	t.Helper()
 	return func(env []string, args ...string) cliResult {
 		t.Helper()
 		ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)

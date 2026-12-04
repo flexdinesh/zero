@@ -251,5 +251,9 @@ test("a thread's stage lists the stored images of its messages (decision 0197)",
     messages: [...thread.messages, { number: 2, author: "agent", body: "Fixed.", bodyHTML: "<p>Fixed.</p>\n", image: { attachment, available: true }, createdAt: "2026-11-20T09:00:00Z" }],
   }
   assert.deepEqual(replyImages(replied), [{ message: 2, attachment }])
+  const dev = feedbackMarkdown(feedback, [replied], { place: "sandbox", host: "", cliName: "zero-dev" })
+  for (const line of ["Reply:", "Screenshot:", "Image:"]) {
+    assert.ok(dev.includes(`${line} /tmp/.zero-dev/zero-dev feedback `), line)
+  }
   assert.ok(threadPrompt(feedback, replied).includes("Fixed.\nImage: zero feedback attachment fb-3k2q8m at-r7k3m2x5qa [-o image.png]\n"))
 })

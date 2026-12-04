@@ -1,6 +1,6 @@
 # 0134: Development installs build any branch or commit from source
 
-- Status: Accepted
+- Status: Accepted; install identity and compatible refs revised by [0199](0199-zero-dev-and-release-installation.md)
 - Date: 2026-11-12
 - Supersedes: [0079](0079-releases-edge-prerelease-and-install-scripts.md)
   edge (the `edge` prerelease, its tag, `ci.yml`, `install-edge.sh`),

@@ -7,6 +7,8 @@ import (
 	"slices"
 	"strings"
 	"testing"
+
+	"github.com/flexdinesh/zero/pkg/buildidentity"
 )
 
 func env(values map[string]string) func(string) string {
@@ -21,9 +23,14 @@ func TestLocate(t *testing.T) {
 	if got, _ := Locate(false, "", env(map[string]string{"ZERO_DESKTOP_BINARY": "/dev/zero"}), noPath); got != "/dev/zero" {
 		t.Fatalf("override: %q", got)
 	}
-	onPath := func(string) (string, error) { return "/usr/bin/zero", nil }
-	if got, _ := Locate(false, "", env(nil), onPath); got != "/usr/bin/zero" {
-		t.Fatalf("PATH: %q", got)
+	onPath := func(name string) (string, error) { return "/usr/bin/" + name, nil }
+	previous := buildidentity.Channel
+	t.Cleanup(func() { buildidentity.Channel = previous })
+	for channel, want := range map[string]string{"": "/usr/bin/zero", "dev": "/usr/bin/zero-dev"} {
+		buildidentity.Channel = channel
+		if got, err := Locate(false, "", env(nil), onPath); err != nil || got != want {
+			t.Errorf("channel %q: PATH binary = %q, %v, want %q", channel, got, err, want)
+		}
 	}
 	if _, err := Locate(false, "", env(nil), noPath); err == nil {
 		t.Fatal("missing binary accepted")

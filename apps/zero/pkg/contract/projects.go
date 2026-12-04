@@ -73,7 +73,9 @@ type ProjectsResponse struct {
 	Place ServerPlace `json:"place"`
 	// Host is the serving machine's host name, "" when unknown: the name an
 	// agent's shell there shows.
-	Host     string    `json:"host"`
+	Host string `json:"host"`
+	// CLIName is the canonical command for this installation. Absent means zero.
+	CLIName  string    `json:"cliName,omitempty"`
 	Roots    []Root    `json:"roots"`
 	Projects []Project `json:"projects"`
 	Warnings []string  `json:"warnings"`

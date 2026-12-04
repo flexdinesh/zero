@@ -16,6 +16,8 @@ import (
 	"regexp"
 	"strings"
 	"time"
+
+	"github.com/flexdinesh/zero/pkg/buildidentity"
 )
 
 // Image is zero's published image; its tags are release versions.
@@ -150,7 +152,7 @@ func (c Container) Install(ctx context.Context, version string) (string, error) 
 		defer cancel()
 		_, _ = run(cleanup, "rm", "--force", created)
 	}()
-	binary := filepath.Join(stage, "zero")
+	binary := filepath.Join(stage, buildidentity.Name())
 	if _, err := run(ctx, "cp", created+":"+imageBinary, binary); err != nil {
 		return "", fmt.Errorf("copy zero out of %s: %w", image, err)
 	}
@@ -170,7 +172,7 @@ func (c Container) Install(ctx context.Context, version string) (string, error) 
 		}
 		return "", fmt.Errorf("copy zero into container %q: %w", c.Name, err)
 	}
-	return path.Join(c.Dir, "zero"), nil
+	return path.Join(c.Dir, buildidentity.Name()), nil
 }
 
 // Exec implements sandbox.Environment with `docker exec -i`: no terminal, so

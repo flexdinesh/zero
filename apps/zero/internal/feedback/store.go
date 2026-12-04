@@ -14,6 +14,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/flexdinesh/zero/pkg/buildidentity"
 )
 
 // ErrNotFound is returned for feedback the store does not hold.
@@ -37,22 +39,22 @@ func defaultDirectory(goos string, getenv func(string) string, home, config func
 		if err != nil {
 			return "", fmt.Errorf("locate home: %w", err)
 		}
-		return filepath.Join(directory, "Library", "Application Support", "zero", "feedback"), nil
+		return filepath.Join(directory, "Library", "Application Support", buildidentity.Name(), "feedback"), nil
 	case "windows", "plan9":
 		directory, err := config()
 		if err != nil {
 			return "", fmt.Errorf("locate user config: %w", err)
 		}
-		return filepath.Join(directory, "zero", "feedback"), nil
+		return filepath.Join(directory, buildidentity.Name(), "feedback"), nil
 	}
 	if state := getenv("XDG_STATE_HOME"); filepath.IsAbs(state) {
-		return filepath.Join(state, "zero", "feedback"), nil
+		return filepath.Join(state, buildidentity.Name(), "feedback"), nil
 	}
 	directory, err := home()
 	if err != nil {
 		return "", fmt.Errorf("locate home: %w", err)
 	}
-	return filepath.Join(directory, ".local", "state", "zero", "feedback"), nil
+	return filepath.Join(directory, ".local", "state", buildidentity.Name(), "feedback"), nil
 }
 
 // Store keeps feedback as private JSON files, one directory per repository

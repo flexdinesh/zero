@@ -14,6 +14,7 @@ import (
 
 	"github.com/flexdinesh/zero/apps/desktop/internal/bridge"
 	"github.com/flexdinesh/zero/apps/desktop/internal/proxy"
+	"github.com/flexdinesh/zero/pkg/buildidentity"
 	"github.com/flexdinesh/zero/pkg/logfile"
 )
 
@@ -37,23 +38,25 @@ func logDir(goos string, getenv func(string) string, home string) (string, error
 // and crash output go to desktop-crash.log, in the log directory. It answers
 // that directory, or "" when no log is kept; the app runs either way.
 func openLog() string {
+	log.SetFlags(log.Flags() | log.Lmsgprefix)
+	log.SetPrefix(buildidentity.Name() + "-app: ")
 	home, _ := os.UserHomeDir()
 	dir, err := logDir(runtime.GOOS, os.Getenv, home)
 	if err != nil {
-		log.Printf("zero-app: cannot keep a log: %v", err)
+		log.Printf("cannot keep a log: %v", err)
 		return ""
 	}
 	file, err := logfile.Open(dir, logName)
 	if err != nil {
-		log.Printf("zero-app: cannot keep a log: %v", err)
+		log.Printf("cannot keep a log: %v", err)
 		return ""
 	}
 	// The file stays open for the app's life.
 	log.SetOutput(io.MultiWriter(os.Stderr, file))
 	if err := logfile.CaptureCrashes(dir, logName); err != nil {
-		log.Printf("zero-app: cannot keep crash output: %v", err)
+		log.Printf("cannot keep crash output: %v", err)
 	}
-	log.Printf("zero-app %s started", versionLine())
+	log.Printf("%s started", versionLine())
 	return dir
 }
 

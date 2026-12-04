@@ -3,16 +3,15 @@
 # scripts/install-dev.sh (decision 0134). mise runs it after the frontend is
 # built: `mise run dist` and `mise run dist:image`.
 #
-#   apps/zero/scripts/dist.sh assets   zero_<V>_<os>_<arch>.tar.gz and the
+#   apps/zero/scripts/dist.sh assets   zero-dev_<V>_<os>_<arch>.tar.gz and the
 #                                      desktop package (package.sh) in
-#                                      ZERO_DIST_OUT, named like release assets
+#                                      ZERO_DIST_OUT
 #   apps/zero/scripts/dist.sh image    the local zero-dev:<V> image for the
 #                                      Docker server's architecture, which zero
 #                                      attach uses for development builds
 #
-# ZERO_DIST_VERSION and ZERO_DIST_OUT, and the output names, are install-dev.sh's
-# contract with every ref it builds; keep them. Binaries are stamped as in
-# .github/workflows/build.yml. Runs from the repository root.
+# ZERO_DIST_VERSION and ZERO_DIST_OUT are install-dev.sh's contract with
+# every ref it builds. Runs from the repository root.
 set -eu
 
 version="${ZERO_DIST_VERSION:?set ZERO_DIST_VERSION}"
@@ -24,7 +23,7 @@ module="github.com/flexdinesh/zero/internal/version"
 build() {
   CGO_ENABLED=0 GOOS="$1" GOARCH="$2" go build \
     -trimpath \
-    -ldflags="-s -w -X ${module}.Version=${version} -X ${module}.Commit=${commit} -X ${module}.Date=${date}" \
+    -ldflags="-s -w -X ${module}.Version=${version} -X ${module}.Commit=${commit} -X ${module}.Date=${date} -X github.com/flexdinesh/zero/pkg/buildidentity.Channel=dev" \
     -o "$3" \
     ./apps/zero
 }
@@ -38,14 +37,14 @@ case "${1:-}" in
     out="$(cd "$ZERO_DIST_OUT" && pwd)"
     os="$(go env GOHOSTOS)"
     arch="$(go env GOHOSTARCH)"
-    name="zero_${version}_${os}_${arch}"
+    name="zero-dev_${version}_${os}_${arch}"
     mkdir "$stage/$name"
     build "$os" "$arch" "$stage/$name/zero"
     cp README.md LICENSE "$stage/$name/"
     tar -C "$stage" -czf "$out/$name.tar.gz" "$name"
     # apps/desktop needs Go 1.27; GOTOOLCHAIN fetches it, as build.yml does.
     # Development installs always show experimental features (decision 0184).
-    ZERO_DESKTOP_EXPERIMENTAL=1 GOTOOLCHAIN=go1.27.3 apps/desktop/scripts/package.sh "$os" "$version" "$out" "$out" "$arch"
+    ZERO_BUILD_CHANNEL=dev GOTOOLCHAIN=go1.27.3 apps/desktop/scripts/package.sh "$os" "$version" "$out" "$out" "$arch"
     ;;
   image)
     arch="$(docker version --format '{{.Server.Arch}}')"

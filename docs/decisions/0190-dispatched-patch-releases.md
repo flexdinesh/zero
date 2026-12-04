@@ -1,6 +1,6 @@
 # 0190: Dispatched patch releases
 
-- Status: Accepted
+- Status: Accepted; tag-push releases superseded by [0199](0199-zero-dev-and-release-installation.md)
 - Date: 2026-11-23
 - Revises: [0079](0079-releases-edge-prerelease-and-install-scripts.md)
   (stable releases start only from a pushed tag; `tools/release-version`

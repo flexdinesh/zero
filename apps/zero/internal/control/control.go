@@ -18,6 +18,8 @@ import (
 	"strconv"
 	"sync"
 	"time"
+
+	"github.com/flexdinesh/zero/pkg/buildidentity"
 )
 
 const endpointPath = "/_zero/control"
@@ -52,7 +54,7 @@ func DefaultDirectory() (string, error) {
 	if err != nil {
 		return "", fmt.Errorf("locate user cache: %w", err)
 	}
-	return filepath.Join(directory, "zero", "servers"), nil
+	return filepath.Join(directory, buildidentity.Name(), "servers"), nil
 }
 
 // NewRegistry constructs a registry rooted at directory.

@@ -5,6 +5,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/flexdinesh/zero/pkg/buildidentity"
 	"github.com/flexdinesh/zero/pkg/contract"
 )
 
@@ -61,7 +62,7 @@ func Compare(local, server contract.RemoteInfo) Compat {
 // they do not. cli is the local command name.
 func VersionWarning(c Compat, local, server contract.RemoteInfo, cli string) string {
 	if cli == "" {
-		cli = "zero"
+		cli = buildidentity.Name()
 	}
 	switch c {
 	case CompatServerOlder:

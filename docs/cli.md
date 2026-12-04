@@ -5,6 +5,9 @@ Examples use the canonical `zero` command. If installed as `zero-cli` or with
 Zero (`zero-app` on Linux); protocols and data paths keep their canonical names. See
 [installation](../apps/site/src/pages/docs/getting-started.mdx#command-name-collisions).
 
+With a development install, use `zero-dev` to open Zero Dev and read its
+feedback and settings. [Install Zero Dev](development.md#install-a-branch-or-commit).
+
 ## Open
 
 ```sh

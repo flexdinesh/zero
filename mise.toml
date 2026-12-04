@@ -122,6 +122,18 @@ description = "Build the local zero-dev:ZERO_DIST_VERSION image zero attach uses
 depends = ["build:web"]
 run = "apps/zero/scripts/dist.sh image"
 
+[tasks."release:next"]
+description = "Print the stable release tag selected for the checked-out commit"
+run = "go run ./tools/release-version"
+
+[tasks.release]
+description = "Build release assets from committed HEAD into ZERO_RELEASE_OUT (default .dev/release/vX.Y.Z)"
+run = "bash scripts/release/build.sh"
+
+[tasks."release:verify"]
+description = "Verify the complete release set and smoke test the native packaged executables"
+run = "bash scripts/release/verify.sh"
+
 [tasks."build:site"]
 description = "Build the docs site; skipped when inputs are unchanged"
 run = "pnpm build:site"
@@ -285,7 +297,7 @@ run = "pnpm test:web"
 
 [tasks."_container:tooling"]
 hide = true
-run = "shellcheck -s sh scripts/*.sh && pnpm test:release"
+run = "shellcheck -s sh scripts/*.sh && shellcheck -s bash -x scripts/release/*.sh && pnpm test:release"
 
 [tasks."_container:docs"]
 hide = true
@@ -322,7 +334,7 @@ run = "pnpm test:web"
 
 [tasks."_container:test:release"]
 hide = true
-run = "shellcheck -s sh scripts/*.sh && pnpm test:release"
+run = "shellcheck -s sh scripts/*.sh && shellcheck -s bash -x scripts/release/*.sh && pnpm test:release"
 
 [tasks."_container:test:browser"]
 hide = true

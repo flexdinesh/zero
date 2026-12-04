@@ -6,6 +6,8 @@ import (
 	"path/filepath"
 	goruntime "runtime"
 	"strconv"
+
+	"github.com/flexdinesh/zero/pkg/buildidentity"
 )
 
 // ErrUnsupported is returned on hosts other than macOS and Linux.
@@ -20,13 +22,13 @@ const socketName = "daemon.sock"
 // there). A path over the platform's sun_path limit falls back to
 // /tmp/zero-<uid>.
 func socketPath(getenv func(string) string, tempDir string, uid int, darwin bool) (string, error) {
-	user := "zero-" + strconv.Itoa(uid)
+	user := buildidentity.Name() + "-" + strconv.Itoa(uid)
 	var preferred string
 	switch runtimeDir := getenv("XDG_RUNTIME_DIR"); {
 	case darwin:
-		preferred = filepath.Join(tempDir, "zero", socketName)
+		preferred = filepath.Join(tempDir, buildidentity.Name(), socketName)
 	case runtimeDir != "" && filepath.IsAbs(runtimeDir):
-		preferred = filepath.Join(runtimeDir, "zero", socketName)
+		preferred = filepath.Join(runtimeDir, buildidentity.Name(), socketName)
 	default:
 		preferred = filepath.Join(tempDir, user, socketName)
 	}
