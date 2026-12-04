@@ -4,7 +4,7 @@ Use this machine for validation before PR creation and updates. All tests and
 their prerequisite builds run in Docker Compose containers. Safe static checks run on the host
 against private snapshots. Development commands and formatting stay on the host.
 Linux test coverage qualifies; native macOS checks are optional supplements.
-The edge prerelease and release workflows remain independent.
+Stable releases use the separate manual [release workflow](release.md#stable-releases).
 
 ## Commands and PR workflow
 
@@ -124,8 +124,9 @@ its page under Xvfb with WebKitGTK from the Debian snapshot, against the real
 launch gets its own socket, roots file, and XDG directories; nothing reaches the
 user's daemon. The group reads `apps/desktop/`, `apps/zero/` (the module it
 replaces and the binary it runs), `apps/web/`, and `packages/contracts/`.
-`fmt:check` covers `apps/desktop`; `tidy:check` does not. Linux only: macOS is
-built and smoke-tested by `build.yml`.
+`fmt:check` covers `apps/desktop`; `tidy:check` does not. The Compose group runs on Linux.
+On a Mac, `mise run release:verify` also exercises signing and the native
+release binaries. See [release verification](release.md#build-and-verify-locally).
 
 Correctness selects `TestWebViewApp`. `test:desktop:extended` selects only
 `TestWebViewResources`, measuring a document session and a fresh single-document

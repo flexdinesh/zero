@@ -16,6 +16,7 @@ import (
 	"github.com/flexdinesh/zero/internal/daemon"
 	"github.com/flexdinesh/zero/internal/remote"
 	"github.com/flexdinesh/zero/internal/version"
+	"github.com/flexdinesh/zero/pkg/buildidentity"
 	"github.com/flexdinesh/zero/pkg/connection"
 	"github.com/flexdinesh/zero/pkg/contract"
 	"github.com/spf13/cobra"
@@ -102,7 +103,7 @@ func serveRemote(ctx context.Context, opts options, stdout, stderr io.Writer, de
 	if opts.tailscale {
 		writeRemoteStartup(stdout, remoteStartup{
 			CLIName:     opts.cliName,
-			Version:     "zero " + version.Number(),
+			Version:     version.Short(),
 			Directories: served,
 			Tailnet:     withRepo(tailnetURL(status, project), project),
 			FirstWait:   opts.remoteFirstWait,
@@ -126,7 +127,7 @@ func serveRemote(ctx context.Context, opts options, stdout, stderr io.Writer, de
 	invite := connection.Invite{Endpoint: endpoint, Project: project}
 	info := remoteStartup{
 		CLIName:     opts.cliName,
-		Version:     "zero " + version.Number(),
+		Version:     version.Short(),
 		Directories: served,
 		Connect:     invite.Shell(),
 		FirstWait:   opts.remoteFirstWait,
@@ -216,7 +217,7 @@ func (d *foregroundDaemon) ready(ctx context.Context, socket string) (daemon.Sta
 			return status, nil
 		}
 		if err == nil {
-			return daemon.Status{}, fmt.Errorf("%w at %s (pid %d); stop it with `zero daemon stop` to run in the foreground", daemon.ErrRunning, socket, status.PID)
+			return daemon.Status{}, fmt.Errorf("%w at %s (pid %d); stop it with `%s daemon stop` to run in the foreground", daemon.ErrRunning, socket, status.PID, buildidentity.Name())
 		}
 		if !errors.Is(err, daemon.ErrNotRunning) {
 			return daemon.Status{}, err
@@ -278,7 +279,7 @@ func resolveSocket(socket string) (string, error) {
 	return socket, nil
 }
 
-var errRemoteUnavailable = errors.New("the running zero daemon cannot serve remotely; stop it with `zero daemon stop` and run this again")
+var errRemoteUnavailable = errors.New("the running zero daemon cannot serve remotely; stop it with `" + buildidentity.Name() + " daemon stop` and run this again")
 
 // tailscaleStartTimeout covers asking Tailscale for this machine's name and
 // waiting for `tailscale serve` to report serving.
@@ -395,12 +396,12 @@ func writeConnect(status contract.DaemonRemote, candidates func() []string, stdo
 	if err != nil {
 		return err
 	}
-	_, _ = fmt.Fprintf(stdout, "connect: zero connect %s\n", endpoint.Shell())
+	_, _ = fmt.Fprintf(stdout, "connect: %s\n", connectCommand(endpoint.Shell()))
 	writeConnectNameHint(stdout)
 	return nil
 }
 
-const connectNameHint = "if Zero is installed under another command name on your computer, substitute that name for zero."
+var connectNameHint = "if " + buildidentity.DisplayName() + " is installed under another command name on your computer, substitute that name for " + buildidentity.Name() + "."
 
 func writeConnectNameHint(stdout io.Writer) {
 	_, _ = fmt.Fprintln(stdout, connectNameHint)

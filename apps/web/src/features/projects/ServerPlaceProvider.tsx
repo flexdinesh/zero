@@ -13,7 +13,9 @@ export function ServerPlaceProvider({ children }: { children: ReactNode }) {
   const [place, setPlace] = useState(localPlace)
   useEffect(() => {
     const abort = new AbortController()
-    fetchProjects(abort.signal).then((value) => setPlace({ place: value.place, host: value.host }), () => undefined)
+    fetchProjects(abort.signal).then(({ place, host, cliName }) => {
+      setPlace({ place, host, cliName: cliName === "zero-dev" ? "zero-dev" : "zero" })
+    }, () => undefined)
     return () => abort.abort()
   }, [])
   return <PlaceContext.Provider value={place}>{children}</PlaceContext.Provider>

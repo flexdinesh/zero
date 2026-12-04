@@ -104,7 +104,7 @@ rewriting history; update `Status` on the old record.
 | [0098](0098-remote-connections.md) | Remote connections: `srcz --remote` and `srcz connect` | Accepted; bridge revised by 0099 |
 | [0099](0099-desktop-notifications.md) | Desktop notifications | Accepted |
 | [0100](0100-rename-to-srcz.md) | Rename to srcz (Source Zero) | Accepted |
-| [0101](0101-install-script-installs-cli-and-desktop.md) | Install script installs the CLI and the desktop app | Accepted; edge script replaced by `install-dev.sh` in 0134 |
+| [0101](0101-install-script-installs-cli-and-desktop.md) | Install script installs the CLI and the desktop app | Accepted; edge script replaced by `install-dev.sh` in 0134; macOS install signing revised by 0199 |
 | [0102](0102-sharp-slate-panes.md) | Sharp slate panes | Accepted; system mono stack superseded by 0130; review gutter hairline by 0140; Zero Light values by 0143; mono chrome labels by 0167 |
 | [0103](0103-site-on-workers-static-assets.md) | Site on Workers Static Assets | Accepted |
 | [0104](0104-source-zero-logo.md) | Source Zero logo | Accepted; mark geometry and macOS icon revised by 0108; wordmark face by 0130, restored by 0138 |
@@ -135,7 +135,7 @@ rewriting history; update `Status` on the old record.
 | [0130](0130-ibm-plex-mono-quiet-scm-chrome-and-container-focus.md) | IBM Plex Mono, quieter Source Control chrome, and no container focus rings | Accepted; supersedes 0102 and 0104 mono faces, 0123 pane action row, 0129 rails and chip borders; revises 0122; Plex Mono face superseded by 0138; mono file names and chrome by 0167 |
 | [0131](0131-back-forward-navigation.md) | Back and forward navigation | Accepted; amends 0056, 0097 |
 | [0133](0133-sidebar-field-edges.md) | Sidebar field edges | Accepted; amends 0045 |
-| [0134](0134-dev-installs-build-from-source.md) | Development installs build any branch or commit from source | Accepted; supersedes 0079 edge, 0093; revises 0101, 0125, 0127 |
+| [0134](0134-dev-installs-build-from-source.md) | Development installs build any branch or commit from source | Accepted; dev identity revised by 0199; supersedes 0079 edge, 0093; revises 0101, 0125, 0127 |
 | [0135](0135-walkthrough-narration-panel-and-one-way-review-scroll.md) | Walkthrough narration panel and one-way review scroll | Accepted; supersedes 0047's narration zone and 0113's step bar; extends 0034, 0048, 0111; file in view superseded by 0137 |
 | [0136](0136-installs-stop-the-running-daemon.md) | Installs stop the running daemon | Accepted; extends 0061, 0101, 0134 |
 | [0137](0137-review-selection-is-the-chosen-file.md) | Review selection is the chosen file | Accepted; supersedes 0135's file in view and the scroll-following selection of 0035 and 0040; amends 0051, 0117 |
@@ -189,7 +189,7 @@ rewriting history; update `Status` on the old record.
 | [0187](0187-name-the-machine-agents-run-on.md) | Name the machine agents run on | Accepted; extends 0049, 0098, 0120, 0127, 0178 |
 | [0188](0188-stable-project-identities.md) | Stable project identities | Accepted; extends 0012, 0053, 0081, 0098, 0120, 0153 |
 | [0189](0189-stdio-mcp-server.md) | `zero mcp`, a stdio MCP server for agents | Accepted; supersedes 0120's and 0176's "no MCP"; extends 0047, 0065, 0080, 0087, 0118, 0127, 0187 |
-| [0190](0190-dispatched-patch-releases.md) | Dispatched patch releases | Accepted; revises 0079 |
+| [0190](0190-dispatched-patch-releases.md) | Dispatched patch releases | Accepted; tag-push releases superseded by 0199; revises 0079 |
 | [0191](0191-open-nothing-implicitly.md) | Open nothing implicitly: no default path, `/` always asks | Accepted; supersedes 0153's only-project landing and the default `.`; extends 0068, 0098, 0146 |
 | [0192](0192-fast-first-paint.md) | Paint first, read the tree apart, keep followed scans | Accepted; extends 0050, 0080, 0191 |
 | [0193](0193-load-in-parallel-paint-once.md) | Load in parallel, paint once when fast | Accepted; supersedes 0192's stream-gated tree and delayed Explorer skeleton; extends 0153, 0191 |
@@ -197,3 +197,4 @@ rewriting history; update `Status` on the old record.
 | [0195](0195-browser-tabs-and-page-history.md) | Browser tabs, page history, and https by default | Accepted; extends 0184 |
 | [0197](0197-agent-reply-screenshots.md) | Agent reply screenshots | Accepted; supersedes 0176's U7; extends 0120, 0176, 0178, 0179, 0182, 0184, 0189 |
 | [0198](0198-feedback-wait.md) | Agents wait for feedback | Accepted; supersedes 0187's deferred `wait`; extends 0120, 0189 |
+| [0199](0199-zero-dev-and-release-installation.md) | Zero Dev and release installation | Accepted; revises 0101, 0134, 0190; extends 0118, 0147 |

@@ -1,3 +1,5 @@
+import { installStorageKey } from "../../lib/storage-key.ts"
+
 import type { SelectionSide } from "@pierre/diffs"
 
 import type { Feedback, FeedbackAnchor, FeedbackCompare, FeedbackLocation, FeedbackMessage, FeedbackSide, FeedbackStatus, FeedbackThread } from "@zero/contracts"
@@ -249,7 +251,7 @@ export function groupByFile(threads: readonly FeedbackThread[]): FileGroup[] {
 // it: feedback id, then thread number, to the thread's updatedAt.
 export type FeedbackSeen = Readonly<Record<string, Readonly<Record<string, string>>>>
 
-export const seenStorageKey = "zero-feedback-seen"
+export const seenStorageKey = installStorageKey("-feedback-seen")
 
 // seenLimit bounds the remembered feedback ids; the oldest go first.
 const seenLimit = 100
@@ -410,14 +412,14 @@ const messageStatus: Readonly<Record<FeedbackStatus, string>> = { open: "reopene
 
 // messageMarkdown is one message of feedback id: its header, its body, and
 // the command that reads its image (decision 0197).
-function messageMarkdown(id: string, message: FeedbackMessage): string {
+function messageMarkdown(id: string, message: FeedbackMessage, command: string): string {
   const author = message.name ? `${message.author} (${message.name})` : message.author
   const header = `**${author}** · ${utcTime(message.createdAt)}${message.status ? ` · ${messageStatus[message.status]}` : ""}`
   const body = message.body.replace(/\n+$/, "")
   const lines = body ? [header, body] : [header]
   if (message.image) {
     lines.push(message.image.available
-      ? `Image: zero feedback attachment ${id} ${message.image.attachment.id} [-o image.png]`
+      ? `Image: ${command} feedback attachment ${id} ${message.image.attachment.id} [-o image.png]`
       : "Image: not stored (dropped for the storage budget, or its file is missing)")
   }
   return lines.join("\n")
@@ -439,10 +441,10 @@ function longestRun(text: string, character: string): number {
 // (bare without one) by a fence longer than any backtick run inside, then
 // each message, a blank line between messages. A visual thread lists its
 // screenshot's facts instead of code, then a blank line.
-export function threadMarkdown(id: string, thread: FeedbackThread): string {
-  const messages = thread.messages.map((message) => messageMarkdown(id, message)).join("\n\n")
+export function threadMarkdown(id: string, thread: FeedbackThread, command = "zero"): string {
+  const messages = thread.messages.map((message) => messageMarkdown(id, message, command)).join("\n\n")
   const heading = `## Thread ${thread.number} · ${statusWords[thread.status]}`
-  if (isVisualThread(thread)) return `${[`${heading} · ${visualHeading(thread.visual)}`, ...visualLines(id, thread.visual)].join("\n")}\n\n${messages}`
+  if (isVisualThread(thread)) return `${[`${heading} · ${visualHeading(thread.visual)}`, ...visualLines(id, thread.visual, command)].join("\n")}\n\n${messages}`
   if (!isCodeThread(thread)) return `${heading}\n${messages}`
   const parts = [`${heading} · ${locationLabel(thread)}`]
   const text = (thread.anchor.text ?? []).join("\n")
@@ -458,15 +460,16 @@ export function threadMarkdown(id: string, thread: FeedbackThread): string {
 // feedback: a heading, the branch, project, and how many threads await the
 // agent, the reply command, then each thread (testdata/feedback/markdown.md
 // pins it to the CLI's).
-export function feedbackMarkdown(feedback: Feedback, threads: readonly FeedbackThread[]): string {
+export function feedbackMarkdown(feedback: Feedback, threads: readonly FeedbackThread[], place: AgentPlace = localPlace): string {
   const branch = feedback.branch ? `Branch ${feedback.branch}` : "Detached HEAD"
   if (!feedback.id) return `No feedback for ${branch[0]?.toLowerCase() ?? ""}${branch.slice(1)} in ${feedback.project} yet.\n`
   const waiting = feedback.threads.filter((thread) => thread.awaiting === "agent").length
   const awaiting = waiting === 0 ? "no threads awaiting you" : `${waiting} thread${waiting === 1 ? "" : "s"} awaiting you`
   const header = `# Feedback ${feedback.id}\n${branch} · ${feedback.project} · ${awaiting}\n`
   if (threads.length === 0) return `${header}\nNo threads yet.\n`
-  const reply = `Reply: zero feedback reply ${feedback.id} <thread> -m "<what you did>" [--resolve | --wontfix]`
-  return `${header}\n${[reply, ...threads.map((thread) => threadMarkdown(feedback.id, thread))].join("\n\n")}\n`
+  const command = zeroCommand(place)
+  const reply = `Reply: ${command} feedback reply ${feedback.id} <thread> -m "<what you did>" [--resolve | --wontfix]`
+  return `${header}\n${[reply, ...threads.map((thread) => threadMarkdown(feedback.id, thread, command))].join("\n\n")}\n`
 }
 
 // pageWord is what Copy Thread for Agent adds for a thread on a page: its
@@ -480,6 +483,6 @@ export function threadPrompt(feedback: Pick<Feedback, "id" | "project">, thread:
   const page = isVisualThread(thread) && thread.visual.page ? `\n${pageWord}` : ""
   return `${whereToRun(place)}Feedback ${feedback.id} thread ${thread.number} in ${feedback.project}. Reply with: ${zeroCommand(place)} feedback reply ${feedback.id} ${thread.number} -m "…" [--resolve | --wontfix]${page}
 
-${threadMarkdown(feedback.id, thread)}
+${threadMarkdown(feedback.id, thread, zeroCommand(place))}
 `
 }

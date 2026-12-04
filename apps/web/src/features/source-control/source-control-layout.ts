@@ -1,3 +1,5 @@
+import { installStorageKey } from "../../lib/storage-key.ts"
+
 import { isCommitRange, type CommitRange } from "@zero/contracts"
 import { isRecord } from "../../api/http.ts"
 
@@ -5,7 +7,7 @@ import { isRecord } from "../../api/http.ts"
 // remembered in this browser under zero-source-control (decisions 0027,
 // 0035, 0040). Pure except for readLayout/writeLayout, which never throw.
 
-export const LAYOUT_STORAGE_KEY = "zero-source-control"
+export const LAYOUT_STORAGE_KEY = installStorageKey("-source-control")
 
 // Panes stack in this order, always (decision 0040).
 export const paneIds = ["working", "commits", "branches"] as const

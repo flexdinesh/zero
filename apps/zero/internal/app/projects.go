@@ -8,6 +8,7 @@ import (
 
 	"github.com/flexdinesh/zero/internal/files"
 	"github.com/flexdinesh/zero/internal/projects"
+	"github.com/flexdinesh/zero/pkg/buildidentity"
 	"github.com/flexdinesh/zero/pkg/contract"
 )
 
@@ -63,7 +64,7 @@ func (p *Projects) List(ctx context.Context) contract.ProjectsResponse {
 	if err != nil {
 		host = ""
 	}
-	return contract.ProjectsResponse{
+	response := contract.ProjectsResponse{
 		SessionKey:  p.sessionKey(roots),
 		Presence:    p.config.Presence,
 		ManageRoots: p.config.RootControl != nil,
@@ -73,6 +74,10 @@ func (p *Projects) List(ctx context.Context) contract.ProjectsResponse {
 		Projects:    mapSlice(discovery.Projects, projectContract),
 		Warnings:    warningStrings(append(discovery.Skipped, discovery.Warnings...)),
 	}
+	if buildidentity.Channel == "dev" {
+		response.CLIName = buildidentity.Name()
+	}
+	return response
 }
 
 // Directories lists a folder's child directories: anywhere on the host,

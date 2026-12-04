@@ -10,10 +10,12 @@ import (
 	"runtime"
 	"strings"
 	"time"
+
+	"github.com/flexdinesh/zero/pkg/buildidentity"
 )
 
 // ErrNotInstalled reports that no zero:// handler is registered.
-var ErrNotInstalled = errors.New("the Zero app is not installed")
+var ErrNotInstalled = errors.New("the " + buildidentity.DisplayName() + " app is not installed")
 
 // launchWait bounds how long Open waits for xdg-open to report failure.
 const launchWait = 3 * time.Second
@@ -75,12 +77,12 @@ func installed(ctx context.Context, goos string, run runner) (bool, error) {
 	case "darwin":
 		return true, nil
 	case "linux":
-		output, err := run.Run(ctx, "xdg-mime", "query", "default", "x-scheme-handler/zero")
+		output, err := run.Run(ctx, "xdg-mime", "query", "default", "x-scheme-handler/"+buildidentity.Name())
 		if errors.Is(err, exec.ErrNotFound) {
 			return false, nil
 		}
 		if err != nil {
-			return false, fmt.Errorf("query zero:// handler: %w", err)
+			return false, fmt.Errorf("query %s:// handler: %w", buildidentity.Name(), err)
 		}
 		return strings.TrimSpace(string(output)) != "", nil
 	default:
@@ -128,8 +130,11 @@ const (
 
 // InstallHint returns install instructions for the desktop app on goos.
 func InstallHint(goos string) string {
-	footer := "  `zero browser` serves in a web browser instead.\n" +
+	footer := "  `" + buildidentity.Name() + " browser` serves in a web browser instead.\n" +
 		"  docs: " + docsURL + "\n"
+	if buildidentity.Channel == "dev" && (goos == "darwin" || goos == "linux") {
+		return "  install the Zero Dev app:\n    curl -fsSL https://raw.githubusercontent.com/flexdinesh/zero/main/scripts/install-dev.sh | sh\n" + footer
+	}
 	switch goos {
 	case "darwin":
 		return "  install the Zero app:\n" +
@@ -137,8 +142,7 @@ func InstallHint(goos string) string {
 			"  or by hand:\n" +
 			"    1. download zero-app_<version>_darwin_<arm64|amd64>.zip from " + releasesURL + "\n" +
 			"    2. move Zero.app to Applications\n" +
-			"    3. builds are ad-hoc signed: on first launch right-click Zero and choose Open\n" +
-			"       (or run: xattr -dr com.apple.quarantine /Applications/Zero.app)\n" +
+			"    3. the installer signs and verifies the app on this Mac; for manual installation follow the desktop docs below\n" +
 			footer
 	case "linux":
 		return "  install the Zero app (needs WebKitGTK 4.1):\n" +

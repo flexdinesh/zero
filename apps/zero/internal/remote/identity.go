@@ -20,6 +20,7 @@ import (
 	"path/filepath"
 	"time"
 
+	"github.com/flexdinesh/zero/pkg/buildidentity"
 	"github.com/flexdinesh/zero/pkg/connection"
 )
 
@@ -56,7 +57,7 @@ func DefaultIdentityFile() (string, error) {
 	if err != nil {
 		return "", fmt.Errorf("locate user config: %w", err)
 	}
-	return filepath.Join(directory, "zero", "remote", "identity.json"), nil
+	return filepath.Join(directory, buildidentity.Name(), "remote", "identity.json"), nil
 }
 
 // LoadOrCreateIdentity reads the identity at path, creating it when missing. A
@@ -76,7 +77,7 @@ func loadIdentity(path string) (*Identity, error) {
 		return nil, err
 	}
 	if info.Mode().Perm()&0o077 != 0 {
-		return nil, fmt.Errorf("identity file %s has mode %o; others may have read it. Run `zero remote rotate`, then share the new connection string", path, info.Mode().Perm())
+		return nil, fmt.Errorf("identity file %s has mode %o; others may have read it. Run `%s remote rotate`, then share the new connection string", path, info.Mode().Perm(), buildidentity.Name())
 	}
 	content, err := os.ReadFile(path)
 	if err != nil {

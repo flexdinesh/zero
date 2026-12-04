@@ -1,6 +1,8 @@
+import { installStorageKey } from "../lib/storage-key.ts"
+
 import { themeOptions } from "./theme.ts"
 
-export const SETTINGS_STORAGE_KEY = "zero-settings"
+export const SETTINGS_STORAGE_KEY = installStorageKey("-settings")
 
 export interface Settings {
   fontSize: number

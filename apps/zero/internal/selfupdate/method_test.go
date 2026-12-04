@@ -74,7 +74,7 @@ func TestDetect(t *testing.T) {
 	}{
 		{name: "full install", record: []string{"zero-install-v1", "name\tzero", appRow, cliRow}, env: in.env(in.cli), want: Method{Kind: KindScript, Desktop: true}},
 		{name: "cli-only install", record: []string{"zero-install-v1", "name\tzero", cliRow}, env: in.env(in.cli), want: Method{Kind: KindScript}},
-		{name: "bundled copy", record: []string{"zero-install-v1", "name\tzero", appRow, cliRow}, env: in.env(in.bundled), want: Method{Kind: KindBundled}},
+		{name: "bundled copy", record: []string{"zero-install-v1", "name\tzero", appRow, cliRow}, env: in.env(in.bundled), want: Method{Kind: KindBundled, CLIName: "zero"}},
 		{name: "modified binary", record: []string{"zero-install-v1", "name\tzero", "cli\t" + in.cli + "\tf:" + strings.Repeat("0", 64) + ":1"}, env: in.env(in.cli), want: Method{Kind: KindUnknown}},
 		{name: "no record", skipRecord: true, env: in.env(in.cli), want: Method{Kind: KindUnknown}},
 		{name: "managed stamp wins", record: []string{"zero-install-v1", "name\tzero", cliRow}, env: Environment{Version: "0.2.0", InstallMethod: "homebrew", Executable: in.cli, Home: in.home, ConfigDir: in.config}, want: Method{Kind: KindManaged, Manager: "homebrew"}},

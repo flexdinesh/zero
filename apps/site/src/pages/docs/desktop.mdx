@@ -7,11 +7,11 @@ showAskAi: false
 The Zero desktop app, **Zero** (`Zero.app` on macOS, `zero-app` on Linux), shows the same UI as `zero browser`
 in one window of its own: the operating system's web view, with native menus
 and dialogs, through the [mygo](https://github.com/egoist/mygo) toolkit. It talks
-to one long-lived Zero daemon per user over a private socket, so the window
+to the user's stable Zero daemon over a private socket, so the window
 and `zero .` share the same server.
 
 It shows projects on this computer. The app is a preview: macOS builds are not
-notarized and there is no auto-update. It has not been run on a Mac yet.
+notarized and there is no auto-update.
 
 ## Install
 
@@ -38,15 +38,13 @@ chosen CLI command in `~/.local/bin` (or `~/bin`); the app is not on PATH. The C
 opens the app with `zero .` and publishes walkthroughs; substitute your chosen
 command for `zero` in the examples below.
 
-- macOS: `Zero.app` goes to `/Applications` (or `~/Applications`).
-  Builds are ad-hoc signed, not notarized. curl marks nothing as downloaded, so
-  Gatekeeper does not block the first launch. A browser-downloaded zip needs one
-  right-click, **Open**, or:
-
-  ```sh
-  xattr -dr com.apple.quarantine /Applications/Zero.app
-  ```
-
+- On macOS the installer checks the release checksum, unpacks `Zero.app`, and
+  ad-hoc signs the outer app bundle on your Mac. If the bundle already carries
+  a certificate signature, the installer preserves it. The signature must pass
+  strict verification before the installer replaces the app or CLI. It records
+  the resulting fingerprint so updates and uninstall recognize your copy.
+  The app goes in `/Applications` or `~/Applications`. Local signing requires
+  no Apple account or certificate.
 - Linux: the app goes to `~/.local/share/zero-app/app/`, with a desktop
   entry that opens `zero://` links and an icon.
 
@@ -60,6 +58,11 @@ running daemon, so the app's next window uses the new version. Packages are on
 `zero-app_<version>_linux_<arch>.tar.gz` and
 `zero-app_<version>_darwin_<arch>.zip`. Unpacking one by hand registers no
 `zero://` handler on Linux, so `zero .` serves in a browser instead.
+
+Zero Dev installs alongside this app as **Zero Dev.app** on macOS and **Zero
+Dev** in the Linux launcher. Its cobalt icon has a white Z. Use `zero-dev .`
+or a `zero-dev://` link to open its own daemon and settings.
+[Install Zero Dev](/docs/getting-started#run-zero-dev-alongside-zero).
 
 ## Open from a terminal
 

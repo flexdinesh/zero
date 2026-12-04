@@ -5,6 +5,8 @@ import (
 	"os"
 	"path/filepath"
 	"time"
+
+	"github.com/flexdinesh/zero/pkg/buildidentity"
 )
 
 // CheckPeriod is how often the update notice looks for a new release.
@@ -28,7 +30,7 @@ func DefaultCheckPath() (string, error) {
 	if err != nil {
 		return "", err
 	}
-	return filepath.Join(directory, "zero", "update-check.json"), nil
+	return filepath.Join(directory, buildidentity.Name(), "update-check.json"), nil
 }
 
 // ReadCheck reads the cache; a missing or malformed file is an empty Check.

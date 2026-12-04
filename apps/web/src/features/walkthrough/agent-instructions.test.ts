@@ -143,6 +143,10 @@ test("instructions name the machine the agent runs on when the project is not lo
   assert.doesNotMatch(remote, /curl|\/api\//)
   assert.match(remote, /^Publish: zero walkthrough publish walkthrough\.json/m)
 
+  const dev = agentInstructions(null, "/workspace", { place: "remote", host: "devbox", cliName: "zero-dev" })
+  assert.match(dev, /^Publish: zero-dev walkthrough publish walkthrough\.json/m)
+  assert.doesNotMatch(dev, /canonical `zero`/)
+
   const sandbox = agentInstructions(null, "/workspace", { place: "sandbox", host: "" })
   assert.ok(sandbox.startsWith(`Run this inside the sandbox that serves this project, where zero is ${sandboxZero}.`))
   assert.match(sandbox, new RegExp(`^Publish: ${sandboxZero} walkthrough publish walkthrough\\.json`, "m"))

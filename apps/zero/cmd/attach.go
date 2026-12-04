@@ -26,6 +26,7 @@ import (
 	"github.com/flexdinesh/zero/internal/sandbox"
 	"github.com/flexdinesh/zero/internal/stdio"
 	"github.com/flexdinesh/zero/internal/version"
+	"github.com/flexdinesh/zero/pkg/buildidentity"
 	"github.com/flexdinesh/zero/pkg/connection"
 	"github.com/flexdinesh/zero/pkg/contract"
 	"github.com/spf13/cobra"
@@ -51,7 +52,7 @@ func newAttachCommand(runAttach func(context.Context, attachOptions, io.Writer, 
 		Short: "Open files in a running container in the desktop app, falling back to a web browser",
 		Long: "Open files in a running container in the desktop app, falling back to a web browser.\n" +
 			"The target is docker://<container>[/path]; without a path, zero serves the container's working directory.\n" +
-			"zero copies itself into the container's /tmp/.zero, and removes that copy when it stops.",
+			buildidentity.Name() + " copies itself into the container's " + sandbox.InstallDir + ", and removes that copy when it stops.",
 		Args:          cobra.ExactArgs(1),
 		SilenceUsage:  true,
 		SilenceErrors: true,
@@ -159,7 +160,7 @@ func attachInDesktop(ctx context.Context, opts attachOptions, target sandbox.Tar
 		return err
 	}
 
-	link := projectURL("zero://"+saved.ID+"/", sandboxProject(target))
+	link := projectURL(desktopLink(saved.ID), sandboxProject(target))
 	attached := func() {
 		_, _ = fmt.Fprintf(stdout, "attached to %s (zero %s on %s)\ndesktop: %s\n", saved.Label, info.Version, info.Name, hyperlink(link, deps.terminal(stdout) && deps.getenv("TERM") != "dumb"))
 	}
@@ -257,7 +258,7 @@ func writeAttachStartup(stdout io.Writer, target string, info contract.RemoteInf
 	heading := color.New(color.Bold, color.FgHiMagenta)
 	label := color.New(color.Faint)
 	_, _ = fmt.Fprint(output, "  ")
-	_, _ = heading.Fprintln(output, "zero "+version.Number())
+	_, _ = heading.Fprintln(output, version.Short())
 	writeStartupValue(output, label, color.New(color.FgHiBlue), "attached to:  ", fmt.Sprintf("%s (zero %s on %s)", target, info.Version, info.Name))
 	writeStartupValue(output, label, color.New(color.FgHiCyan, color.Underline), "web:          ", link)
 	_, _ = fmt.Fprintln(output)

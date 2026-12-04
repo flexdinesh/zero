@@ -1,3 +1,5 @@
+import { installStorageKey } from "../../lib/storage-key.ts"
+
 import { isRecord } from "../../api/http.ts"
 
 // Per-browser walkthrough memory (decisions 0047, 0113), under
@@ -7,7 +9,7 @@ import { isRecord } from "../../api/http.ts"
 // was finished) at the version read. Pure functions return new values; at
 // most 50 projects and 100 walkthroughs each are kept, newest first.
 
-const storageKey = "zero-walkthroughs"
+const storageKey = installStorageKey("-walkthroughs")
 const maxProjects = 50
 const maxWalkthroughs = 100
 // maxSteps matches the server's step limit (decision 0047).

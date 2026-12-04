@@ -20,9 +20,6 @@ import (
 	"github.com/flexdinesh/zero/pkg/connection"
 )
 
-// Scheme is the URL scheme the Zero app registers.
-const Scheme = "zero"
-
 // Target is a parsed link: where it points and what it shows there.
 type Target struct {
 	// Connection is connection.Local or a saved connection's id.
@@ -37,10 +34,10 @@ type Target struct {
 // ErrInvalid reports a link the Zero app does not open.
 var ErrInvalid = errors.New("not a zero link")
 
-// Parse parses a zero:// link.
-func Parse(raw string) (Target, error) {
+// Parse accepts a link for the installation's registered scheme.
+func Parse(scheme, raw string) (Target, error) {
 	u, err := url.Parse(strings.TrimSpace(raw))
-	if err != nil || u.Scheme != Scheme || u.User != nil || u.Opaque != "" {
+	if err != nil || u.Scheme != scheme || u.User != nil || u.Opaque != "" {
 		return Target{}, ErrInvalid
 	}
 	route := u.Path
@@ -75,13 +72,13 @@ type Request struct {
 }
 
 // FromArgs reads a command line, without the program name: the first
-// zero:// argument wins; otherwise the first argument that is not a
-// flag names a path, made absolute against workingDir. A link that does not
-// parse is an error.
-func FromArgs(args []string, workingDir string) (Request, error) {
+// desktop link wins, and one for another install is an error. Otherwise the
+// first non-flag argument names a path, made absolute against workingDir.
+func FromArgs(scheme string, args []string, workingDir string) (Request, error) {
 	for _, arg := range args {
-		if strings.HasPrefix(arg, Scheme+"://") {
-			target, err := Parse(arg)
+		prefix, _, found := strings.Cut(arg, "://")
+		if found && (strings.EqualFold(prefix, "zero") || strings.EqualFold(prefix, "zero-dev")) {
+			target, err := Parse(scheme, arg)
 			if err != nil {
 				return Request{}, err
 			}

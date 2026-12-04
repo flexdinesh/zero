@@ -5,12 +5,10 @@
 #   apps/desktop/scripts/package.sh linux|darwin VERSION ARCHIVES OUT [ARCHES]
 #
 # ARCHES is a space-separated list, amd64 and arm64 by default.
-# ARCHIVES holds zero_<VERSION>_<os>_<arch>.tar.gz (build.yml's cli job).
-# Writes zero-app_<VERSION>_linux_<arch>.tar.gz (mygo's archive) or
-# zero-app_<VERSION>_darwin_<arch>.zip (the ad-hoc signed app) to OUT.
-# ZERO_DESKTOP_EXPERIMENTAL=1 stamps a development build, which always shows
-# experimental features (decision 0184); release builds never set it.
-# Runs from the repository root with Go 1.27 (apps/desktop/go.mod) and jq.
+# Stable (default) takes zero_<VERSION>_<os>_<arch>.tar.gz and writes
+# zero-app_<VERSION>_<os>_<arch>.tar.gz (Linux) or .zip (macOS).
+# ZERO_BUILD_CHANNEL=dev uses the zero-dev and zero-dev-app prefixes.
+# Run from the repository root with Go 1.27, jq, and zip (for macOS bundles).
 set -eu
 
 os="$1"
@@ -21,32 +19,58 @@ out="$(cd "$4" && pwd)"
 arches="${5:-amd64 arm64}"
 commit="$(git rev-parse --short=12 HEAD)"
 
-# apps/desktop is its own module, outside go.work.
+case "$os" in
+  linux | darwin) ;;
+  *) echo "unsupported desktop OS: $os" >&2; exit 2 ;;
+esac
+
+# mygo reads its config and resources from the module directory. Stage that
+# module with its sibling Go dependency so concurrent builds are independent.
 export GOWORK=off
-cd apps/desktop
-original="$(cat mygo.json)"
-restore() {
-  printf '%s\n' "$original" >mygo.json
-  rm -rf build resources/bin
-}
-trap restore EXIT
-config="$(jq --arg version "$version" '.version = $version' mygo.json)"
-printf '%s\n' "$config" >mygo.json
+stage="$(mktemp -d)"
+trap 'rm -rf "$stage"' EXIT
+project="$stage/desktop"
+mkdir -p "$project/resources/bin"
+ln -s "$PWD/apps/zero" "$stage/zero"
+cp -R apps/desktop/*.go apps/desktop/go.mod apps/desktop/go.sum apps/desktop/internal "$project/"
+
+channel="${ZERO_BUILD_CHANNEL:-stable}"
+case "$channel" in
+  stable) cli=zero; icon=icon ;;
+  dev) cli=zero-dev; icon="icon-dev" ;;
+  *) echo "unsupported build channel: $channel" >&2; exit 2 ;;
+esac
+cp "apps/desktop/resources/$icon.png" "$project/resources/icon.png"
+cp "apps/desktop/resources/$icon.icns" "$project/resources/icon.icns"
+jq --arg version "$version" --arg channel "$channel" '
+  .version = $version |
+  if $channel == "dev" then
+    .name = "Zero Dev" | .slug = "zero-dev-app" |
+    .identifier += ".dev" | .urlSchemes = ["zero-dev"] |
+    .linux.comment = "Browse local files with Zero Dev"
+  else . end
+' apps/desktop/mygo.json >"$project/mygo.json"
+slug="$(jq -r .slug "$project/mygo.json")"
+bundle="$(jq -r .name "$project/mygo.json").app"
+
+MYGO_LDFLAGS="-X main.version=$version -X main.commit=$commit"
+if [ "$channel" = dev ]; then
+  MYGO_LDFLAGS="$MYGO_LDFLAGS -X github.com/flexdinesh/zero/pkg/buildidentity.Channel=dev -X main.experimentalBuild=1"
+fi
+export MYGO_LDFLAGS
 
 for arch in $arches; do
-  name="zero_${version}_${os}_${arch}"
-  tmp="$(mktemp -d)"
-  tar -xzf "$archives/$name.tar.gz" -C "$tmp"
-  mkdir -p resources/bin
-  cp "$tmp/$name/zero" resources/bin/zero
-  rm -rf "$tmp" build
-
-  export MYGO_LDFLAGS="-X main.version=$version -X main.commit=$commit -X main.experimentalBuild=${ZERO_DESKTOP_EXPERIMENTAL:-}"
+  name="${cli}_${version}_${os}_${arch}"
+  tar -xzOf "$archives/$name.tar.gz" "$name/zero" >"$project/resources/bin/zero"
+  chmod 755 "$project/resources/bin/zero"
+  go -C "$project" tool mygo build -platform "$os/$arch" -skip-dmg
+  build="$project/build/$os-$arch"
+  package="${slug}_${version}_${os}_${arch}"
   if [ "$os" = linux ]; then
-    go tool mygo build -platform "linux/$arch"
-    mv "build/linux-$arch/zero-app-$version-linux-$arch.tar.gz" "$out/zero-app_${version}_linux_${arch}.tar.gz"
+    mv "$build/$slug-$version-linux-$arch.tar.gz" "$out/$package.tar.gz"
   else
-    go tool mygo build -platform "darwin/$arch" -skip-dmg
-    ditto -c -k --keepParent "build/darwin-$arch/Zero.app" "$out/zero-app_${version}_darwin_${arch}.zip"
+    # mygo ad-hoc signs the bundle on macOS and leaves it unsigned on Linux.
+    (cd "$build" && zip -qr "$stage/$package.zip" "$bundle")
+    mv "$stage/$package.zip" "$out/$package.zip"
   fi
 done

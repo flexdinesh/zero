@@ -7,12 +7,13 @@ import (
 	"net/url"
 	"strings"
 
+	"github.com/flexdinesh/zero/pkg/buildidentity"
 	"github.com/flexdinesh/zero/pkg/contract"
 )
 
 // sessionCookie holds the token in browsers. HttpOnly keeps it from page
 // scripts; SameSite=Strict keeps other sites from using it.
-const sessionCookie = "zero_remote"
+var sessionCookie = buildidentity.Name() + "_remote"
 
 // tokenQuery is the parameter a --web link carries.
 const tokenQuery = "token"

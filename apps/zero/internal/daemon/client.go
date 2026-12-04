@@ -12,6 +12,7 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/flexdinesh/zero/pkg/buildidentity"
 	"github.com/flexdinesh/zero/pkg/contract"
 )
 
@@ -25,8 +26,8 @@ type ProtocolMismatchError struct {
 }
 
 func (e *ProtocolMismatchError) Error() string {
-	return fmt.Sprintf("zero daemon %s at %s speaks protocol %d; this zero speaks protocol %d. Stop it with `zero daemon stop`, or use a zero build with protocol %d",
-		e.DaemonVersion, e.Socket, e.Daemon, e.Client, e.Daemon)
+	return fmt.Sprintf("zero daemon %s at %s speaks protocol %d; this zero speaks protocol %d. Stop it with `%s daemon stop`, or use a zero build with protocol %d",
+		e.DaemonVersion, e.Socket, e.Daemon, e.Client, buildidentity.Name(), e.Daemon)
 }
 
 // ControlError is a daemon's JSON error answer: its HTTP status and the

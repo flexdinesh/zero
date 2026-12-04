@@ -55,9 +55,25 @@ const STUBS: Record<string, string[]> = {
     '  cp -R "$1" "$2"',
     'fi',
   ],
+  codesign: [
+    'echo "codesign $*" >> "$STUB_LOG"',
+    'for app do :; done',
+    'case "$1" in',
+    '  --display) case "${STUB_SIGNATURE:-adhoc}" in',
+    '      unsigned) echo "$app: code object is not signed at all" >&2; exit 1 ;;',
+    '      adhoc) echo "Signature=adhoc" >&2 ;;',
+    '      developer) echo "Authority=Developer ID Application: Zero" >&2 ;;',
+    '      *) echo "unreadable signature" >&2; exit 1 ;; esac ;;',
+    '  --force) [ -z "${STUB_SIGN_FAIL:-}" ] || exit 1',
+    '    mkdir -p "$app/Contents/_CodeSignature"',
+    '    echo signed > "$app/Contents/_CodeSignature/CodeResources" ;;',
+    '  --verify) [ -z "${STUB_VERIFY_FAIL:-}" ] ;;',
+    '  *) exit 1 ;;',
+    'esac',
+  ],
   'xdg-mime': ['echo "xdg-mime $*" >> "$STUB_LOG"'],
   'update-desktop-database': ['echo "update-desktop-database $*" >> "$STUB_LOG"'],
-  pgrep: ['exit "${STUB_PGREP:-1}"'],
+  pgrep: ['for name do :; done', '[ "$name" != "${STUB_RUNNING_APP:-}" ] || exit 0', 'exit "${STUB_PGREP:-1}"'],
   ldconfig: ['echo "${STUB_LDCONFIG:-}"'],
   // Serves STUB_RELEASE_DIR/<last URL segment>; -w answers the latest redirect.
   curl: [
@@ -132,7 +148,7 @@ const STUBS: Record<string, string[]> = {
     'if [ "$1 $2" = "run dist" ]; then',
     '  [ -z "${STUB_DIST_FAIL:-}" ] || exit 1',
     '  mkdir -p "$ZERO_DIST_OUT"',
-    '  for file in "$STUB_RELEASE_DIR/zero_${ZERO_DIST_VERSION}_"* "$STUB_RELEASE_DIR/zero-app_${ZERO_DIST_VERSION}_"*; do',
+    '  for file in "$STUB_RELEASE_DIR/"*"_${ZERO_DIST_VERSION}_"*; do',
     '    if [ -f "$file" ]; then cp "$file" "$ZERO_DIST_OUT/"; fi',
     '  done',
     'fi',
@@ -202,6 +218,7 @@ async function createSandbox(
       PATH: `${stubs}:${join(home, '.local', 'bin')}:${SYSTEM_PATH}`,
       SHELL: '/bin/bash',
       STUB_LOG: log,
+      STUB_CODESIGN: join(stubs, 'codesign'),
       STUB_UNAME_S: 'Linux',
       STUB_UNAME_M: 'x86_64',
       STUB_RELEASE_DIR: join(root, 'release'),
@@ -235,7 +252,8 @@ async function createRelease(
   const os = options.os ?? 'linux'
   const version = options.version ?? '0.1.7'
   const release = sandbox.env.STUB_RELEASE_DIR ?? ''
-  const name = `zero_${version}_${os}_${arch}`
+  const profile = version.startsWith('0.0.0-dev.') ? 'zero-dev' : 'zero'
+  const name = `${profile}_${version}_${os}_${arch}`
   await writeExecutable(join(release, name, 'zero'), fakeZero(`${version} (abc123)`))
   await new Promise<void>((resolve, reject) => {
     execFile('tar', ['-czf', join(release, `${name}.tar.gz`), '-C', release, name], (error) => {
@@ -295,8 +313,9 @@ function zipFiles(files: { name: string; content: string; mode?: number }[]): Bu
 async function createDesktopRelease(sandbox: Sandbox, options: { arch?: string; version?: string; legacy?: boolean } = {}): Promise<void> {
   const arch = options.arch ?? 'amd64'
   const version = options.version ?? '0.1.7'
-  const slug = options.legacy === true ? 'zero-desktop' : 'zero-app'
-  const bundle = options.legacy === true ? 'zero-desktop' : 'Zero'
+  const dev = version.startsWith('0.0.0-dev.')
+  const slug = options.legacy === true ? 'zero-desktop' : dev ? 'zero-dev-app' : 'zero-app'
+  const bundle = options.legacy === true ? 'zero-desktop' : dev ? 'Zero Dev' : 'Zero'
   const release = sandbox.env.STUB_RELEASE_DIR ?? ''
   const staging = join(release, 'desktop-staging')
   await writeExecutable(join(staging, slug), `#!/bin/sh\necho "${slug} ${version} abc123"\n`)
@@ -322,9 +341,20 @@ async function createFullRelease(sandbox: Sandbox, options: { arch?: string; ver
   await createDesktopRelease(sandbox, options)
 }
 
-function run(script: string, sandbox: Sandbox, env: Record<string, string> = {}, args: string[] = []): Promise<Result> {
+async function run(script: string, sandbox: Sandbox, env: Record<string, string> = {}, args: string[] = []): Promise<Result> {
+  let installer = join(scriptsDir, script)
+  if (env.STUB_UNAME_S === 'Darwin') {
+    // Isolate Applications and LaunchServices. Only this fixture substitutes
+    // codesign. The distributed installer always uses the system executable.
+    const fixture = (await readFile(installer, 'utf8'))
+      .replace('apps=/Applications', 'apps="$HOME/Applications"')
+      .replace('codesign=/usr/bin/codesign', 'codesign="$STUB_CODESIGN"')
+      .replace(/^LSREGISTER=.*$/m, 'LSREGISTER="$HOME/unused-lsregister"')
+    installer = join(sandbox.root, script)
+    await writeFile(installer, fixture)
+  }
   return new Promise((resolve, reject) => {
-    const child = spawn('/bin/sh', [join(scriptsDir, script), ...args], {
+    const child = spawn('/bin/sh', [installer, ...args], {
       env: { ...sandbox.env, ...env },
       detached: true,
     })
@@ -384,12 +414,12 @@ void test('shared blocks are identical in every script that carries them', async
 })
 
 const CHANNELS = [
-  { script: 'install.sh', version: '0.1.7', cliOnly: true },
-  { script: 'install-dev.sh', version: '0.0.0-dev.main', cliOnly: false },
+  { script: 'install.sh', version: '0.1.7', cliOnly: true, profile: 'zero', appName: 'Zero' },
+  { script: 'install-dev.sh', version: '0.0.0-dev.main', cliOnly: false, profile: 'zero-dev', appName: 'Zero Dev' },
 ]
 const CLI_ONLY = ['--cli-only']
 const cliPath = (sandbox: Sandbox, name = 'zero') => join(sandbox.home, '.local', 'bin', name)
-const recordPath = (sandbox: Sandbox) => join(sandbox.home, '.config', 'zero', 'install.tsv')
+const recordPath = (sandbox: Sandbox, profile = 'zero') => join(sandbox.home, '.config', profile, 'install.tsv')
 
 async function entryExists(path: string): Promise<boolean> {
   try { await lstat(path); return true } catch { return false }
@@ -425,31 +455,34 @@ async function runPipedPTY(sandbox: Sandbox, script: string, answer: string, arg
   })
 }
 
-for (const { script, version, cliOnly } of CHANNELS) {
+for (const { script, version, cliOnly, profile, appName } of CHANNELS) {
+  const slug = `${profile}-app`
+  const fallback = `${profile}-cli`
+
   void test(`${script}: installs both components, records ownership, keeps canonical identity`, async (t) => {
     const sandbox = await createSandbox(t.after.bind(t), { homeName: 'home 50%' })
     await createFullRelease(sandbox, { version })
-    const state = join(sandbox.home, '.local/share/zero-app/localstorage/page.localstorage')
+    const state = join(sandbox.home, `.local/share/${slug}/localstorage/page.localstorage`)
     await writeExecutable(state, 'tabs')
     assertOk(await run(script, sandbox, {}, ['--name', 'my-zero']))
-    const app = join(sandbox.home, '.local/share/zero-app/app')
+    const app = join(sandbox.home, `.local/share/${slug}/app`)
     assert.ok(await isExecutable(cliPath(sandbox, 'my-zero')))
-    assert.equal(await exists(cliPath(sandbox)), false)
+    assert.equal(await exists(cliPath(sandbox, profile)), false)
     assert.ok(await isExecutable(join(app, 'bin/zero')))
     assert.equal(await readFile(state, 'utf8'), 'tabs')
-    const entry = await readFile(join(sandbox.home, '.local/share/applications/zero-app.desktop'), 'utf8')
-    assert.match(entry, /^Name=Zero$/m)
-    assert.match(entry, /^MimeType=x-scheme-handler\/zero;$/m)
-    assert.match(entry, /^Icon=zero-app$/m)
-    assert.ok(entry.includes(`Exec="${app.replaceAll('%', '%%')}/zero-app" %U`), entry)
-    assert.ok(await exists(join(sandbox.home, '.local/share/icons/hicolor/512x512/apps/zero-app.png')))
+    const entry = await readFile(join(sandbox.home, `.local/share/applications/${slug}.desktop`), 'utf8')
+    assert.ok(entry.includes(`\nName=${appName}\n`), entry)
+    assert.ok(entry.includes(`\nMimeType=x-scheme-handler/${profile};\n`), entry)
+    assert.ok(entry.includes(`\nIcon=${slug}\n`), entry)
+    assert.ok(entry.includes(`Exec="${app.replaceAll('%', '%%')}/${slug}" %U`), entry)
+    assert.ok(await exists(join(sandbox.home, `.local/share/icons/hicolor/512x512/apps/${slug}.png`)))
     // No PATH launcher: bare zero opens the app.
-    for (const name of ['zero-app', 'zero-desktop']) assert.equal(await entryExists(cliPath(sandbox, name)), false, name)
-    const record = await readFile(recordPath(sandbox), 'utf8')
+    for (const name of [slug, 'zero-desktop']) assert.equal(await entryExists(cliPath(sandbox, name)), false, name)
+    const record = await readFile(recordPath(sandbox, profile), 'utf8')
     assert.match(record, /^zero-install-v1\nname\tmy-zero\n/)
     for (const role of ['cli', 'app', 'entry', 'icon']) assert.ok(record.includes(`\n${role}\t`), role)
     assert.doesNotMatch(record, /\nlink\t|zero-desktop/)
-    assert.equal((await stat(recordPath(sandbox))).mode & 0o777, 0o600)
+    assert.equal((await stat(recordPath(sandbox, profile))).mode & 0o777, 0o600)
     const output = await run(script, sandbox, {}, cliOnly ? CLI_ONLY : [])
     assertOk(output)
     assert.match(output.stdout, /updated .*my-zero/)
@@ -460,7 +493,7 @@ for (const { script, version, cliOnly } of CHANNELS) {
     for (const type of ['executable', 'file', 'directory', 'symlink', 'dangling']) {
       const sandbox = await createSandbox(t.after.bind(t))
       await createFullRelease(sandbox, { version })
-      const target = cliPath(sandbox)
+      const target = cliPath(sandbox, profile)
       await mkdir(dirname(target), { recursive: true })
       if (type === 'directory') await mkdir(target)
       else if (type === 'symlink' || type === 'dangling') {
@@ -475,7 +508,7 @@ for (const { script, version, cliOnly } of CHANNELS) {
       const result = await run(script, sandbox)
       assert.notEqual(result.code, 0, type)
       assert.match(result.stdout, /collision:/)
-      assert.ok(result.stderr.includes(`scripts/${script} | sh -s -- --name zero-cli`), result.stderr)
+      assert.ok(result.stderr.includes(`scripts/${script} | sh -s -- --name ${fallback}`), result.stderr)
       assert.match(result.stderr, /confirmation requires a terminal/)
       assert.equal((await lstat(target)).ino, before.ino, type)
       assert.equal(await exists(join(sandbox.home, '.local/share')), false)
@@ -488,16 +521,16 @@ for (const { script, version, cliOnly } of CHANNELS) {
       const sandbox = await createSandbox(t.after.bind(t))
       await createFullRelease(sandbox, { version })
       const unrelated = join(sandbox.root, 'other')
-      await writeExecutable(join(unrelated, 'zero'), '#!/bin/sh\necho EXECUTED >> "$STUB_LOG"\n')
+      await writeExecutable(join(unrelated, profile), '#!/bin/sh\necho EXECUTED >> "$STUB_LOG"\n')
       const path = position === 'before'
-        ? `${sandbox.stubs}:${unrelated}:${dirname(cliPath(sandbox))}:${SYSTEM_PATH}`
+        ? `${sandbox.stubs}:${unrelated}:${dirname(cliPath(sandbox, profile))}:${SYSTEM_PATH}`
         : position === 'after'
           ? `${sandbox.env.PATH}:${unrelated}`
           : `${sandbox.env.PATH}:${unrelated.slice(repositoryRoot.length + 1)}:`
       const result = await run(script, sandbox, { PATH: path })
       assert.notEqual(result.code, 0)
-      assert.match(result.stdout, /other\/zero/)
-      assert.equal(await exists(cliPath(sandbox)), false)
+      assert.ok(result.stdout.includes(`other/${profile}`), result.stdout)
+      assert.equal(await exists(cliPath(sandbox, profile)), false)
       assert.doesNotMatch(await readFile(sandbox.log, 'utf8'), /EXECUTED/)
     }
   })
@@ -506,17 +539,17 @@ for (const { script, version, cliOnly } of CHANNELS) {
     for (const answer of ['y\n', 'yes\n', 'n\n', '\n', '\x04']) {
       const sandbox = await createSandbox(t.after.bind(t))
       await createFullRelease(sandbox, { version })
-      await writeExecutable(cliPath(sandbox), '#!/bin/sh\necho EXECUTED >> "$STUB_LOG"\n')
+      await writeExecutable(cliPath(sandbox, profile), '#!/bin/sh\necho EXECUTED >> "$STUB_LOG"\n')
       const result = await runPipedPTY(sandbox, script, answer)
-      assert.match(result.stdout, /Install as zero-cli instead\? \[y\/N\]/)
+      assert.ok(result.stdout.includes(`Install as ${fallback} instead? [y/N]`), result.stdout)
       if (answer.startsWith('y')) {
         assertOk(result)
-        assert.ok(await isExecutable(cliPath(sandbox, 'zero-cli')))
-        assert.match(result.stdout, /zero-cli \./)
+        assert.ok(await isExecutable(cliPath(sandbox, fallback)))
+        assert.ok(result.stdout.includes(`${fallback} .`), result.stdout)
       } else {
         assert.notEqual(result.code, 0)
-        assert.match(result.stdout, /--name zero-cli/)
-        assert.equal(await exists(cliPath(sandbox, 'zero-cli')), false)
+        assert.ok(result.stdout.includes(`--name ${fallback}`), result.stdout)
+        assert.equal(await exists(cliPath(sandbox, fallback)), false)
         assert.equal(await exists(join(sandbox.home, '.local/share')), false)
       }
       assert.doesNotMatch(await readFile(sandbox.log, 'utf8'), /EXECUTED/)
@@ -526,16 +559,16 @@ for (const { script, version, cliOnly } of CHANNELS) {
   void test(`${script}: both occupied names stop without prompting; explicit names never overwrite`, async (t) => {
     const sandbox = await createSandbox(t.after.bind(t))
     await createFullRelease(sandbox, { version })
-    await writeExecutable(cliPath(sandbox), 'zero stranger')
-    await mkdir(cliPath(sandbox, 'zero-cli'))
+    await writeExecutable(cliPath(sandbox, profile), 'zero stranger')
+    await mkdir(cliPath(sandbox, fallback))
     const result = await runPipedPTY(sandbox, script, 'y\n')
     assert.notEqual(result.code, 0)
     assert.doesNotMatch(result.stdout, /\[y\/N\]/)
     assert.match(result.stdout, /--name NAME/)
-    const explicit = await run(script, sandbox, {}, ['--name', 'zero'])
+    const explicit = await run(script, sandbox, {}, ['--name', profile])
     assert.notEqual(explicit.code, 0)
-    assert.match(explicit.stderr, /explicit name zero is occupied/)
-    assert.equal(await readFile(cliPath(sandbox), 'utf8'), 'zero stranger')
+    assert.ok(explicit.stderr.includes(`explicit name ${profile} is occupied`), explicit.stderr)
+    assert.equal(await readFile(cliPath(sandbox, profile), 'utf8'), 'zero stranger')
     assertOk(await run(script, sandbox, {}, ['--name', 'zero-custom']))
   })
 
@@ -551,7 +584,7 @@ for (const { script, version, cliOnly } of CHANNELS) {
   })
 
   void test(`${script}: desktop destination collisions preflight before either install`, async (t) => {
-    for (const relative of ['.local/share/zero-app/app', '.local/share/applications/zero-app.desktop', '.local/share/icons/hicolor/512x512/apps/zero-app.png']) {
+    for (const relative of [`.local/share/${slug}/app`, `.local/share/applications/${slug}.desktop`, `.local/share/icons/hicolor/512x512/apps/${slug}.png`]) {
       const sandbox = await createSandbox(t.after.bind(t))
       await createFullRelease(sandbox, { version })
       const path = join(sandbox.home, relative)
@@ -559,7 +592,7 @@ for (const { script, version, cliOnly } of CHANNELS) {
       const result = await run(script, sandbox)
       assert.notEqual(result.code, 0)
       assert.ok(result.stderr.includes(`collision: ${path}`), result.stderr)
-      assert.equal(await exists(cliPath(sandbox)), false)
+      assert.equal(await exists(cliPath(sandbox, profile)), false)
       assert.equal(await readFile(path, 'utf8'), 'stranger')
       assert.doesNotMatch(await readFile(sandbox.log, 'utf8'), /releases\/download/)
     }
@@ -569,9 +602,9 @@ for (const { script, version, cliOnly } of CHANNELS) {
     const sandbox = await createSandbox(t.after.bind(t))
     await createFullRelease(sandbox, { version })
     assertOk(await run(script, sandbox))
-    const before = (await readFile(recordPath(sandbox), 'utf8')).split('\n').filter((line) => /^(app|entry|icon)\t/.test(line))
+    const before = (await readFile(recordPath(sandbox, profile), 'utf8')).split('\n').filter((line) => /^(app|entry|icon)\t/.test(line))
     assertOk(await run(script, sandbox, { STUB_PGREP: '0' }, CLI_ONLY))
-    const after = (await readFile(recordPath(sandbox), 'utf8')).split('\n').filter((line) => /^(app|entry|icon)\t/.test(line))
+    const after = (await readFile(recordPath(sandbox, profile), 'utf8')).split('\n').filter((line) => /^(app|entry|icon)\t/.test(line))
     assert.deepEqual(after, before)
   })
 
@@ -580,11 +613,11 @@ for (const { script, version, cliOnly } of CHANNELS) {
       const sandbox = await createSandbox(t.after.bind(t))
       await createFullRelease(sandbox, { version })
       assertOk(await run(script, sandbox))
-      const record = await readFile(recordPath(sandbox), 'utf8')
-      const cli = await readFile(cliPath(sandbox), 'utf8')
+      const record = await readFile(recordPath(sandbox, profile), 'utf8')
+      const cli = await readFile(cliPath(sandbox, profile), 'utf8')
       const release = sandbox.env.STUB_RELEASE_DIR ?? ''
-      const cliArchive = join(release, `zero_${version}_linux_amd64.tar.gz`)
-      const desktopArchive = join(release, `zero-app_${version}_linux_amd64.tar.gz`)
+      const cliArchive = join(release, `${profile}_${version}_linux_amd64.tar.gz`)
+      const desktopArchive = join(release, `${slug}_${version}_linux_amd64.tar.gz`)
       if (failure === 'cli-missing') await rm(cliArchive)
       else if (failure === 'desktop-missing') await rm(desktopArchive)
       else if (failure === 'cli-corrupt') await writeFile(cliArchive, 'bad')
@@ -600,20 +633,21 @@ for (const { script, version, cliOnly } of CHANNELS) {
       await writeChecksums(sandbox)
       const result = await run(script, sandbox, {}, ['--name', 'new-zero'])
       assert.notEqual(result.code, 0, failure)
-      assert.equal(await readFile(recordPath(sandbox), 'utf8'), record)
-      assert.equal(await readFile(cliPath(sandbox), 'utf8'), cli)
+      assert.equal(await readFile(recordPath(sandbox, profile), 'utf8'), record)
+      assert.equal(await readFile(cliPath(sandbox, profile), 'utf8'), cli)
       assert.equal(await exists(cliPath(sandbox, 'new-zero')), false)
     }
   })
 }
 
-void test('updates, name switches, channel switches, and uninstall use recorded fingerprints', async (t) => {
+void test('renaming and uninstalling stable preserves the dev installation and unrelated commands', async (t) => {
   const sandbox = await createSandbox(t.after.bind(t))
   await createFullRelease(sandbox)
   await createFullRelease(sandbox, { version: '0.0.0-dev.main' })
   assertOk(await run('install.sh', sandbox, {}, ['--name', 'zero-cli']))
   assertOk(await run('install-dev.sh', sandbox))
-  assert.match(await readFile(cliPath(sandbox, 'zero-cli'), 'utf8'), /0.0.0-dev.main/)
+  assert.match(await readFile(cliPath(sandbox, 'zero-cli'), 'utf8'), /0.1.7/)
+  assert.match(await readFile(cliPath(sandbox, 'zero-dev'), 'utf8'), /0.0.0-dev.main/)
   assertOk(await run('install.sh', sandbox, {}, ['--name', 'another-zero']))
   assert.equal(await entryExists(cliPath(sandbox, 'zero-cli')), false)
   assert.equal(await exists(cliPath(sandbox)), false)
@@ -707,13 +741,13 @@ void test('running managed daemon or desktop stops uninstall; cli-only still upd
 
 // A daemon serves the build that started it, so installs stop it with the CLI
 // they installed, unless the desktop app would start it again (decision 0136).
-for (const { script, version, cliOnly } of CHANNELS) {
+for (const { script, version, cliOnly, profile } of CHANNELS) {
   void test(`${script}: stops a running daemon with the installed CLI; a failed stop or running app only warns`, async (t) => {
     const sandbox = await createSandbox(t.after.bind(t))
     await createFullRelease(sandbox, { version })
     const stopped = await run(script, sandbox, { STUB_DAEMON_STOP: 'stopped' }, ['--name', 'zero-new'])
     assertOk(stopped)
-    assert.match(stopped.stdout, /stopped the running zero daemon; the next zero-new starts this build/)
+    assert.ok(stopped.stdout.includes(`stopped the running ${profile} daemon; the next zero-new starts this build`), stopped.stdout)
     assert.match(await readFile(sandbox.log, 'utf8'), new RegExp(`daemon stop ${cliPath(sandbox, 'zero-new')}\n`))
 
     const idle = await run(script, sandbox)
@@ -723,7 +757,7 @@ for (const { script, version, cliOnly } of CHANNELS) {
     // Later runs keep the remembered name.
     const failed = await run(script, sandbox, { STUB_DAEMON_STOP_FAIL: '1' })
     assertOk(failed)
-    assert.match(failed.stdout, /could not stop the running zero daemon; run 'zero-new daemon stop'/)
+    assert.ok(failed.stdout.includes(`could not stop the running ${profile} daemon; run 'zero-new daemon stop'`), failed.stdout)
     assert.match(await readFile(cliPath(sandbox, 'zero-new'), 'utf8'), new RegExp(version.replaceAll('.', '\\.')))
 
     // Only --cli-only installs while the app runs; install-dev.sh refuses.
@@ -734,7 +768,7 @@ for (const { script, version, cliOnly } of CHANNELS) {
       assert.match(app.stdout, /Zero app is running, so its daemon keeps the old build; quit the app, then run 'zero-new daemon stop'/)
     } else {
       assert.notEqual(app.code, 0)
-      assert.match(app.stderr, /Zero app is running/)
+      assert.match(app.stderr, /Zero Dev app is running/)
     }
     assert.doesNotMatch(await readFile(sandbox.log, 'utf8'), /daemon stop/)
   })
@@ -773,8 +807,7 @@ void test('macOS uses canonical config and application identity with alternate C
   const sandbox = await createSandbox(t.after.bind(t))
   await createRelease(sandbox, { os: 'darwin', arch: 'arm64' })
   await createDesktopRelease(sandbox)
-  const apps = (await exists('/Applications')) ? '/Applications' : join(sandbox.home, 'Applications')
-  t.after(async () => { if (apps === '/Applications') await rm(join(apps, 'Zero.app'), { recursive: true, force: true }) })
+  const apps = join(sandbox.home, 'Applications')
   const env = { STUB_UNAME_S: 'Darwin', STUB_UNAME_M: 'arm64' }
   assertOk(await run('install.sh', sandbox, env, ['--name', 'zero-cli']))
   const record = join(sandbox.home, 'Library/Application Support/zero/install.tsv')
@@ -944,65 +977,71 @@ async function createLegacyInstall(sandbox: Sandbox): Promise<LegacyInstall> {
   return { app, link, entry, icon }
 }
 
-for (const { script, version } of CHANNELS) {
-  void test(`${script}: retires a zero-desktop install and moves its page state and window looks`, async (t) => {
-    const sandbox = await createSandbox(t.after.bind(t))
-    await createFullRelease(sandbox, { version })
-    const old = await createLegacyInstall(sandbox)
-    const data = join(sandbox.home, '.local/share')
-    await writeExecutable(join(data, 'zero-desktop/localstorage/page.localstorage'), 'tabs')
-    await mkdir(join(data, 'zero-desktop/.cache'), { recursive: true })
-    await mkdir(join(sandbox.home, '.config/zero-desktop'), { recursive: true })
-    await writeFile(join(sandbox.home, '.config/zero-desktop/appearance.json'), '{"looks":1}')
-    const result = await run(script, sandbox)
-    assertOk(result)
-    for (const path of [old.app, old.link, old.entry, old.icon]) {
-      assert.equal(await entryExists(path), false, path)
-      assert.ok(result.stdout.includes(`retired ${path}`), result.stdout)
-    }
-    assert.ok(await isExecutable(join(data, 'zero-app/app/zero-app')))
-    assert.ok(await exists(join(data, 'applications/zero-app.desktop')))
-    assert.equal(await readFile(join(data, 'zero-app/localstorage/page.localstorage'), 'utf8'), 'tabs')
-    assert.ok(await exists(join(data, 'zero-app/.cache')))
-    assert.equal(await entryExists(join(data, 'zero-desktop')), false)
-    assert.match(result.stdout, /moved page state/)
-    assert.equal(await readFile(join(sandbox.home, '.config/Zero/appearance.json'), 'utf8'), '{"looks":1}')
-    assert.equal(await entryExists(join(sandbox.home, '.config/zero-desktop')), false)
-    assert.match(await readFile(cliPath(sandbox), 'utf8'), new RegExp(version.replaceAll('.', '\\.')))
-    const record = await readFile(recordPath(sandbox), 'utf8')
-    assert.doesNotMatch(record, /zero-desktop|\nlink\t/)
-    for (const role of ['cli', 'app', 'entry', 'icon']) assert.ok(record.includes(`\n${role}\t`), role)
-    // A second run has nothing left to move.
-    const again = await run(script, sandbox)
-    assertOk(again)
-    assert.doesNotMatch(again.stdout, /retired|moved/)
-  })
+void test('install.sh: retires a zero-desktop install and moves its page state and window looks', async (t) => {
+  const sandbox = await createSandbox(t.after.bind(t))
+  await createFullRelease(sandbox)
+  const old = await createLegacyInstall(sandbox)
+  const data = join(sandbox.home, '.local/share')
+  await writeExecutable(join(data, 'zero-desktop/localstorage/page.localstorage'), 'tabs')
+  await mkdir(join(data, 'zero-desktop/.cache'), { recursive: true })
+  await mkdir(join(sandbox.home, '.config/zero-desktop'), { recursive: true })
+  await writeFile(join(sandbox.home, '.config/zero-desktop/appearance.json'), '{"looks":1}')
+  const before = await readFile(recordPath(sandbox))
+  await createFullRelease(sandbox, { version: '0.0.0-dev.main' })
+  assertOk(await run('install-dev.sh', sandbox))
+  assert.deepEqual(await readFile(recordPath(sandbox)), before)
+  for (const path of [old.app, old.link, old.entry, old.icon]) assert.ok(await entryExists(path), path)
+  assert.equal(await readFile(join(data, 'zero-desktop/localstorage/page.localstorage'), 'utf8'), 'tabs')
+  assert.equal(await exists(join(data, 'zero-dev-app/localstorage')), false)
+  assert.equal(await exists(join(sandbox.home, '.config/Zero Dev/appearance.json')), false)
+  const result = await run('install.sh', sandbox)
+  assertOk(result)
+  for (const path of [old.app, old.link, old.entry, old.icon]) {
+    assert.equal(await entryExists(path), false, path)
+    assert.ok(result.stdout.includes(`retired ${path}`), result.stdout)
+  }
+  assert.ok(await isExecutable(join(data, 'zero-app/app/zero-app')))
+  assert.ok(await exists(join(data, 'applications/zero-app.desktop')))
+  assert.equal(await readFile(join(data, 'zero-app/localstorage/page.localstorage'), 'utf8'), 'tabs')
+  assert.ok(await exists(join(data, 'zero-app/.cache')))
+  assert.equal(await entryExists(join(data, 'zero-desktop')), false)
+  assert.match(result.stdout, /moved page state/)
+  assert.equal(await readFile(join(sandbox.home, '.config/Zero/appearance.json'), 'utf8'), '{"looks":1}')
+  assert.equal(await entryExists(join(sandbox.home, '.config/zero-desktop')), false)
+  assert.match(await readFile(cliPath(sandbox), 'utf8'), /0\.1\.7/)
+  const record = await readFile(recordPath(sandbox), 'utf8')
+  assert.doesNotMatch(record, /zero-desktop|\nlink\t/)
+  for (const role of ['cli', 'app', 'entry', 'icon']) assert.ok(record.includes(`\n${role}\t`), role)
+  // A second run has nothing left to move.
+  const again = await run('install.sh', sandbox)
+  assertOk(again)
+  assert.doesNotMatch(again.stdout, /retired|moved/)
+})
 
-  void test(`${script}: state under the new name wins; modified old paths are kept and reported`, async (t) => {
-    const sandbox = await createSandbox(t.after.bind(t))
-    await createFullRelease(sandbox, { version })
-    const old = await createLegacyInstall(sandbox)
-    const data = join(sandbox.home, '.local/share')
-    await writeExecutable(join(data, 'zero-desktop/localstorage/page.localstorage'), 'old tabs')
-    await writeExecutable(join(data, 'zero-app/localstorage/page.localstorage'), 'new tabs')
-    await mkdir(join(sandbox.home, '.config/zero-desktop'), { recursive: true })
-    await writeFile(join(sandbox.home, '.config/zero-desktop/appearance.json'), 'old looks')
-    await mkdir(join(sandbox.home, '.config/Zero'), { recursive: true })
-    await writeFile(join(sandbox.home, '.config/Zero/appearance.json'), 'new looks')
-    await writeFile(old.entry, '[Desktop Entry]\nName=Edited\n')
-    const result = await run(script, sandbox)
-    assertOk(result)
-    assert.ok(result.stdout.includes(`kept ${old.entry}: ownership changed`), result.stdout)
-    assert.equal(await readFile(old.entry, 'utf8'), '[Desktop Entry]\nName=Edited\n')
-    assert.equal(await entryExists(old.app), false)
-    assert.match(result.stdout, /already has page state/)
-    assert.equal(await readFile(join(data, 'zero-desktop/localstorage/page.localstorage'), 'utf8'), 'old tabs')
-    assert.equal(await readFile(join(data, 'zero-app/localstorage/page.localstorage'), 'utf8'), 'new tabs')
-    assert.equal(await readFile(join(sandbox.home, '.config/zero-desktop/appearance.json'), 'utf8'), 'old looks')
-    assert.equal(await readFile(join(sandbox.home, '.config/Zero/appearance.json'), 'utf8'), 'new looks')
-    assert.doesNotMatch(await readFile(recordPath(sandbox), 'utf8'), /zero-desktop/)
-  })
-}
+void test('install.sh: state under the new name wins; modified old paths are kept and reported', async (t) => {
+  const sandbox = await createSandbox(t.after.bind(t))
+  await createFullRelease(sandbox)
+  const old = await createLegacyInstall(sandbox)
+  const data = join(sandbox.home, '.local/share')
+  await writeExecutable(join(data, 'zero-desktop/localstorage/page.localstorage'), 'old tabs')
+  await writeExecutable(join(data, 'zero-app/localstorage/page.localstorage'), 'new tabs')
+  await mkdir(join(sandbox.home, '.config/zero-desktop'), { recursive: true })
+  await writeFile(join(sandbox.home, '.config/zero-desktop/appearance.json'), 'old looks')
+  await mkdir(join(sandbox.home, '.config/Zero'), { recursive: true })
+  await writeFile(join(sandbox.home, '.config/Zero/appearance.json'), 'new looks')
+  await writeFile(old.entry, '[Desktop Entry]\nName=Edited\n')
+  const result = await run('install.sh', sandbox)
+  assertOk(result)
+  assert.ok(result.stdout.includes(`kept ${old.entry}: ownership changed`), result.stdout)
+  assert.equal(await readFile(old.entry, 'utf8'), '[Desktop Entry]\nName=Edited\n')
+  assert.equal(await entryExists(old.app), false)
+  assert.match(result.stdout, /already has page state/)
+  assert.equal(await readFile(join(data, 'zero-desktop/localstorage/page.localstorage'), 'utf8'), 'old tabs')
+  assert.equal(await readFile(join(data, 'zero-app/localstorage/page.localstorage'), 'utf8'), 'new tabs')
+  assert.equal(await readFile(join(sandbox.home, '.config/zero-desktop/appearance.json'), 'utf8'), 'old looks')
+  assert.equal(await readFile(join(sandbox.home, '.config/Zero/appearance.json'), 'utf8'), 'new looks')
+  assert.doesNotMatch(await readFile(recordPath(sandbox), 'utf8'), /zero-desktop/)
+})
 
 void test('install.sh: cli-only keeps a zero-desktop install and its record rows', async (t) => {
   const sandbox = await createSandbox(t.after.bind(t))
@@ -1033,7 +1072,6 @@ void test('install.sh: a release without zero-app assets fails before changing a
 })
 
 void test('macOS: retires zero-desktop.app and moves window looks; an unrelated Zero.app collides', async (t) => {
-  if (await exists('/Applications')) { t.skip('a real /Applications would receive the app'); return }
   const env = { STUB_UNAME_S: 'Darwin', STUB_UNAME_M: 'arm64' }
   const sandbox = await createSandbox(t.after.bind(t))
   await createRelease(sandbox, { os: 'darwin', arch: 'arm64' })
@@ -1165,7 +1203,7 @@ void test('install-dev.sh: builds main by default with the ref\'s own dist task,
   await createFullRelease(sandbox, { version: '0.0.0-dev.main' })
   const result = await run('install-dev.sh', sandbox)
   assertOk(result)
-  assert.match(await readFile(cliPath(sandbox), 'utf8'), /0.0.0-dev.main/)
+  assert.match(await readFile(cliPath(sandbox, 'zero-dev'), 'utf8'), /0.0.0-dev.main/)
   const log = await readFile(sandbox.log, 'utf8')
   assert.match(log, /^git clone --quiet --filter=blob:none --no-checkout https:\/\/github\.com\/flexdinesh\/zero\.git /m)
   assert.ok(log.includes(`checkout --quiet --detach ${SHA}`), log)
@@ -1188,7 +1226,7 @@ void test('install-dev.sh: branches become version slugs; commits on origin bran
     await createFullRelease(sandbox, { version })
     const result = await run('install-dev.sh', sandbox, { STUB_BRANCHES: branch ? `main ${ref}` : 'main' }, ['--ref', ref])
     assertOk(result)
-    assert.match(await readFile(cliPath(sandbox), 'utf8'), new RegExp(version.replaceAll('.', '\\.')), ref)
+    assert.match(await readFile(cliPath(sandbox, 'zero-dev'), 'utf8'), new RegExp(version.replaceAll('.', '\\.')), ref)
   }
 })
 
@@ -1201,7 +1239,7 @@ void test('install-dev.sh: fork commits, tags, and unknown refs stop before buil
     if (ref.startsWith(FORK_SHA.slice(0, 9))) assert.match(result.stderr, /on no origin branch; forks are not supported/)
     assert.ok(result.stderr.includes(ref), result.stderr)
     assert.doesNotMatch(await readFile(sandbox.log, 'utf8'), /mise/)
-    assert.equal(await exists(cliPath(sandbox)), false)
+    assert.equal(await exists(cliPath(sandbox, 'zero-dev')), false)
     assert.equal(await exists(join(sandbox.home, '.local/share')), false)
   }
 })
@@ -1214,8 +1252,8 @@ void test('install-dev.sh: refs without a dist task and failed builds change not
     const result = await run('install-dev.sh', sandbox, env)
     assert.notEqual(result.code, 0)
     assert.match(result.stderr, 'STUB_NO_DIST' in env ? /predates install-dev/ : /build of main failed; nothing was installed/)
-    assert.equal(await exists(cliPath(sandbox)), false)
-    assert.equal(await exists(recordPath(sandbox)), false)
+    assert.equal(await exists(cliPath(sandbox, 'zero-dev')), false)
+    assert.equal(await exists(recordPath(sandbox, 'zero-dev')), false)
   }
 })
 
@@ -1225,8 +1263,8 @@ void test('install-dev.sh: builds the zero-dev image when Docker runs; a failed 
   const result = await run('install-dev.sh', sandbox, { STUB_DOCKER: '0' })
   assertOk(result)
   assert.match(await readFile(sandbox.log, 'utf8'), /^mise run dist:image version=0\.0\.0-dev\.main trusted=\S+\/src pwd=\S+\/src$/m)
-  assert.match(result.stdout, /built zero-dev:0\.0\.0-dev\.main for zero attach/)
-  const uninstall = await run('uninstall.sh', sandbox, { STUB_DOCKER_IMAGES: 'zero-dev:0.0.0-dev.main\nzero-dev:0.0.0-dev.old\n' })
+  assert.match(result.stdout, /built zero-dev:0\.0\.0-dev\.main for zero-dev attach/)
+  const uninstall = await run('uninstall.sh', sandbox, { STUB_DOCKER_IMAGES: 'zero-dev:0.0.0-dev.main\nzero-dev:0.0.0-dev.old\n' }, ['--dev'])
   assertOk(uninstall)
   assert.match(uninstall.stdout, /docker image rm zero-dev:0\.0\.0-dev\.main zero-dev:0\.0\.0-dev\.old/)
 })
@@ -1247,7 +1285,121 @@ void test('install-dev.sh: a running app or macOS Intel stops before cloning', a
     const sandbox = await createSandbox(t.after.bind(t))
     const result = await run('install-dev.sh', sandbox, env)
     assert.notEqual(result.code, 0)
-    assert.match(result.stderr, 'STUB_PGREP' in env ? /Zero app is running/ : /macOS Intel/)
+    assert.match(result.stderr, 'STUB_PGREP' in env ? /Zero Dev app is running/ : /macOS Intel/)
     assert.doesNotMatch(await readFile(sandbox.log, 'utf8'), /git clone/)
   }
 })
+
+void test('stable and dev register, update and uninstall independently', async (t) => {
+  for (const first of ['zero', 'zero-dev']) {
+    const sandbox = await createSandbox(t.after.bind(t))
+    const data = join(sandbox.home, '.local/share')
+    const other = first === 'zero' ? 'zero-dev' : 'zero'
+    for (const { script, version, profile } of CHANNELS) {
+      await createFullRelease(sandbox, { version })
+      // The other app may be open during installation or updates.
+      const running = profile === 'zero' ? 'zero-dev-app' : 'zero-app'
+      assertOk(await run(script, sandbox, { STUB_RUNNING_APP: running }))
+      await writeFile(join(dirname(recordPath(sandbox, profile)), 'roots.json'), profile)
+      const registration = `xdg-mime default ${profile}-app.desktop x-scheme-handler/${profile}`
+      assert.ok((await readFile(sandbox.log, 'utf8')).includes(registration))
+    }
+    const components = (profile: string) => [
+      cliPath(sandbox, profile),
+      recordPath(sandbox, profile),
+      join(data, `${profile}-app/app/${profile}-app`),
+      join(data, `${profile}-app/app/bin/zero`),
+      join(data, `applications/${profile}-app.desktop`),
+      join(data, `icons/hicolor/512x512/apps/${profile}-app.png`),
+    ]
+    const surviving = components(other)
+    const before = await Promise.all(surviving.map((path) => readFile(path)))
+    const env = { STUB_RUNNING_APP: `${other}-app` }
+    if (first === 'zero') {
+      await createFullRelease(sandbox, { version: '0.1.8' })
+      assertOk(await run('install.sh', sandbox, { ...env, STUB_LATEST: 'https://github.com/flexdinesh/zero/releases/tag/v0.1.8' }))
+      assert.match(await readFile(cliPath(sandbox, first), 'utf8'), /0\.1\.8/)
+    } else {
+      await createFullRelease(sandbox, { version: '0.0.0-dev.feature' })
+      assertOk(await run('install-dev.sh', sandbox, { ...env, STUB_BRANCHES: 'main feature' }, ['--ref', 'feature']))
+      assert.match(await readFile(cliPath(sandbox, first), 'utf8'), /0\.0\.0-dev\.feature/)
+    }
+    assertOk(await run('uninstall.sh', sandbox, env, first === 'zero-dev' ? ['--dev'] : []))
+    for (const path of components(first)) assert.equal(await entryExists(path), false, path)
+    assert.deepEqual(await Promise.all(surviving.map((path) => readFile(path))), before)
+    for (const profile of [first, other]) {
+      assert.equal(await readFile(join(dirname(recordPath(sandbox, profile)), 'roots.json'), 'utf8'), profile)
+    }
+  }
+})
+
+void test('install-dev.sh refuses a ref producing only the former stable-named archives', async (t) => {
+  const sandbox = await createSandbox(t.after.bind(t))
+  await createFullRelease(sandbox)
+  assertOk(await run('install.sh', sandbox))
+  const stable = await readFile(recordPath(sandbox))
+  const release = sandbox.env.STUB_RELEASE_DIR ?? ''
+  for (const prefix of ['zero', 'zero-app']) {
+    await writeFile(join(release, `${prefix}_0.0.0-dev.main_linux_amd64.tar.gz`),
+      await readFile(join(release, `${prefix}_0.1.7_linux_amd64.tar.gz`)))
+  }
+  const result = await run('install-dev.sh', sandbox, { STUB_DOCKER: '0' })
+  assert.notEqual(result.code, 0)
+  assert.match(result.stderr, /separate Zero Dev install; pick a newer ref/)
+  assert.deepEqual(await readFile(recordPath(sandbox)), stable)
+  assert.equal(await exists(recordPath(sandbox, 'zero-dev')), false)
+  assert.equal(await exists(cliPath(sandbox, 'zero-dev')), false)
+  assert.doesNotMatch(await readFile(sandbox.log, 'utf8'), /mise run dist:image/)
+})
+
+for (const { script, profile, version, appName } of CHANNELS) {
+  void test(`${script}: signs staged macOS bundle and preserves signed updates and existing files on failure`, async (t) => {
+    const sandbox = await createSandbox(t.after.bind(t))
+    const env = { STUB_UNAME_S: 'Darwin', STUB_UNAME_M: 'arm64' }
+    await createRelease(sandbox, { os: 'darwin', arch: 'arm64', version })
+    await createDesktopRelease(sandbox, { version })
+    const app = join(sandbox.home, 'Applications', `${appName}.app`)
+    const record = join(sandbox.home, 'Library/Application Support', profile, 'install.tsv')
+    for (const signature of ['unsigned', 'adhoc', 'developer']) {
+      await writeFile(sandbox.log, '')
+      assertOk(await run(script, sandbox, { ...env, STUB_SIGNATURE: signature }))
+      const calls = (await readFile(sandbox.log, 'utf8')).split('\n').filter((line) => line.startsWith('codesign '))
+      const stage = calls[0]?.slice('codesign --display --verbose=4 '.length) ?? ''
+      assert.ok(stage.endsWith(`/desktop/${appName}.app`), stage)
+      assert.notEqual(stage, app)
+      const expected = [`codesign --display --verbose=4 ${stage}`]
+      if (signature !== 'developer') expected.push(`codesign --force --sign - ${stage}`)
+      expected.push(`codesign --verify --strict ${stage}`)
+      assert.deepEqual(calls, expected)
+      assert.equal(await exists(join(app, 'Contents/_CodeSignature/CodeResources')), signature !== 'developer')
+      assert.equal(await readFile(join(app, 'Contents/Resources/bin/zero'), 'utf8'), fakeZero(version))
+    }
+    const paths = [cliPath(sandbox, profile), record, app]
+    const before = await Promise.all(paths.map((path) => fingerprintOf(sandbox, path)))
+    const failures: Record<string, string>[] = [
+      { STUB_SIGNATURE: 'unreadable' },
+      { STUB_SIGNATURE: 'adhoc', STUB_SIGN_FAIL: '1' },
+      { STUB_SIGNATURE: 'adhoc', STUB_VERIFY_FAIL: '1' },
+      { STUB_SIGNATURE: 'developer', STUB_VERIFY_FAIL: '1' },
+    ]
+    for (const failure of failures) {
+      await writeFile(sandbox.log, '')
+      const result = await run(script, sandbox, { ...env, ...failure }, ['--name', 'new-name'])
+      assert.notEqual(result.code, 0)
+      assert.match(result.stderr, /nothing installed/)
+      assert.deepEqual(await Promise.all(paths.map((path) => fingerprintOf(sandbox, path))), before)
+      assert.equal(await exists(cliPath(sandbox, 'new-name')), false)
+      if (failure.STUB_SIGNATURE === 'developer') {
+        assert.doesNotMatch(await readFile(sandbox.log, 'utf8'), /codesign --force/)
+      }
+    }
+    await rm(sandbox.env.STUB_CODESIGN ?? '')
+    const missing = await run(script, sandbox, env)
+    assert.notEqual(missing.code, 0)
+    assert.match(missing.stderr, /missing .*codesign; nothing installed/)
+    assert.deepEqual(await Promise.all(paths.map((path) => fingerprintOf(sandbox, path))), before)
+    if (profile === 'zero') assertOk(await run(script, sandbox, env, CLI_ONLY))
+    assertOk(await run('uninstall.sh', sandbox, env, profile === 'zero-dev' ? ['--dev'] : []))
+    for (const path of paths) assert.equal(await entryExists(path), false, path)
+  })
+}

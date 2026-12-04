@@ -1,8 +1,10 @@
+import { installStorageKey } from "../lib/storage-key.ts"
+
 import { type KeyboardEvent, type PointerEvent, useCallback, useLayoutEffect, useRef, useState } from "react"
 
 const defaultWidth = 288
 const minimumWidth = 208
-const storageKey = "zero-sidebar-width"
+const storageKey = installStorageKey("-sidebar-width")
 
 function clampWidth(width: number, maximumWidth: number): number {
   return Math.min(maximumWidth, Math.max(minimumWidth, width))

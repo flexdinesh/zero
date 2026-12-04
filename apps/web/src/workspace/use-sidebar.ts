@@ -1,10 +1,12 @@
+import { installStorageKey } from "../lib/storage-key.ts"
+
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react"
 
 import { browserAvailable } from "../lib/desktop-bridge.ts"
 
 export type SidebarView = "explorer" | "search" | "source-control" | "walkthroughs" | "feedback" | "browser"
 
-const storageKey = "zero-sidebar"
+const storageKey = installStorageKey("-sidebar")
 const mobileQuery = "(max-width: 48rem)"
 
 export interface StoredSidebar {

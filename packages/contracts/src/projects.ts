@@ -94,6 +94,8 @@ export interface ProjectsResponse {
   // host is the serving machine's host name, "" when unknown: the name an
   // agent's shell there shows.
   host: string
+  // cliName is the canonical command for this installation. Absent means zero.
+  cliName?: string
   roots: Root[]
   projects: Project[]
   warnings: string[]
@@ -106,6 +108,7 @@ export function isProjectsResponse(value: unknown): value is ProjectsResponse {
     && isBoolean(value.manageRoots)
     && isServerPlace(value.place)
     && isString(value.host)
+    && (value.cliName === undefined || isString(value.cliName))
     && isArrayOf(value.roots, isRoot)
     && isArrayOf(value.projects, isProject)
     && isArrayOf(value.warnings, isString)

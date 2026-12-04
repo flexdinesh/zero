@@ -190,7 +190,7 @@ const localhostLines: Readonly<Record<NonNullable<FeedbackPage["localhost"]>, st
 // showed in, what its localhost names, the region in image, CSS, and
 // document pixels, the element hint and its facts, the commit, and the
 // command that reads the screenshot.
-export function visualLines(feedbackId: string, visual: FeedbackVisual): string[] {
+export function visualLines(feedbackId: string, visual: FeedbackVisual, command = "zero"): string[] {
   const { attachment, element, head, page, rect } = visual
   const lines: string[] = []
   if (!page) lines.push("Page: none (pasted image)")
@@ -215,7 +215,7 @@ export function visualLines(feedbackId: string, visual: FeedbackVisual): string[
   if (element) lines.push(`Element (page's hint, unverified): ${elementMarkdown(element)}`, ...elementFactLines(element))
   if (head) lines.push(`Code at: ${head}`)
   lines.push(visual.available
-    ? `Screenshot: zero feedback attachment ${feedbackId} ${attachment.id} [--crop -o region.png]`
+    ? `Screenshot: ${command} feedback attachment ${feedbackId} ${attachment.id} [--crop -o region.png]`
     : "Screenshot: not stored (dropped for the storage budget, or its file is missing); the region and page facts above still apply")
   return lines
 }

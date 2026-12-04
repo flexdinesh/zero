@@ -6,7 +6,7 @@ import type { ProjectsResponse } from "@zero/contracts"
 import { Button } from "../../components/ui/button.tsx"
 import { isAbort } from "../../api/http.ts"
 import { checkoutsOf, fetchProjects, landing, lastOpened, repoKey } from "../../api/projects-data.ts"
-import { desktopBridge, type ProjectMatch } from "../../lib/desktop-bridge.ts"
+import { desktopAppName, desktopBridge, type ProjectMatch } from "../../lib/desktop-bridge.ts"
 import { useDelayedFlag } from "../../lib/use-delayed-flag.ts"
 import { TitleBar } from "../../workspace/TitleBar.tsx"
 import { useDesktopOpenFolder } from "../../workspace/use-desktop-open-folder.ts"
@@ -25,7 +25,6 @@ function loaded(load: Load): ProjectsResponse | null {
   return load.kind === "ready" ? load.value : load.previous
 }
 
-const title = "Choose a project · Zero"
 
 function count(n: number, one: string, many: string): string {
   return `${n} ${n === 1 ? one : many}`
@@ -63,6 +62,7 @@ export function ChooseProject() {
   const search = useSearch({ strict: false })
   const hash = useRouterState({ select: (state) => state.location.hash })
   const repo = typeof search.repo === "string" ? repoKey(search.repo) : ""
+  const title = `Choose a project · ${desktopAppName()}`
   const [showAll, setShowAll] = useState(false)
   const [load, setLoad] = useState<Load>({ kind: "loading", previous: null })
   const controller = useRef<AbortController | null>(null)
@@ -87,7 +87,7 @@ export function ChooseProject() {
   }, [read])
   useEffect(() => {
     document.title = title
-  }, [])
+  }, [title])
 
   const open = useCallback((project: string) => {
     const { project: _project, repo: _repo, ...target } = search

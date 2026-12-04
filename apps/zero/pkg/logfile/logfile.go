@@ -16,6 +16,8 @@ import (
 	"runtime/debug"
 	"strings"
 	"sync"
+
+	"github.com/flexdinesh/zero/pkg/buildidentity"
 )
 
 const (
@@ -34,15 +36,15 @@ func Dir(goos string, getenv func(string) string, home string) (string, error) {
 		if home == "" {
 			return "", errors.New("locate logs: no home directory")
 		}
-		return filepath.Join(home, "Library", "Logs", "zero"), nil
+		return filepath.Join(home, "Library", "Logs", buildidentity.Name()), nil
 	}
 	if state := getenv("XDG_STATE_HOME"); state != "" && filepath.IsAbs(state) {
-		return filepath.Join(state, "zero", "logs"), nil
+		return filepath.Join(state, buildidentity.Name(), "logs"), nil
 	}
 	if home == "" {
 		return "", errors.New("locate logs: no home directory")
 	}
-	return filepath.Join(home, ".local", "state", "zero", "logs"), nil
+	return filepath.Join(home, ".local", "state", buildidentity.Name(), "logs"), nil
 }
 
 // DefaultDir is this user's Dir.

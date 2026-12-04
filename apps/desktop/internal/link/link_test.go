@@ -17,7 +17,7 @@ func TestParse(t *testing.T) {
 		"zero://s-0123456789ab/":                {Connection: "s-0123456789ab", Route: "/"},
 		"zero://s-0123456789ab/view?path=a.md":  {Connection: "s-0123456789ab", Route: "/view", RawQuery: "path=a.md"},
 	} {
-		got, err := Parse(raw)
+		got, err := Parse("zero", raw)
 		if err != nil || got != want {
 			t.Errorf("Parse(%q) = %+v, %v; want %+v", raw, got, err, want)
 		}
@@ -32,14 +32,14 @@ func TestParse(t *testing.T) {
 		// A sandbox link names the saved connection, never the container.
 		"zero://s-012345/", "zero://S-0123456789AB/", "zero://x-0123456789ab/", "zero://docker:web/", "zero://s-0123456789ab/_zero/remote",
 	} {
-		if _, err := Parse(raw); !errors.Is(err, ErrInvalid) {
+		if _, err := Parse("zero", raw); !errors.Is(err, ErrInvalid) {
 			t.Errorf("Parse(%q) = %v, want ErrInvalid", raw, err)
 		}
 	}
 }
 
 func TestAppPathKeepsQueryAndFragment(t *testing.T) {
-	target, err := Parse("zero://local/view?project=%2Fa%20b&path=c%2Fd.md#L3")
+	target, err := Parse("zero", "zero://local/view?project=%2Fa%20b&path=c%2Fd.md#L3")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -56,7 +56,7 @@ func TestAppPathKeepsAnEncodedFragment(t *testing.T) {
 		"zero://local/view#f=a%26b.md&l=3":             "/view#f=a%26b.md&l=3",
 		"zero://local/view#f=dir%2Fname%20with%20x.md": "/view#f=dir%2Fname%20with%20x.md",
 	} {
-		target, err := Parse(raw)
+		target, err := Parse("zero", raw)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -79,7 +79,7 @@ func TestCLIURLs(t *testing.T) {
 		"zero://r-0123456789ab/":                             {"r-0123456789ab", "/", ""},
 		"zero://r-0123456789ab/view?project=%2Fwork&wt=tour": {"r-0123456789ab", "/view?project=%2Fwork&wt=tour", "/work"},
 	} {
-		target, err := Parse(raw)
+		target, err := Parse("zero", raw)
 		if err != nil {
 			t.Errorf("Parse(%q) = %v", raw, err)
 			continue
@@ -94,12 +94,25 @@ func TestCLIURLs(t *testing.T) {
 	}
 }
 
+func TestLaunchAcceptsOnlyLinksForThisInstallation(t *testing.T) {
+	for install, other := range map[string]string{"zero": "zero-dev", "zero-dev": "zero"} {
+		const route = "://local/view?project=%2Fwork&path=main.go#L3"
+		request, err := FromArgs(install, []string{"folder", install + route}, "/work")
+		if err != nil || request.Link == nil || request.Link.AppPath() != "/view?project=%2Fwork&path=main.go#L3" {
+			t.Errorf("%s link = %+v, %v", install, request, err)
+		}
+		if _, err := FromArgs(install, []string{other + route}, "/work"); !errors.Is(err, ErrInvalid) {
+			t.Errorf("%s accepted %s link: %v", install, other, err)
+		}
+	}
+}
+
 func TestFromArgs(t *testing.T) {
-	request, err := FromArgs([]string{"dir", "zero://local/"}, "/work")
+	request, err := FromArgs("zero", []string{"dir", "zero://local/"}, "/work")
 	if err != nil || request.Link == nil || request.Path != "" {
 		t.Errorf("a link wins over a path: %+v, %v", request, err)
 	}
-	if _, err := FromArgs([]string{"zero://nope/"}, "/work"); err == nil {
+	if _, err := FromArgs("zero", []string{"zero://nope/"}, "/work"); err == nil {
 		t.Error("an invalid link was accepted")
 	}
 	for name, test := range map[string]struct {
@@ -113,7 +126,7 @@ func TestFromArgs(t *testing.T) {
 		"no args":   {nil, ""},
 		"the first": {[]string{"d", "e"}, "/work/d"},
 	} {
-		request, err := FromArgs(test.args, "/work")
+		request, err := FromArgs("zero", test.args, "/work")
 		if err != nil || request.Path != test.want {
 			t.Errorf("%s: %+v, %v; want %q", name, request, err, test.want)
 		}

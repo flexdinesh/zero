@@ -14,6 +14,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/flexdinesh/zero/pkg/buildidentity"
 	"github.com/flexdinesh/zero/pkg/contract"
 )
 
@@ -36,7 +37,7 @@ func Exec(ctx context.Context, name string, args ...string) ([]byte, []byte, err
 }
 
 // Locate returns the zero binary to run: the bundled resources/bin/zero
-// in a packaged app; otherwise ZERO_DESKTOP_BINARY, else zero on PATH.
+// in a packaged app; otherwise ZERO_DESKTOP_BINARY, else this install's command on PATH.
 func Locate(packaged bool, resources string, getenv func(string) string, lookPath func(string) (string, error)) (string, error) {
 	if packaged {
 		return filepath.Join(resources, "bin", "zero"), nil
@@ -44,10 +45,10 @@ func Locate(packaged bool, resources string, getenv func(string) string, lookPat
 	if override := getenv("ZERO_DESKTOP_BINARY"); override != "" {
 		return override, nil
 	}
-	if found, err := lookPath("zero"); err == nil && filepath.IsAbs(found) {
+	if found, err := lookPath(buildidentity.Name()); err == nil && filepath.IsAbs(found) {
 		return found, nil
 	}
-	return "", errors.New("zero is not on PATH and ZERO_DESKTOP_BINARY is not set")
+	return "", fmt.Errorf("%s is not on PATH and ZERO_DESKTOP_BINARY is not set", buildidentity.Name())
 }
 
 // DevFlags maps ZERO_DESKTOP_SOCKET and ZERO_DESKTOP_ROOTS_FILE to the
@@ -81,7 +82,7 @@ func Ensure(ctx context.Context, run Run, binary string, flags []string) (contra
 	defer cancel()
 	stdout, stderr, err := run(ctx, binary, append([]string{"daemon", "ensure", "--json"}, flags...)...)
 	if errors.Is(ctx.Err(), context.DeadlineExceeded) {
-		return contract.DaemonStatus{}, &EnsureError{Detail: fmt.Sprintf("zero daemon ensure timed out after %s", EnsureTimeout)}
+		return contract.DaemonStatus{}, &EnsureError{Detail: fmt.Sprintf("%s daemon ensure timed out after %s", buildidentity.Name(), EnsureTimeout)}
 	}
 	if errors.Is(err, exec.ErrNotFound) || errors.Is(err, os.ErrNotExist) || errors.Is(err, os.ErrPermission) {
 		return contract.DaemonStatus{}, &EnsureError{Detail: fmt.Sprintf("cannot run %s: %v", binary, err)}
@@ -89,7 +90,7 @@ func Ensure(ctx context.Context, run Run, binary string, flags []string) (contra
 	status, parsed := lastStatus(stdout)
 	if parsed && status.Protocol != Protocol {
 		return status, &EnsureError{Mismatch: true, Status: &status, Detail: fmt.Sprintf(
-			"The running daemon speaks protocol %d; the Zero app needs protocol %d. Run zero daemon stop, or use a matching zero.", status.Protocol, Protocol)}
+			"The running daemon speaks protocol %d; the %s app needs protocol %d. Run %s daemon stop, or use a matching build.", status.Protocol, buildidentity.DisplayName(), Protocol, buildidentity.Name())}
 	}
 	if parsed && err == nil && status.Socket != "" {
 		return status, nil
@@ -102,7 +103,7 @@ func Ensure(ctx context.Context, run Run, binary string, flags []string) (contra
 		detail = err.Error()
 	}
 	if detail == "" {
-		detail = "zero daemon ensure printed no status"
+		detail = buildidentity.Name() + " daemon ensure printed no status"
 	}
 	return contract.DaemonStatus{}, &EnsureError{Detail: detail}
 }

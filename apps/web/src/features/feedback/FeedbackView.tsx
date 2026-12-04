@@ -147,6 +147,7 @@ export function FeedbackView({ branch, mobile, navigate, onDismiss, onOpenThread
   const { actions, feedback } = view.session
   const [confirmation, setConfirmation] = useState<{ actions: FeedbackActions; busy: boolean; error: string } | null>(null)
   const markdown = useClipboardCopy()
+  const place = useServerPlace()
   const shownThreads = useMemo(() => (feedback?.threads ?? [])
     .filter((thread) => matchesFilter(thread, view.filter) && (!view.path || thread.location?.path === view.path)), [feedback, view.filter, view.path])
   const remove = () => {
@@ -172,7 +173,7 @@ export function FeedbackView({ branch, mobile, navigate, onDismiss, onOpenThread
             <Menu.Positioner className={menuPositionerClass} sideOffset={4} align="end">
               <Menu.Popup className={menuPopupClass} aria-label="Feedback actions">
                 <Menu.Item className={menuItemClass} disabled={!feedback || shownThreads.length === 0}
-                  onClick={() => { if (feedback) void markdown.copy(feedbackMarkdown(feedback, shownThreads)) }}>
+                  onClick={() => { if (feedback) void markdown.copy(feedbackMarkdown(feedback, shownThreads, place)) }}>
                   Copy as Markdown
                 </Menu.Item>
                 <Menu.Separator className={menuSeparatorClass} />

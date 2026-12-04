@@ -9,6 +9,8 @@ import {
 test("a version 1 bridge is read; folders open in the page, not through it (decision 0146)", () => {
   const bridge = readDesktopBridge({ version: 1, openFolder() {} })
   assert.equal(bridge?.version, 1)
+  assert.equal(bridge?.installIdentity, "zero")
+  assert.equal(readDesktopBridge({ version: 2, installIdentity: "zero-dev" })?.installIdentity, "zero-dev")
   assert.equal(bridge !== null && "openFolder" in bridge, false)
 })
 

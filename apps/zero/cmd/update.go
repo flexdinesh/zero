@@ -14,6 +14,7 @@ import (
 
 	"github.com/flexdinesh/zero/internal/selfupdate"
 	"github.com/flexdinesh/zero/internal/version"
+	"github.com/flexdinesh/zero/pkg/buildidentity"
 	"github.com/spf13/cobra"
 )
 
@@ -86,6 +87,10 @@ func newUpdateCommand() *cobra.Command {
 			return runUpdate(command.Context(), opts, command.InOrStdin(), command.OutOrStdout(), command.ErrOrStderr(), defaultUpdateDeps())
 		},
 	}
+	if buildidentity.Channel == "dev" {
+		command.Short = "Print how to rebuild this Zero Dev installation"
+		command.Long = command.Short + " with install-dev.sh."
+	}
 	command.Flags().BoolVar(&opts.check, "check", false, "only report whether a newer release exists")
 	command.Flags().BoolVar(&opts.cliOnly, "cli-only", false, "update the CLI alone, leaving the desktop app as it is")
 	command.Flags().BoolVar(&opts.refresh, "refresh", false, "refresh the update notice's cache")
@@ -103,11 +108,13 @@ func runUpdate(ctx context.Context, opts updateOptions, stdin io.Reader, stdout,
 	switch method.Kind {
 	case selfupdate.KindScript:
 	case selfupdate.KindDev:
-		_, _ = fmt.Fprintf(stdout, "zero %s was built from source. Build a branch or commit again with:\n  curl -fsSL %s | sh -s -- --ref <branch-or-commit>%s\nor install the latest release with:\n  %s\n",
-			deps.current, installDevScript, name.nameArg(), name.installCommand())
+		_, _ = fmt.Fprintf(stdout, "%s %s was built from source. Build a branch or commit again with:\n  curl -fsSL %s | sh -s -- --ref <branch-or-commit>%s\n", buildidentity.Name(), deps.current, installDevScript, name.nameArg())
+		if buildidentity.Channel != "dev" {
+			_, _ = fmt.Fprintf(stdout, "or install the latest release with:\n  %s\n", name.installCommand())
+		}
 		return notUpdated(opts)
 	case selfupdate.KindBundled:
-		_, _ = fmt.Fprintln(stdout, "this zero is bundled inside the desktop app; run `zero update` with the zero on your PATH")
+		_, _ = fmt.Fprintf(stdout, "this %s is bundled inside the desktop app; run `%s update` with the CLI on your PATH\n", buildidentity.Name(), cliName(method.CLIName))
 		return notUpdated(opts)
 	default:
 		_, _ = fmt.Fprintln(stdout, methodAdvice(method, name))
@@ -185,7 +192,7 @@ func (name cliName) installCommand() string {
 
 // nameArg is the installer's --name argument for a non-canonical name.
 func (name cliName) nameArg() string {
-	if name.String() == "zero" {
+	if name.String() == buildidentity.Name() {
 		return ""
 	}
 	return " --name " + name.String()
@@ -195,7 +202,7 @@ func (name cliName) nameArg() string {
 // and starts a background refresh when the cache is stale. It never waits on
 // the network.
 func updateNotice(command *cobra.Command, deps updateDeps) {
-	if !showsUpdateNotice(command) {
+	if buildidentity.Channel == "dev" || !showsUpdateNotice(command) {
 		return
 	}
 	stderr := command.ErrOrStderr()
@@ -255,6 +262,9 @@ func withUpdateNotice(command *cobra.Command) *cobra.Command {
 }
 
 func refreshCheck(ctx context.Context, deps updateDeps) {
+	if buildidentity.Channel == "dev" {
+		return
+	}
 	path, err := deps.checkPath()
 	if err != nil {
 		return

@@ -14,6 +14,7 @@ import (
 	sdk "github.com/modelcontextprotocol/go-sdk/mcp"
 
 	"github.com/flexdinesh/zero/internal/walkthrough"
+	"github.com/flexdinesh/zero/pkg/buildidentity"
 	"github.com/flexdinesh/zero/pkg/contract"
 )
 
@@ -151,7 +152,7 @@ type Options struct {
 
 // NewServer returns the MCP server with every tool over backend.
 func NewServer(backend Backend, options Options) *sdk.Server {
-	server := sdk.NewServer(&sdk.Implementation{Name: "zero", Title: "Zero", Version: options.Version}, &sdk.ServerOptions{
+	server := sdk.NewServer(&sdk.Implementation{Name: buildidentity.Name(), Title: buildidentity.DisplayName(), Version: options.Version}, &sdk.ServerOptions{
 		Instructions: instructions,
 		// No logging capability: it is deprecated (SEP-2577); the server
 		// writes its own messages to standard error.

@@ -1,5 +1,6 @@
 #!/bin/sh
 # Removes only fingerprint-verified installer-owned files. Retains user data.
+# Use --dev for the separate Zero Dev installation.
 # shellcheck disable=SC2034
 
 # shared:base:begin
@@ -68,6 +69,13 @@ make_tmp() {
 }
 # shared:base:end
 
+PROFILE=zero
+case "$#:${1:-}" in
+  0:) ;;
+  1:--dev) PROFILE=zero-dev ;;
+  *) fail "usage: uninstall.sh [--dev]" ;;
+esac
+
 # shared:desktop:begin
 DESKTOP_DATA="${XDG_DATA_HOME:-}"
 case "$DESKTOP_DATA" in
@@ -80,10 +88,13 @@ case "$DESKTOP_CONFIG" in
   *) DESKTOP_CONFIG="$HOME/.config" ;;
 esac
 # The app has a directory of its own: WebKit keeps the page's localStorage
-# beside it in zero-app/, which updates and uninstall leave alone.
-DESKTOP_HOME="$DESKTOP_DATA/zero-app/app"
-DESKTOP_ID="zero-app.desktop"
-DESKTOP_ICON="$DESKTOP_DATA/icons/hicolor/512x512/apps/zero-app.png"
+# beside the app, which lets updates and uninstall keep the user's state.
+APP_NAME=Zero
+if [ "$PROFILE" = zero-dev ]; then APP_NAME="Zero Dev"; fi
+DESKTOP_SLUG="$PROFILE-app"
+DESKTOP_HOME="$DESKTOP_DATA/$DESKTOP_SLUG/app"
+DESKTOP_ID="$DESKTOP_SLUG.desktop"
+DESKTOP_ICON="$DESKTOP_DATA/icons/hicolor/512x512/apps/$DESKTOP_SLUG.png"
 # The app was zero-desktop before decision 0151; installs retire those paths.
 OLD_DESKTOP_HOME="$DESKTOP_DATA/zero-desktop/app"
 OLD_DESKTOP_ID="zero-desktop.desktop"
@@ -92,11 +103,11 @@ OLD_DESKTOP_ICON="$DESKTOP_DATA/icons/hicolor/512x512/apps/zero-desktop.png"
 desktop_running() {
   has pgrep || return 1
   if [ "$OS" = darwin ]; then
-    pgrep -f 'Zero\.app/Contents/MacOS/Zero' >/dev/null 2>&1 ||
-      pgrep -f 'zero-desktop\.app/Contents/MacOS/zero-desktop' >/dev/null 2>&1
+    pgrep -f "/$APP_NAME\\.app/Contents/MacOS/$APP_NAME([[:space:]]|$)" >/dev/null 2>&1 ||
+      { [ "$PROFILE" = zero ] && pgrep -f 'zero-desktop\.app/Contents/MacOS/zero-desktop' >/dev/null 2>&1; }
   else
-    pgrep -x -u "$(id -u)" zero-app >/dev/null 2>&1 ||
-      pgrep -x -u "$(id -u)" zero-desktop >/dev/null 2>&1
+    pgrep -x -u "$(id -u)" "$DESKTOP_SLUG" >/dev/null 2>&1 ||
+      { [ "$PROFILE" = zero ] && pgrep -x -u "$(id -u)" zero-desktop >/dev/null 2>&1; }
   fi
 }
 # shared:desktop:end
@@ -163,9 +174,9 @@ init_records() {
   has sha256sum || has shasum || fail "sha256sum or shasum is required"
   TAB="$(printf '\t')"
   if [ "$OS" = darwin ]; then
-    ZERO_CONFIG="$HOME/Library/Application Support/zero"
+    ZERO_CONFIG="$HOME/Library/Application Support/$PROFILE"
   else
-    ZERO_CONFIG="$DESKTOP_CONFIG/zero"
+    ZERO_CONFIG="$DESKTOP_CONFIG/$PROFILE"
   fi
   RECORD="$ZERO_CONFIG/install.tsv"
   OLD_RECORD="$TMP/old-record"
@@ -194,11 +205,11 @@ init_records() {
         seen="$seen$role "
         case "$role:$path" in
           "cli:$HOME/.local/bin/$OLD_NAME" | "cli:$HOME/bin/$OLD_NAME" | \
-          "app:$DESKTOP_HOME" | 'app:/Applications/Zero.app' | "app:$HOME/Applications/Zero.app" | \
-          "entry:$DESKTOP_DATA/applications/$DESKTOP_ID" | "icon:$DESKTOP_ICON" | \
+          "app:$DESKTOP_HOME" | "app:/Applications/$APP_NAME.app" | "app:$HOME/Applications/$APP_NAME.app" | \
+          "entry:$DESKTOP_DATA/applications/$DESKTOP_ID" | "icon:$DESKTOP_ICON") ;;
           "link:$HOME/.local/bin/zero-desktop" | "link:$HOME/bin/zero-desktop" | \
           "app:$OLD_DESKTOP_HOME" | 'app:/Applications/zero-desktop.app' | "app:$HOME/Applications/zero-desktop.app" | \
-          "entry:$DESKTOP_DATA/applications/$OLD_DESKTOP_ID" | "icon:$OLD_DESKTOP_ICON") ;;
+          "entry:$DESKTOP_DATA/applications/$OLD_DESKTOP_ID" | "icon:$OLD_DESKTOP_ICON") [ "$PROFILE" = zero ] || fail "invalid ownership path in $RECORD" ;;
           *) fail "invalid ownership path in $RECORD" ;;
         esac
         case "$digest" in *[!a-f0-9:ldx]*) fail "invalid fingerprint in $RECORD" ;; esac
@@ -239,7 +250,7 @@ record_path() {
 detect_platform
 make_tmp
 init_records
-if desktop_running; then fail "the Zero app is running; quit it, then run this again"; fi
+if desktop_running; then fail "the $APP_NAME app is running; quit it, then run this again"; fi
 # Only execute a fingerprint-verified CLI, never a PATH lookup or bundled stranger.
 while IFS="$TAB" read -r role path digest; do
   program=""
@@ -255,7 +266,7 @@ while IFS="$TAB" read -r role path digest; do
   fi
   if [ -n "$program" ] && [ -x "$program" ]; then
     if "$program" daemon status >/dev/null 2>&1; then
-      fail "a zero daemon is running; stop it with '$program daemon stop', then run this again"
+      fail "a $PROFILE daemon is running; stop it with '$program daemon stop', then run this again"
     fi
   fi
 done <"$OLD_RECORD"
@@ -281,7 +292,9 @@ if [ -s "$REMAINING" ]; then
 elif [ -f "$RECORD" ]; then rm -f "$RECORD"
 fi
 # Report other copies without executing or deleting them, including old srcz.
-for name in "${OLD_NAME:-zero}" zero zero-desktop; do
+set -- "${OLD_NAME:-$PROFILE}" "$PROFILE"
+if [ "$PROFILE" = zero ]; then set -- "$@" zero-desktop; fi
+for name do
   rest="${PATH:-}"
   while :; do
     dir="${rest%%:*}"
@@ -291,10 +304,10 @@ for name in "${OLD_NAME:-zero}" zero zero-desktop; do
   done
 done
 if [ "$REMOVED" = 0 ]; then ok "nothing to remove in $HOME"
-else ok "uninstalled zero"
+else ok "uninstalled $PROFILE"
 fi
 # Report the local images scripts/install-dev.sh built without deleting them.
-if has docker && images="$(docker image ls --format '{{.Repository}}:{{.Tag}}' zero-dev 2>/dev/null)" && [ -n "$images" ]; then
+if [ "$PROFILE" = zero-dev ] && has docker && images="$(docker image ls --format '{{.Repository}}:{{.Tag}}' zero-dev 2>/dev/null)" && [ -n "$images" ]; then
   step "kept the zero-dev images scripts/install-dev.sh built; remove them with:"
   note "docker image rm $(printf '%s' "$images" | tr '\n' ' ')"
 fi
@@ -302,11 +315,13 @@ step "kept your data (delete it yourself if you no longer need it):"
 if [ "$OS" = linux ]; then
   note "$ZERO_CONFIG"
   note "$(dirname "$DESKTOP_HOME")"
-  note "$DESKTOP_CONFIG/Zero"
+  note "$DESKTOP_CONFIG/$APP_NAME"
   # State of the app's former name that no install has moved yet.
-  if [ -d "$(dirname "$OLD_DESKTOP_HOME")" ]; then note "$(dirname "$OLD_DESKTOP_HOME")"; fi
+  if [ "$PROFILE" = zero ] && [ -d "$(dirname "$OLD_DESKTOP_HOME")" ]; then note "$(dirname "$OLD_DESKTOP_HOME")"; fi
 else
   note "$ZERO_CONFIG"
-  note "$HOME/Library/WebKit/io.github.flexdinesh.zero.desktop"
-  note "$HOME/Library/Application Support/Zero"
+  bundle_id=io.github.flexdinesh.zero.desktop
+  if [ "$PROFILE" = zero-dev ]; then bundle_id="$bundle_id.dev"; fi
+  note "$HOME/Library/WebKit/$bundle_id"
+  note "$HOME/Library/Application Support/$APP_NAME"
 fi

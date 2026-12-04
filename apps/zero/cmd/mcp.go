@@ -15,8 +15,10 @@ import (
 
 	"github.com/flexdinesh/zero/internal/app"
 	"github.com/flexdinesh/zero/internal/mcp"
+	"github.com/flexdinesh/zero/internal/sandbox"
 	"github.com/flexdinesh/zero/internal/version"
 	"github.com/flexdinesh/zero/internal/walkthrough"
+	"github.com/flexdinesh/zero/pkg/buildidentity"
 	"github.com/flexdinesh/zero/pkg/contract"
 	"github.com/spf13/cobra"
 )
@@ -49,7 +51,7 @@ func newMCPCommand() *cobra.Command {
 		Short: "Serve zero's agent tools over MCP on standard input and output",
 		Long: "Serve review feedback and walkthrough tools to an agent over the Model Context\n" +
 			"Protocol, on standard input and output. Agents start it themselves; run\n" +
-			"`zero mcp config` for the setup. No server is needed: open windows update live.",
+			"`" + buildidentity.Name() + " mcp config` for the setup. No server is needed: open windows update live.",
 		Args:          cobra.NoArgs,
 		SilenceUsage:  true,
 		SilenceErrors: true,
@@ -334,7 +336,7 @@ func (b mcpBackend) projectHint(project string, err error) error {
 	if project != "" {
 		return err
 	}
-	return fmt.Errorf("%w; pass project, the repository's absolute root (or start zero mcp with --project)", err)
+	return fmt.Errorf("%w; pass project, the repository's absolute root (or start %s mcp with --project)", err, b.opts.name)
 }
 
 // walkthroughError lists a rejected draft's problems by field.
@@ -382,7 +384,7 @@ func (mcpHints) waitHint(id string) string {
 }
 
 func (mcpHints) elsewhere(message, _ string) error {
-	return fmt.Errorf("%s\n  Feedback is stored on the machine that serves the project. Served remotely: run your agent and zero mcp there. In a sandbox, run zero mcp inside it: docker exec -i <container> /tmp/.zero/zero mcp", message)
+	return fmt.Errorf("%s\n  Feedback is stored on the machine that serves the project. Served remotely: run your agent and %s mcp there. In a sandbox, run %s mcp inside it: docker exec -i <container> %s mcp", message, buildidentity.Name(), buildidentity.Name(), sandbox.BinaryPath())
 }
 
 // mcpConfigOptions choose the snippet `zero mcp config` prints.
@@ -397,11 +399,11 @@ func newMCPConfigCommand(executable func() (string, error)) *cobra.Command {
 	var opts mcpConfigOptions
 	command := &cobra.Command{
 		Use:   "config",
-		Short: "Print the setup that starts zero mcp from an agent",
-		Long: "Print the setup that starts zero mcp from an agent: a Claude Code command, a\n" +
+		Short: "Print the setup that starts " + buildidentity.Name() + " mcp from an agent",
+		Long: "Print the setup that starts " + buildidentity.Name() + " mcp from an agent: a Claude Code command, a\n" +
 			"Codex config.toml entry, or the mcpServers JSON most other agents read\n" +
 			"(Cursor's mcp.json, the default). --container starts it inside a sandbox\n" +
-			"attached with zero attach, for an agent on the sandbox's host.",
+			"attached with " + buildidentity.Name() + " attach, for an agent on the sandbox's host.",
 		Args:          cobra.NoArgs,
 		SilenceUsage:  true,
 		SilenceErrors: true,
@@ -418,7 +420,7 @@ func newMCPConfigCommand(executable func() (string, error)) *cobra.Command {
 		},
 	}
 	command.Flags().StringVar(&opts.agent, "agent", "", "claude, codex, or cursor (default: mcpServers JSON)")
-	command.Flags().StringVar(&opts.container, "container", "", "a Docker container attached with zero attach: start zero mcp inside it")
+	command.Flags().StringVar(&opts.container, "container", "", "a Docker container to run the installed agent server in")
 	return command
 }
 
@@ -427,7 +429,7 @@ func newMCPConfigCommand(executable func() (string, error)) *cobra.Command {
 func mcpConfig(opts mcpConfigOptions, executable func() (string, error)) (string, error) {
 	var argv []string
 	if opts.container != "" {
-		argv = []string{"docker", "exec", "-i", opts.container, "/tmp/.zero/zero", "mcp"}
+		argv = []string{"docker", "exec", "-i", opts.container, sandbox.BinaryPath(), "mcp"}
 	} else {
 		self, err := executable()
 		if err != nil {
@@ -437,7 +439,7 @@ func mcpConfig(opts mcpConfigOptions, executable func() (string, error)) (string
 	}
 	switch opts.agent {
 	case "claude":
-		words := append([]string{"claude", "mcp", "add", "--scope", "user", "zero", "--"}, argv...)
+		words := append([]string{"claude", "mcp", "add", "--scope", "user", buildidentity.Name(), "--"}, argv...)
 		for index, word := range words {
 			words[index] = shellWord(word)
 		}
@@ -447,7 +449,7 @@ func mcpConfig(opts mcpConfigOptions, executable func() (string, error)) (string
 		for index, arg := range argv[1:] {
 			args[index] = tomlString(arg)
 		}
-		return fmt.Sprintf("[mcp_servers.zero]\ncommand = %s\nargs = [%s]\n", tomlString(argv[0]), strings.Join(args, ", ")), nil
+		return fmt.Sprintf("[mcp_servers.%s]\ncommand = %s\nargs = [%s]\n", buildidentity.Name(), tomlString(argv[0]), strings.Join(args, ", ")), nil
 	case "", "cursor":
 		type server struct {
 			Command string   `json:"command"`
@@ -455,7 +457,7 @@ func mcpConfig(opts mcpConfigOptions, executable func() (string, error)) (string
 		}
 		config := struct {
 			MCPServers map[string]server `json:"mcpServers"`
-		}{MCPServers: map[string]server{"zero": {Command: argv[0], Args: argv[1:]}}}
+		}{MCPServers: map[string]server{buildidentity.Name(): {Command: argv[0], Args: argv[1:]}}}
 		var out bytes.Buffer
 		encoder := json.NewEncoder(&out)
 		encoder.SetEscapeHTML(false)

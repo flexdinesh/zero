@@ -14,6 +14,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/flexdinesh/zero/pkg/buildidentity"
 )
 
 // ErrNotFound is returned for a walkthrough the store does not hold.
@@ -25,7 +27,7 @@ func DefaultDirectory() (string, error) {
 	if err != nil {
 		return "", fmt.Errorf("locate user cache: %w", err)
 	}
-	return filepath.Join(directory, "zero", "walkthroughs"), nil
+	return filepath.Join(directory, buildidentity.Name(), "walkthroughs"), nil
 }
 
 // Store keeps walkthroughs as private JSON files, one directory per project

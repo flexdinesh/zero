@@ -1,6 +1,10 @@
 import { localPlace, takesHttp, whereToRun, zeroCommand, type AgentPlace } from "../../lib/agent-place.ts"
 
-const commandNote = "Commands use the canonical `zero`; if installed as `zero-cli` or with `--name NAME`, substitute your chosen command for `zero`."
+function commandNote(place: AgentPlace): string {
+  if (place.place === "sandbox") return `Run commands inside the sandbox using ${zeroCommand(place)}.`
+  if (place.cliName === "zero-dev") return "Commands use `zero-dev`. If installed with `--name NAME`, substitute your chosen command."
+  return "Commands use the canonical `zero`; if installed as `zero-cli` or with `--name NAME`, substitute your chosen command for `zero`."
+}
 
 // agentExample is the walkthrough the copied instructions show; its fields
 // must stay within the server's JSON Schema (decision 0049).
@@ -39,7 +43,7 @@ export function agentInstructions(origin: string | null, project: string, place:
   const http = takesHttp(place) && origin !== null && /^https?:\/\//.test(origin)
   const format = http ? `GET ${origin}/api/walkthrough-schema, or: ${zero} walkthrough schema` : `${zero} walkthrough schema`
   const fallback = http
-    ? `If zero isn't on PATH or lacks "walkthrough publish":
+    ? `If ${zero} isn't on PATH or lacks "walkthrough publish":
 
 curl -q -sS -X POST -H 'Content-Type: application/json' --data @walkthrough.json ${origin}/api/walkthroughs
 
@@ -52,7 +56,7 @@ ${origin === null ? "" : `zero: ${origin}\n`}Project: ${project}
 Publish: ${zero} walkthrough publish walkthrough.json (no server needed)
 Format: ${format} (JSON Schema; authoritative if anything below is unclear)
 
-${commandNote}
+${commandNote(place)}
 
 ## What a walkthrough is
 
@@ -122,7 +126,7 @@ Target: ${label}
 ${origin === null ? "" : `Link: ${origin}${href}\n`}
 Read the code the step points at before answering. If the answer changes the walkthrough, revise it under the same id.
 
-${commandNote}
+${commandNote(place)}
 
 Question: `
 }

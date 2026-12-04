@@ -67,6 +67,6 @@ func (s *shell) sendTitleBar() {
 	s.mu.Unlock()
 	page := zero.Page()
 	if err := titleBarEvent.EmitPage(page, titleBarCSS(room, page.ZoomFactor())); err != nil {
-		log.Printf("zero-app: %v", err)
+		log.Print(err)
 	}
 }

@@ -1,10 +1,12 @@
+import { installStorageKey } from "../../lib/storage-key.ts"
+
 import { useCallback, useMemo, useState } from "react"
 
 import { isFeedbackFilter, unseenCount, type FeedbackFilter } from "./feedback-model.ts"
 import { useFeedbackSeen } from "./use-feedback-seen.ts"
 import { useFeedback, useFeedbackList } from "./use-feedback.ts"
 
-const filterStorageKey = "zero-feedback-filter"
+const filterStorageKey = installStorageKey("-feedback-filter")
 
 function readFilter(): FeedbackFilter {
   try {

@@ -5,6 +5,8 @@ import { shareableOrigin } from "./shareable-origin.ts"
 
 test("the desktop app's origin shares as a zero link", () => {
   assert.equal(shareableOrigin("zero-app://local"), "zero://local")
+  assert.equal(shareableOrigin("zero-app://r-0123456789ab", "zero-dev"), "zero-dev://r-0123456789ab")
+  assert.equal(shareableOrigin("https://example.com", "zero-dev"), "https://example.com")
   assert.equal(shareableOrigin("zero-app://r-0123456789ab"), "zero://r-0123456789ab")
 })
 

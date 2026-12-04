@@ -16,6 +16,7 @@ import (
 	"github.com/flexdinesh/zero/apps/desktop/internal/experimental"
 	"github.com/flexdinesh/zero/apps/desktop/internal/proxy"
 	"github.com/flexdinesh/zero/apps/desktop/internal/review"
+	"github.com/flexdinesh/zero/pkg/buildidentity"
 	"github.com/flexdinesh/zero/pkg/client"
 	"github.com/flexdinesh/zero/pkg/contract"
 )
@@ -64,6 +65,7 @@ func preloadScript(state experimental.State) string {
   if (location.protocol !== "` + proxy.Scheme + `:") return` + titleBar + `
   const call = (method, ...args) => window.mygo.call("Bridge." + method, ...args)
   const window_ = {
+    installIdentity: ` + strconv.Quote(buildidentity.Name()) + `,
     experimental: Object.freeze(` + string(experiments) + `),
     setExperimental(enabled) { return call("SetExperimental", enabled) },
     closeWindow() { void call("CloseWindow").catch(() => undefined) },

@@ -1,6 +1,8 @@
+import { installStorageKey } from "../../lib/storage-key.ts"
+
 // Diff toolbar options, persisted per browser under zero-diff-options.
 
-export const DIFF_OPTIONS_STORAGE_KEY = "zero-diff-options"
+export const DIFF_OPTIONS_STORAGE_KEY = installStorageKey("-diff-options")
 
 export type DiffStyle = "split" | "unified"
 // InlineChanges is the within-line emphasis of changed lines.

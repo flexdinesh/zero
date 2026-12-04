@@ -91,8 +91,13 @@ func remoteOptions(root string) options {
 // connectLine pulls the string out of what --remote printed, as a person would.
 func connectLine(t *testing.T, output string) string {
 	t.Helper()
+	return printedInvite(t, "zero", output)
+}
+
+func printedInvite(t *testing.T, cli, output string) string {
+	t.Helper()
 	for line := range strings.Lines(output) {
-		if text, ok := strings.CutPrefix(strings.TrimSpace(line), "zero connect "); ok {
+		if text, ok := strings.CutPrefix(strings.TrimSpace(line), cli+" connect "); ok {
 			return text
 		}
 	}

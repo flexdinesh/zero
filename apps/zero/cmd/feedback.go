@@ -26,6 +26,7 @@ import (
 	"github.com/flexdinesh/zero/internal/document"
 	"github.com/flexdinesh/zero/internal/feedback"
 	"github.com/flexdinesh/zero/internal/projects"
+	"github.com/flexdinesh/zero/internal/sandbox"
 	"github.com/flexdinesh/zero/pkg/contract"
 	"github.com/spf13/cobra"
 )
@@ -181,7 +182,9 @@ func (name cliName) imageHint(id, attachment string) string {
 	return fmt.Sprintf("%s feedback attachment %s %s [-o image.png]", name, id, attachment)
 }
 
-func (cliName) showAll(id string) string { return "zero feedback show " + id + " --all" }
+func (name cliName) showAll(id string) string {
+	return name.String() + " feedback show " + id + " --all"
+}
 
 func (name cliName) waitHint(id string) string {
 	return strings.TrimSpace(fmt.Sprintf("%s feedback wait %s", name, id))
@@ -688,7 +691,7 @@ func notHere(opts feedbackOptions, hints feedbackHints, id, command string, show
 // elsewhere is message plus where feedback is stored and how to run command
 // (the arguments after `zero feedback`) there.
 func elsewhere(message, command string) error {
-	return fmt.Errorf("%s\n  Feedback is stored on the machine that serves the project. Served remotely: run this there. In a sandbox, run it inside:\n    docker exec <container> /tmp/.zero/zero feedback %s", message, command)
+	return fmt.Errorf("%s\n  Feedback is stored on the machine that serves the project. Served remotely: run this there. In a sandbox, run it inside:\n    docker exec <container> %s feedback %s", message, sandbox.BinaryPath(), command)
 }
 
 // writeOutput writes data to the file output, or standard output for -.

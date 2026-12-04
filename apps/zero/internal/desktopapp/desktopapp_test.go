@@ -109,8 +109,7 @@ func TestInstallHintPerOS(t *testing.T) {
 			"zero-app_<version>_darwin_<arm64|amd64>.zip",
 			"https://github.com/flexdinesh/zero/releases",
 			"Applications",
-			"right-click",
-			"xattr -dr com.apple.quarantine /Applications/Zero.app",
+			"signs and verifies the app on this Mac",
 		}, footer...)},
 		{"linux", append([]string{
 			"WebKitGTK 4.1",

@@ -17,6 +17,7 @@ import (
 	"github.com/flexdinesh/zero/internal/daemon"
 	"github.com/flexdinesh/zero/internal/remote"
 	"github.com/flexdinesh/zero/internal/tailscale"
+	"github.com/flexdinesh/zero/pkg/buildidentity"
 	"github.com/flexdinesh/zero/pkg/logfile"
 	"github.com/spf13/cobra"
 )
@@ -285,7 +286,7 @@ func writeDaemonStatus(stdout io.Writer, status daemon.Status) {
 	if len(status.Roots) == 1 {
 		roots = "root"
 	}
-	_, _ = fmt.Fprintf(stdout, "zero daemon %s (protocol %d) at %s, pid %d, %d %s\n", status.Version, status.Protocol, status.Socket, status.PID, len(status.Roots), roots)
+	_, _ = fmt.Fprintf(stdout, "%s daemon %s (protocol %d) at %s, pid %d, %d %s\n", buildidentity.Name(), status.Version, status.Protocol, status.Socket, status.PID, len(status.Roots), roots)
 }
 
 // startDaemon launches `zero daemon run` detached in its own session,

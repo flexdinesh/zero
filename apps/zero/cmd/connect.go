@@ -14,12 +14,13 @@ import (
 	"github.com/flexdinesh/zero/internal/daemon"
 	"github.com/flexdinesh/zero/internal/desktopapp"
 	"github.com/flexdinesh/zero/internal/version"
+	"github.com/flexdinesh/zero/pkg/buildidentity"
 	"github.com/flexdinesh/zero/pkg/connection"
 	"github.com/flexdinesh/zero/pkg/contract"
 	"github.com/spf13/cobra"
 )
 
-const serverCLIHint = "If Zero is installed under another command name on the server, substitute that name for zero there."
+var serverCLIHint = "If " + buildidentity.DisplayName() + " is installed under another command name on the server, substitute that name for " + buildidentity.Name() + " there."
 
 type connectOptions struct {
 	cliName cliName
@@ -57,8 +58,8 @@ func newConnectCommand() *cobra.Command {
 	var opts connectOptions
 	command := &cobra.Command{
 		Use:           "connect <string>",
-		Short:         "Open a server started with zero --remote in the desktop app",
-		Long:          "Open a server started with zero --remote in the desktop app.\n" + serverCLIHint,
+		Short:         "Open a server started with " + buildidentity.Name() + " --remote in the desktop app",
+		Long:          "Open a server started with " + buildidentity.Name() + " --remote in the desktop app.\n" + serverCLIHint,
 		Args:          cobra.ExactArgs(1),
 		SilenceUsage:  true,
 		SilenceErrors: true,
@@ -79,7 +80,7 @@ func runConnect(ctx context.Context, opts connectOptions, stdout, stderr io.Writ
 	invite, err := connection.ParseInvite(opts.text)
 	endpoint := invite.Endpoint
 	if err != nil {
-		return errors.New("not a zero connection string: expected the host:port/credential that `zero <path> --remote` prints\n" + serverCLIHint)
+		return errors.New("not a zero connection string: expected the host:port/credential that `" + buildidentity.Name() + " <path> --remote` prints\n" + serverCLIHint)
 	}
 	if opts.host != "" {
 		host, err := connection.ParseHost(opts.host)
@@ -111,7 +112,7 @@ func runConnect(ctx context.Context, opts connectOptions, stdout, stderr io.Writ
 
 	// The string's project opens directly; without one the window asks
 	// which to open (decision 0153).
-	target := "zero://" + saved.ID + "/"
+	target := desktopLink(saved.ID)
 	if invite.Project != "" {
 		target += "?" + url.Values{"project": {invite.Project}}.Encode()
 	}
@@ -156,16 +157,16 @@ func connectFailure(err error, endpoint connection.TLS, name cliName) error {
 	hosts := strings.Join(endpoint.Hosts, ", ")
 	switch {
 	case errors.Is(err, connection.ErrFingerprint):
-		return fmt.Errorf("the server at %s has a different identity: its credential was rotated, or something else answers there. Run `zero <path> --remote` on it and use the new string\n%s", hosts, serverCLIHint)
+		return fmt.Errorf("the server at %s has a different identity: its credential was rotated, or something else answers there. Run `%s <path> --remote` on it and use the new string\n%s", hosts, buildidentity.Name(), serverCLIHint)
 	case errors.Is(err, connection.ErrToken):
-		return fmt.Errorf("the server at %s refused this string's token. Run `zero <path> --remote` on it and use the new string\n%s", hosts, serverCLIHint)
+		return fmt.Errorf("the server at %s refused this string's token. Run `%s <path> --remote` on it and use the new string\n%s", hosts, buildidentity.Name(), serverCLIHint)
 	case errors.Is(err, connection.ErrUnreachable):
 		return fmt.Errorf(`could not reach %s on port %d.
-Check `+"`zero remote status`"+` on the server: it stops when no UI needs it, so `+"`zero <path> --remote`"+` may need to run again.
+Check `+"`%s remote status`"+` on the server: it stops when no UI needs it, so `+"`%s <path> --remote`"+` may need to run again.
 A firewall may block the port. To tunnel instead:
   ssh -L %d:localhost:%d <server>
   %s connect <string> --host localhost
-%s`, hosts, endpoint.Port, endpoint.Port, endpoint.Port, name, serverCLIHint)
+%s`, hosts, endpoint.Port, buildidentity.Name(), buildidentity.Name(), endpoint.Port, endpoint.Port, name, serverCLIHint)
 	}
 	return err
 }

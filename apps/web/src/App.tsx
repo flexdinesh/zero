@@ -88,7 +88,7 @@ import { browserTabName, browserTabNames } from "./features/review/browser-model
 import { samePage } from "./features/review/review-model.ts"
 import { useBrowserComments } from "./features/review/use-browser-comments.ts"
 import { focusBrowserLater, useBrowserCommands, useProjectBrowser } from "./features/review/use-project-browser.ts"
-import { browserAvailable, browserTabsAvailable, experimentalEnabled } from "./lib/desktop-bridge.ts"
+import { browserAvailable, browserTabsAvailable, desktopAppName, experimentalEnabled } from "./lib/desktop-bridge.ts"
 import type { SourceChanges } from "./features/documents/SourceDocument.tsx"
 import { NavigationProvider, NavigationStatus, type NavigationCaret } from "./features/navigation/NavigationProvider.tsx"
 import { useSettings } from "./settings/SettingsProvider.tsx"
@@ -1110,7 +1110,7 @@ export function App({ project }: AppProps) {
   }, [changeDiffOptions, diffStep, stepWalkthrough])
 
   const documentTitle = activeTab ? nameTab(activeTab).title : ""
-  const windowTitle = `${documentTitle ? `${documentTitle} · ` : ""}Zero`
+  const windowTitle = `${documentTitle ? `${documentTitle} · ` : ""}${desktopAppName()}`
   useEffect(() => {
     document.title = windowTitle
   }, [windowTitle])

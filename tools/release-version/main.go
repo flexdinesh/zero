@@ -16,9 +16,9 @@ type releaseSeries struct {
 }
 
 func main() {
-	seriesText, err := os.ReadFile(".release-version")
+	seriesText, err := exec.Command("git", "show", "HEAD:.release-version").Output()
 	if err != nil {
-		fail(err)
+		fail(fmt.Errorf("read .release-version at HEAD: %w", err))
 	}
 	series, err := parseSeries(string(seriesText))
 	if err != nil {
