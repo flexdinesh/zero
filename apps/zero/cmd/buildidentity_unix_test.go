@@ -71,9 +71,12 @@ func TestStableAndDevServeIndependently(t *testing.T) {
 			t.Fatalf("%s started with socket %q and roots %v", install.name, status.Socket, status.Roots)
 		}
 		api := client.NewUnix(status.Socket)
-		root := t.TempDir()
+		root, err := filepath.EvalSymlinks(t.TempDir())
+		if err != nil {
+			t.Fatal(err)
+		}
 		started := install.invoke(env, root, "--remote", "--host", "127.0.0.1", "--port", "0", "--no-copy")
-		if started.err != nil {
+		if started.err != nil || !strings.HasPrefix(strings.TrimSpace(started.stdout), install.name+" ") {
 			t.Fatalf("%s remote start: %v %s", install.name, started.err, started.stderr)
 		}
 		invite := printedInvite(t, install.name, started.stdout)

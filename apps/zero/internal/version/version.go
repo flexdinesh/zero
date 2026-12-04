@@ -33,6 +33,9 @@ func String() string {
 	return strings.Join(parts, " ")
 }
 
+// Short is the installation name and version shown at server startup.
+func Short() string { return buildidentity.Name() + " " + Number() }
+
 // Number returns the resolved release or development version.
 func Number() string {
 	version, _, _ := metadata()

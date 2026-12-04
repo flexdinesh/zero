@@ -258,7 +258,7 @@ func writeAttachStartup(stdout io.Writer, target string, info contract.RemoteInf
 	heading := color.New(color.Bold, color.FgHiMagenta)
 	label := color.New(color.Faint)
 	_, _ = fmt.Fprint(output, "  ")
-	_, _ = heading.Fprintln(output, "zero "+version.Number())
+	_, _ = heading.Fprintln(output, version.Short())
 	writeStartupValue(output, label, color.New(color.FgHiBlue), "attached to:  ", fmt.Sprintf("%s (zero %s on %s)", target, info.Version, info.Name))
 	writeStartupValue(output, label, color.New(color.FgHiCyan, color.Underline), "web:          ", link)
 	_, _ = fmt.Fprintln(output)

@@ -103,7 +103,7 @@ func serveRemote(ctx context.Context, opts options, stdout, stderr io.Writer, de
 	if opts.tailscale {
 		writeRemoteStartup(stdout, remoteStartup{
 			CLIName:     opts.cliName,
-			Version:     "zero " + version.Number(),
+			Version:     version.Short(),
 			Directories: served,
 			Tailnet:     withRepo(tailnetURL(status, project), project),
 			FirstWait:   opts.remoteFirstWait,
@@ -127,7 +127,7 @@ func serveRemote(ctx context.Context, opts options, stdout, stderr io.Writer, de
 	invite := connection.Invite{Endpoint: endpoint, Project: project}
 	info := remoteStartup{
 		CLIName:     opts.cliName,
-		Version:     "zero " + version.Number(),
+		Version:     version.Short(),
 		Directories: served,
 		Connect:     invite.Shell(),
 		FirstWait:   opts.remoteFirstWait,

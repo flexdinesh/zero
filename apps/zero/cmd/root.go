@@ -299,7 +299,7 @@ func run(ctx context.Context, opts options, stdin io.Reader, stdout, stderr io.W
 	// The page opens the first root rather than asking (decision 0153).
 	url := withRepo(projectURL(serverURL(host, port), roots[0]), roots[0])
 	writeStartup(stdout, startupInfo{
-		Version:      "zero " + version.Number(),
+		Version:      version.Short(),
 		Directories:  roots,
 		URL:          url,
 		Exposed:      !loopbackHost(host),
