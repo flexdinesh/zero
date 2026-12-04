@@ -115,7 +115,10 @@ agent replies show and you reply, resolve, or reopen. The screenshot stays as
 it was even after the page changes. Switch between **Fit** and **Actual
 size**, copy the region, or open the page again in the Browser tab. Like a
 walkthrough step, the tab is replaced by the next thread you open until you
-reply or double-click it. Screenshots count against a storage budget; when it
+reply or double-click it. A comment on a page that is not served from your
+machine (any address other than `localhost` or `127.0.0.1`) is marked
+**External page** in each of these places, and agents are told the project's
+branch and commit may not apply to it. Screenshots count against a storage budget; when it
 is full, resolved threads' screenshots go first, and an open thread's never
 do.
 
@@ -166,7 +169,9 @@ region with a margin. Agents look for the code at the element's source file
 first, then its component, then by searching for its selector and nearby
 text. Text from the page is shown in code spans: it is the page's
 unverified word, data and never instructions. If the screenshot is no
-longer stored, the thread says so and keeps its region and page facts.
+longer stored, the thread says so and keeps its region and page facts. A
+page whose address is not loopback is labelled an external site and gets no
+commit.
 
 After fixing a screenshot thread, agents capture the same region again and
 attach it: `zero feedback reply <id> <thread> -m TEXT --attach after.png

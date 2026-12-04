@@ -37,13 +37,13 @@ test("the page's threads are the visual ones captured on it, open first, each by
     onSettings(base, 12, { status: "resolved" }),
     onSettings(base, 11, { status: "wontfix" }),
     onSettings(base, 10),
-    onSettings(base, 9, { url: "http://localhost:5173/billing" }),
+    onSettings(base, 13, { url: "http://localhost:5173/billing" }),
   ]
   // Thread 5's stored address has a query and a fragment that is no route;
-  // 1 is on code, 6 and 8 are pasted images, 7 and 9 are other pages.
+  // 1 is on code, 6 and 8 are pasted images, 7, 9, and 13 are other pages.
   assert.deepEqual(pageThreads(threads, shown).map((thread) => thread.number), [5, 10, 11, 12])
   assert.equal(openCount(pageThreads(threads, shown)), 2)
-  assert.deepEqual(pageThreads(threads, "http://localhost:5173/billing?plan=pro").map((thread) => thread.number), [9])
+  assert.deepEqual(pageThreads(threads, "http://localhost:5173/billing?plan=pro").map((thread) => thread.number), [13])
   assert.deepEqual(pageThreads(threads, ""), [])
   assert.deepEqual(pageThreads(threads, "http://localhost:5173/"), [])
 })
@@ -73,11 +73,16 @@ test("a row names what was picked and the comment, and its address only when ano
     number: 5, closed: false, name: "button \"Save changes\"",
     title: "Save overlaps the card edge at 1440 px. Keep it inside the card padding.",
     address: "http://localhost:5173/settings?tab=billing&session=REDACTED#plan",
+    external: false,
   })
   assert.equal(commentRow(thread, "http://localhost:5173/settings?tab=billing&session=REDACTED#plan").address, "")
   const region: typeof thread = { ...thread, status: "resolved", visual: { ...thread.visual, element: undefined } }
   assert.equal(commentRow(region, shown).name, "Region")
   assert.equal(commentRow(region, shown).closed, true)
+  // A page whose host is not loopback is no build of the project (0200).
+  const [pricing] = pageThreads(feedback.threads, "https://acme.example/pricing")
+  assert.ok(pricing)
+  assert.equal(commentRow(pricing, "https://acme.example/pricing").external, true)
 })
 
 test("pins show by default, and each project remembers hiding them", () => {

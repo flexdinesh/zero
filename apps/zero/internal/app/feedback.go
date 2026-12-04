@@ -241,7 +241,8 @@ func (f *Feedback) CreateThread(ctx context.Context, draft contract.FeedbackThre
 // a live upload of the project's repository, the rectangle and element box
 // inside its image, and the image the page's clip or frame. The target
 // records HEAD's commit and, for a loopback URL, what the transport says
-// loopback is. The feedback is ID's, or else HEAD's branch's.
+// loopback is; an external page records neither (decision 0200). The
+// feedback is ID's, or else HEAD's branch's.
 func (f *Feedback) createVisual(ctx context.Context, model feedback.ThreadDraft, normalized error) (contract.FeedbackThread, error) {
 	var problems feedback.Problems
 	if normalized != nil && !errors.As(normalized, &problems) {
@@ -273,10 +274,13 @@ func (f *Feedback) createVisual(ctx context.Context, model feedback.ThreadDraft,
 		branch = existing.Branch
 	}
 	visual := feedback.Visual{Attachment: image, Rect: model.Visual.Rect, Page: model.Visual.Page, Element: model.Visual.Element}
-	if head, err := git.ReadHead(project.Root); err == nil {
+	// An external page (a host that is not loopback) is no build of the
+	// project's code, so it records no commit (decision 0200).
+	external := visual.Page != nil && !feedback.IsLoopbackURL(visual.Page.URL)
+	if head, err := git.ReadHead(project.Root); err == nil && !external {
 		visual.Head = head.Commit
 	}
-	if visual.Page != nil && feedback.IsLoopbackURL(visual.Page.URL) {
+	if visual.Page != nil && !external {
 		visual.Page.Localhost = feedback.LocalhostViewer
 		if TransportOf(ctx) == TransportLocal {
 			visual.Page.Localhost = feedback.LocalhostProject

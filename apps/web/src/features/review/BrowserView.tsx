@@ -7,6 +7,7 @@ import { StatusMessage } from "../../components/ui/notice.tsx"
 import { ViewHeader } from "../../components/ui/view-header.tsx"
 import { useRovingRows } from "../../lib/use-roving-rows.ts"
 import { CommentTarget, type CommentTargetProps } from "../feedback/CommentTarget.tsx"
+import { ExternalPageMark } from "../feedback/VisualTarget.tsx"
 import { commentRow, openCount, type PageThread } from "./browser-comments.ts"
 import { pageLabel, samePage } from "./review-model.ts"
 import { commentKeys, type BrowserComments } from "./use-browser-comments.ts"
@@ -133,12 +134,12 @@ function PageComments({ onOpen, threads, url }: PageCommentsProps) {
           {rows.map((row, index) => (
             <ListRow key={row.number} role="option" aria-selected={false} tabIndex={index === tabIndex ? 0 : -1} className="browser-comment"
               data-closed={row.closed || undefined}
-              aria-label={`Thread ${row.number}, ${row.closed ? "resolved" : "open"}: ${row.name}, ${row.title}${row.address ? `, at ${row.address}` : ""}`}
+              aria-label={`Thread ${row.number}, ${row.closed ? "resolved" : "open"}: ${row.name}, ${row.title}${row.address ? `, at ${row.address}` : ""}${row.external ? ", external page" : ""}`}
               title={`Thread ${row.number}: ${row.title}${row.address ? `\n${row.address}` : ""}`}
               onFocus={() => setFocused(index)} onClick={() => open(index)}>
               <span className="browser-pin" aria-hidden="true">{row.number}</span>
               <span className="browser-comment-text">
-                <span className="browser-comment-name">{row.name}</span>
+                <span className="browser-comment-name">{row.name}{row.external && <> · <ExternalPageMark /></>}</span>
                 <span className="browser-comment-title">{row.title}</span>
                 {row.address && <span className="browser-comment-address">{row.address}</span>}
               </span>

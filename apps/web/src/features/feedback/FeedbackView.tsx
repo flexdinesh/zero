@@ -24,8 +24,8 @@ import {
   placeLabel, screenRoute, statusLabels, statusWords, threadRoute, threadTitle, type ThreadRoute,
 } from "./feedback-model.ts"
 import { FeedbackStatusIcon, FeedbackThreadZone } from "./FeedbackThreadZone.tsx"
-import { VisualThumb } from "./VisualTarget.tsx"
-import { isVisualThread } from "./visual-model.ts"
+import { ExternalPageMark, VisualThumb } from "./VisualTarget.tsx"
+import { isExternalPage, isVisualThread } from "./visual-model.ts"
 import type { FeedbackActions } from "./use-feedback.ts"
 import type { FeedbackViewState } from "./use-feedback-view.ts"
 import { OverlayLayer } from "../../lib/overlay-layers.ts"
@@ -322,9 +322,12 @@ function ThreadRows({ feedback, navigate, onOpenThread, threads, view, visible }
             const last = thread.messages.at(-1)
             const age = last ? commitAge(last.createdAt, now).long : ""
             const title = threadTitle(thread)
-            const detail = visual
-              ? `#${thread.number} · ${statusWords[thread.status]} · ${placeLabel(thread)} · ${activity(thread)} ${age}`
-              : `${placeLabel(thread)} · ${activity(thread)} ${age}`
+            const external = visual !== null && isExternalPage(visual.page)
+            // An external page's mark goes before its address, which may
+            // truncate (decision 0200).
+            const lead = visual ? `#${thread.number} · ${statusWords[thread.status]} · ` : ""
+            const rest = `${placeLabel(thread)} · ${activity(thread)} ${age}`
+            const detail = `${lead}${external ? "external page · " : ""}${rest}`
             return [
               <ListRow indent="nested" key={thread.number} role="option" aria-selected={false} tabIndex={index === tabIndex ? 0 : -1}
                 className="feedback-row" data-visual={visual ? true : undefined} data-new={fresh || undefined} aria-expanded={inline ? expanded === thread.number : undefined}
@@ -337,14 +340,15 @@ function ThreadRows({ feedback, navigate, onOpenThread, threads, view, visible }
                 <span className="feedback-row-text">
                   <span className="feedback-row-title">{title}</span>
                   <span className="feedback-row-meta">
-                    {detail}{outdated && <span className="feedback-row-outdated"> · outdated</span>}
+                    {external ? <>{lead}<ExternalPageMark /> · {rest}</> : detail}
+                    {outdated && <span className="feedback-row-outdated"> · outdated</span>}
                   </span>
                 </span>
                 {fresh && <span className="feedback-row-new" title="New reply" aria-hidden="true" />}
               </ListRow>,
               inline && expanded === thread.number && (
                 <div key={`${thread.number}-thread`} className="feedback-inline">
-                  <FeedbackThreadZone thread={thread} feedbackId={feedback.id} project={feedback.project} actions={view.session.actions} navigate={navigate} visible={visible}
+                  <FeedbackThreadZone thread={thread} feedbackId={feedback.id} project={feedback.project} branch={feedback.branch} actions={view.session.actions} navigate={navigate} visible={visible}
                     before={thread.anchor?.text && thread.anchor.text.length > 0
                       ? <pre className="feedback-original" aria-label="The code this thread was about">{thread.anchor.text.join("\n")}</pre>
                       : undefined} />

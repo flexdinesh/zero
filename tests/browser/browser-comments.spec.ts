@@ -193,6 +193,8 @@ test("the page's threads become its pins and its list, and both follow the addre
   await expect(onThisPage(page).nth(0).locator(".browser-comment-address")).toHaveText("http://localhost:5173/settings?tab=billing")
   await expect(onThisPage(page).nth(1)).toHaveAccessibleName(`Thread ${region}, open: Region, Too much space here.`)
   await expect(onThisPage(page).nth(1).locator(".browser-comment-address")).toHaveCount(0)
+  // Loopback pages are the project's: no External page mark (decision 0200).
+  await expect(onThisPage(page).locator(".external-page-mark")).toHaveCount(0)
   await expect(onThisPage(page).nth(2)).toHaveAccessibleName(`Thread ${done}, resolved: Region, The footer is cut off.`)
   const { branch }: { branch: string } = await (await request.get(`${live.origin}/api/feedback?project=${encodeURIComponent(live.root)}`)).json()
   await expect(pane(page).locator(".browser-view-foot")).toContainText(`repository`)

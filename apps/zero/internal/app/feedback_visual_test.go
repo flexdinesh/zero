@@ -93,6 +93,10 @@ func TestFeedbackVisualThreadsFromTheDraftFixtures(t *testing.T) {
 	if err != nil || thread.Visual.Page.Localhost != "" {
 		t.Errorf("localhost for a host that is not loopback = %+v, %v", thread.Visual, err)
 	}
+	// An external page is no build of the project: no commit (decision 0200).
+	if err == nil && thread.Visual.Head != "" {
+		t.Errorf("head for an external page = %q, want none", thread.Visual.Head)
+	}
 
 	// A development build names an element's source by its absolute path;
 	// the thread keeps it as the project does (decision 0184).
@@ -112,7 +116,7 @@ func TestFeedbackVisualThreadsFromTheDraftFixtures(t *testing.T) {
 
 	minimal := r.visualDraft("draft-minimal.json", 1280, 720)
 	thread, err = r.feedback.CreateThread(context.Background(), minimal)
-	if err != nil || thread.Visual.Page != nil || thread.Visual.Element != nil || thread.Visual.Rect != (contract.FeedbackRect{X: 300, Y: 200, Width: 240, Height: 60}) || thread.Visual.Attachment.Width != 1280 {
+	if err != nil || thread.Visual.Page != nil || thread.Visual.Element != nil || thread.Visual.Rect != (contract.FeedbackRect{X: 300, Y: 200, Width: 240, Height: 60}) || thread.Visual.Attachment.Width != 1280 || thread.Visual.Head != head {
 		t.Fatalf("pasted visual thread = %+v, %v", thread.Visual, err)
 	}
 

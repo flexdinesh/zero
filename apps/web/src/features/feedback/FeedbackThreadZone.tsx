@@ -66,6 +66,8 @@ export interface FeedbackThreadZoneProps {
   thread: FeedbackThread
   feedbackId: string
   project: string
+  // branch is the feedback's; "" for a detached HEAD.
+  branch: string
   actions: Pick<FeedbackActions, "reply" | "removeThread">
   // A retained sidebar can hide this conversation without unmounting it.
   visible?: boolean
@@ -91,7 +93,7 @@ export const FeedbackThreadZone = memo(function FeedbackThreadZone(props: Feedba
 })
 
 function ThreadConversation({
-  actions, before, collapsible = true, draftKey, feedbackId: id, navigate, onShowImage, project, shownImage, thread, visible = true,
+  actions, before, branch, collapsible = true, draftKey, feedbackId: id, navigate, onShowImage, project, shownImage, thread, visible = true,
 }: FeedbackThreadZoneProps & { draftKey: string }) {
   const closed = isClosed(thread.status)
   const [expandedAt, setExpandedAt] = useState<string | null>(null)
@@ -159,7 +161,7 @@ function ThreadConversation({
         <span className="feedback-thread-number">Thread {thread.number}</span>
         <span className="feedback-thread-place" title={place}>{place}</span>
         <div className="feedback-thread-actions">
-          <CopyThread text={(place) => threadPrompt({ id, project }, thread, place)} />
+          <CopyThread text={(place) => threadPrompt({ id, project, branch }, thread, place)} />
           <Button size="sm" variant="ghost" disabled={busy || !id} onClick={() => send(closed ? "open" : "resolved")}>
             {closed ? "Reopen" : "Resolve"}
           </Button>

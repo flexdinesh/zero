@@ -49,12 +49,13 @@ export function useReviewFeedback({
   const { anchor, cancel, open, submit } = useFeedbackComposer(JSON.stringify([project, key]), actions.start, onSubmitted)
   const feedbackId = feedback?.id ?? ""
   const feedbackProject = feedback?.project ?? project
+  const feedbackBranch = feedback?.branch ?? ""
   const renderThread = useCallback((thread: CodeThread): ReviewZone => ({
     key: `thread-${thread.number}`,
     side: diffSide(thread.location.side),
     line: lineRange(thread.location.lines)?.[1] ?? 0,
-    node: <FeedbackThreadZone thread={thread} feedbackId={feedbackId} project={feedbackProject} actions={actions} navigate={navigate} />,
-  }), [actions, feedbackId, feedbackProject, navigate])
+    node: <FeedbackThreadZone thread={thread} feedbackId={feedbackId} project={feedbackProject} branch={feedbackBranch} actions={actions} navigate={navigate} />,
+  }), [actions, feedbackBranch, feedbackId, feedbackProject, navigate])
   const composer = useMemo(() => anchor ? {
     path: anchor.path, key: "composer", side: diffSide(anchor.side), line: anchor.lines?.[1] ?? 0,
     node: <FeedbackComposer key={anchorKey(anchor)} anchor={anchor} onSubmit={(body) => submit(anchor, body)} onCancel={cancel} />,

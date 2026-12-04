@@ -466,9 +466,11 @@ export function mockFeedbackStore(
     if (value.element !== undefined && (!isFeedbackElement(value.element) || !page)) problems.push("visual.element: needs a page")
     if (!attachment || !isFeedbackRect(value.rect) || problems.length > 0) return undefined
     staged.delete(attachment.id)
+    // An external page records no commit, as the server (decision 0200).
+    const external = page !== undefined && page.localhost === undefined
     return {
       attachment, rect: value.rect, ...(page ? { page } : {}), ...(isFeedbackElement(value.element) ? { element: value.element } : {}),
-      head: "4e1d8c2b7a9f0e3d5c6b1a2f8e7d9c0b3a4f5e6d", available: true,
+      ...(external ? {} : { head: "4e1d8c2b7a9f0e3d5c6b1a2f8e7d9c0b3a4f5e6d" }), available: true,
     }
   }
 

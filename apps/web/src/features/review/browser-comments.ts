@@ -10,7 +10,7 @@ import type { FeedbackPage, FeedbackThread } from "@zero/contracts"
 import type { BrowserPin } from "../../lib/desktop-bridge.ts"
 import { isClosed, threadTitle } from "../feedback/feedback-model.ts"
 import { imageToCSS } from "../feedback/visual-geometry.ts"
-import { elementLabel, isVisualThread, type VisualThread } from "../feedback/visual-model.ts"
+import { elementLabel, isExternalPage, isVisualThread, type VisualThread } from "../feedback/visual-model.ts"
 import { samePage } from "./review-model.ts"
 
 // PageThread is a visual thread captured from a page.
@@ -60,6 +60,8 @@ export interface CommentRow {
   // address is the thread's whole stored address when it is not the one
   // that shows (the same page under another query); "" otherwise.
   address: string
+  // external marks a page not served from the project (decision 0200).
+  external: boolean
 }
 
 function sameAddress(left: string, right: string): boolean {
@@ -79,6 +81,7 @@ export function commentRow(thread: PageThread, url: string): CommentRow {
     name: element ? elementLabel(element) : "Region",
     title: threadTitle(thread),
     address: sameAddress(page.url, url) ? "" : page.url,
+    external: isExternalPage(page),
   }
 }
 

@@ -147,7 +147,8 @@ type Attachment struct {
 }
 
 // Visual is a thread's visual target. Head is the project's HEAD commit
-// when the thread was created, "" without git.
+// when the thread was created, "" without git or for an external page:
+// one whose host is not loopback, so Page.Localhost is "" (decision 0200).
 type Visual struct {
 	Attachment Attachment `json:"attachment"`
 	Rect       Rect       `json:"rect"`

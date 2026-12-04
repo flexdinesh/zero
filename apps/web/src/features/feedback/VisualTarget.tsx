@@ -1,5 +1,5 @@
 import type { FeedbackVisual } from "@zero/contracts"
-import { ImageOffIcon } from "lucide-react"
+import { GlobeIcon, ImageOffIcon } from "lucide-react"
 import { useState } from "react"
 
 import { fraction, thumbnail, type Fraction } from "./visual-geometry.ts"
@@ -45,6 +45,16 @@ interface ShotProps {
   visual: FeedbackVisual
   imageRef?: { current: HTMLImageElement | null }
   onFailed?(): void
+}
+
+// ExternalPageMark quietly marks a visual thread whose page is not served
+// from the project (decision 0200): an icon and words, never color alone.
+export function ExternalPageMark({ children = "External page" }: { children?: string }) {
+  return (
+    <span className="external-page-mark" title="Not served from this project: its repository, branch, and commit may not apply">
+      <GlobeIcon aria-hidden="true" />{children}
+    </span>
+  )
 }
 
 // VisualShot is the screenshot with the rest dimmed around the rectangle
