@@ -17,6 +17,7 @@ import (
 // fakeBackend records what the tools asked and answers with fixed values.
 type fakeBackend struct {
 	show      FeedbackShowRequest
+	wait      FeedbackWaitRequest
 	reply     FeedbackReplyRequest
 	comment   FeedbackCommentRequest
 	shot      FeedbackAttachmentRequest
@@ -32,6 +33,11 @@ func (f *fakeBackend) FeedbackShow(_ context.Context, request FeedbackShowReques
 		return FeedbackShown{}, errors.New("no feedback fb-gone00")
 	}
 	return FeedbackShown{Markdown: "# Feedback fb-3k2q8m\n", Feedback: contract.Feedback{ID: "fb-3k2q8m", Threads: []contract.FeedbackThread{}}}, nil
+}
+
+func (f *fakeBackend) FeedbackWait(_ context.Context, request FeedbackWaitRequest) (FeedbackShown, error) {
+	f.wait = request
+	return FeedbackShown{Markdown: "Nothing yet\n", Feedback: contract.Feedback{ID: "fb-3k2q8m", Threads: []contract.FeedbackThread{}}}, nil
 }
 
 func (f *fakeBackend) FeedbackList(_ context.Context, project string) (FeedbackListed, error) {
@@ -127,7 +133,7 @@ func TestServerListsEveryTool(t *testing.T) {
 			t.Errorf("tool %s has no description", tool.Name)
 		}
 	}
-	want := []string{ToolFeedbackAttachment, ToolFeedbackComment, ToolFeedbackList, ToolFeedbackReply, ToolFeedbackShow, ToolWalkthroughDelete, ToolWalkthroughList, ToolWalkthroughPublish, ToolWalkthroughSchema}
+	want := []string{ToolFeedbackAttachment, ToolFeedbackComment, ToolFeedbackList, ToolFeedbackReply, ToolFeedbackShow, ToolFeedbackWait, ToolWalkthroughDelete, ToolWalkthroughList, ToolWalkthroughPublish, ToolWalkthroughSchema}
 	slices.Sort(names)
 	if !slices.Equal(names, want) {
 		t.Errorf("tools = %v, want %v", names, want)
@@ -200,6 +206,15 @@ func TestFeedbackToolsPassArgumentsAndShapeResults(t *testing.T) {
 	commented := call(t, session, ToolFeedbackComment, map[string]any{"path": "a.go", "lines": []int{4, 6}, "message": "Why?"})
 	if commented.IsError || firstText(t, commented) != "started thread 3 at a.go:4\n" || backend.comment.Path != "a.go" || !slices.Equal(backend.comment.Lines, []int{4, 6}) {
 		t.Errorf("feedback_comment = %+v, asked %+v", commented, backend.comment)
+	}
+
+	waited := call(t, session, ToolFeedbackWait, map[string]any{"id": "fb-3k2q8m", "timeout": 30, "quiet": 0})
+	if waited.IsError || firstText(t, waited) != "Nothing yet\n" || backend.wait.ID != "fb-3k2q8m" || backend.wait.Timeout == nil || *backend.wait.Timeout != 30 || backend.wait.Quiet == nil || *backend.wait.Quiet != 0 {
+		t.Errorf("feedback_wait = %+v, asked %+v", waited, backend.wait)
+	}
+	// Left out, timeout and quiet reach the backend as nil: its defaults.
+	if defaulted := call(t, session, ToolFeedbackWait, map[string]any{}); defaulted.IsError || backend.wait.Timeout != nil || backend.wait.Quiet != nil {
+		t.Errorf("feedback_wait without bounds = %+v, asked %+v", defaulted, backend.wait)
 	}
 
 	listed := call(t, session, ToolFeedbackList, map[string]any{})

@@ -1,6 +1,6 @@
 ---
 name: zero-feedback
-description: Read and answer review feedback a user left in Zero, comment threads on diff lines, whole files, Source lines, and screenshots of a running UI, with the `zero feedback` CLI. Use when the user asks you to address, apply, or reply to their Zero feedback or review comments, gives you a feedback id such as fb-3k2q8m, or wants you to raise something on their code in Zero.
+description: Read and answer review feedback a user left in Zero, comment threads on diff lines, whole files, Source lines, and screenshots of a running UI, with the `zero feedback` CLI. Use when the user asks you to address, apply, or reply to their Zero feedback or review comments, gives you a feedback id such as fb-3k2q8m, wants you to keep answering their review as they write it, or wants you to raise something on their code in Zero.
 ---
 
 # Zero review feedback
@@ -10,12 +10,13 @@ Commands use the canonical `zero`. If installed as `zero-cli` or with
 Only the exposed CLI name changes; the Zero app, `zero://` links, and
 Zero's configuration and data paths keep their canonical names.
 
-If your tools include Zero's MCP tools (`feedback_show`, `feedback_reply`,
-`feedback_comment`, `feedback_list`, `feedback_attachment`), prefer them:
-they do what the commands below do, take the same values as arguments, and
-`feedback_attachment` returns the screenshot as an image. `feedback_reply`
-takes `attach`, the absolute path of a PNG on the machine that serves the
-project. Otherwise use the
+If your tools include Zero's MCP tools (`feedback_show`, `feedback_wait`,
+`feedback_reply`, `feedback_comment`, `feedback_list`,
+`feedback_attachment`), prefer them: they do what the commands below do,
+take the same values as arguments (`feedback_wait`'s `timeout` and `quiet`
+are seconds), and `feedback_attachment` returns the screenshot as an image.
+`feedback_reply` takes `attach`, the absolute path of a PNG on the machine
+that serves the project. Otherwise use the
 CLI as written here.
 
 Feedback is a set of comment threads a user writes while reviewing code in
@@ -177,10 +178,35 @@ Good replies are short and concrete:
   the same review.
 - Messages are Markdown, up to 16 KiB.
 
-When the user answers your question, the thread awaits you again: run
-`zero feedback show` once more after a round of replies.
+## 3. Wait for the next round
 
-## 3. Raise something yourself
+The user keeps reviewing while you work. After replying to every thread
+awaiting you, wait for their next comments instead of ending your turn:
+
+```sh
+zero feedback wait fb-3k2q8m
+```
+
+It returns at once when threads await you; otherwise it blocks until the user
+comments, then until they have written nothing for 10 seconds, so a review of
+several comments arrives together. It prints what `zero feedback show` prints
+(same `--all`, `--json`, `--project`). Then work through the threads (step 2)
+and wait again. Repeat until the user tells you to stop.
+
+- It blocks up to `--timeout` (default `9m`). Give the command a shell
+  timeout of 10 minutes, or pass a shorter `--timeout`, such as `2m`, that
+  your shell allows.
+- Exit 2 with `Nothing yet` means the timeout passed with nothing for you:
+  run it again. Exit 1 is an error, as for any command.
+- Questions you asked stay open and await the user; you do not need to
+  resolve them. When the user answers, the thread awaits you again and
+  `wait` returns it.
+- `--quiet 30s` gives a slow reviewer longer between comments; `--quiet 0`
+  returns as soon as anything awaits you.
+- `feedback_wait` returns after 50 seconds by default (under most MCP
+  clients' 60 second tool-call limit); call it again on `Nothing yet`.
+
+## 4. Raise something yourself
 
 Start a thread when you need the user's decision on code they did not
 comment on:
@@ -198,7 +224,7 @@ zero feedback comment fb-3k2q8m --path code/main.go --lines 12-20 -m "This retri
 
 Keep these rare: the user asked for changes, not a second review.
 
-## 4. Errors and limits
+## 5. Errors and limits
 
 - Exit 1 lists every problem as `field: message` on standard error, for
   example an unknown thread number or lines past the file's end. Fix them
@@ -208,7 +234,7 @@ Keep these rare: the user asked for changes, not a second review.
 - `zero feedback attachment` fails when the file's sha256 is not the one the
   thread recorded; the message names both.
 
-## 5. Without the CLI
+## 6. Without the CLI
 
 If `zero feedback` is an unknown command (an older zero) and you know a
 running server's URL, use HTTP:

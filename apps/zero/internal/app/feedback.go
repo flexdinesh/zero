@@ -138,6 +138,34 @@ func (f *Feedback) Get(ctx context.Context, request contract.FeedbackRequest) (c
 	return contract.Feedback{ID: stored.ID, Project: project.Root, Branch: stored.Branch, Threads: threads, CreatedAt: formatTime(stored.CreatedAt), UpdatedAt: formatTime(stored.UpdatedAt)}, nil
 }
 
+// Wait blocks until threads of the request's feedback (its ID, else the
+// checked-out branch's, which may not exist yet) await the agent and no
+// write has touched it for quiet (decision 0198). The repository key and
+// branch are fixed when it starts. It returns ctx's error unwrapped when
+// ctx ends, so callers can tell a deadline from a cancellation; an unknown
+// ID, or one deleted while waiting, fails as Get does.
+func (f *Feedback) Wait(ctx context.Context, request contract.FeedbackRequest, quiet time.Duration) error {
+	project, err := f.resolve(request.Project)
+	if err != nil {
+		return err
+	}
+	repository := f.repository(project.Root)
+	branch := ""
+	if request.ID != "" {
+		if _, err := f.service.Get(repository, request.ID); err != nil {
+			return f.readFailure(request.ID, err)
+		}
+	} else {
+		branch = requestBranch(project.Root, nil)
+	}
+	err = f.service.Await(ctx, repository, branch, request.ID, feedback.WaitOptions{Quiet: quiet})
+	switch {
+	case err == nil, errors.Is(err, context.Canceled), errors.Is(err, context.DeadlineExceeded):
+		return err
+	}
+	return f.readFailure(request.ID, err)
+}
+
 // List returns a project's repository's feedback, one per branch, most
 // recently updated first.
 func (f *Feedback) List(request contract.FeedbackListRequest) ([]contract.FeedbackSummary, error) {

@@ -47,8 +47,11 @@ type feedbackOptions struct {
 	cliName cliName
 	project string
 	json    bool
-	// show
+	// show and wait
 	all bool
+	// wait
+	timeout time.Duration
+	quiet   time.Duration
 	// reply and comment
 	message    string
 	hasMessage bool
@@ -112,6 +115,12 @@ func newFeedbackCommand() *cobra.Command {
 		projectFlag(command, opts)
 		command.Flags().BoolVar(&opts.all, "all", false, "print every thread, not only those awaiting the agent")
 	})
+	add("wait [id]", "Wait until threads await the agent, then print them as show does", cobra.MaximumNArgs(1), waitFeedback, func(command *cobra.Command, opts *feedbackOptions) {
+		projectFlag(command, opts)
+		command.Flags().BoolVar(&opts.all, "all", false, "print every thread, not only those awaiting the agent")
+		command.Flags().DurationVar(&opts.timeout, "timeout", defaultWaitTimeout, "stop waiting after this long, exit status 2 when nothing awaits the agent; 0 waits without limit")
+		command.Flags().DurationVar(&opts.quiet, "quiet", defaultWaitQuiet, "once threads await the agent, wait until no feedback was written for this long, so a review's comments arrive together; 0 returns at once")
+	})
 	add("reply <id> <thread>", "Reply to a thread as the agent, optionally resolving it", cobra.ExactArgs(2), replyFeedback, func(command *cobra.Command, opts *feedbackOptions) {
 		projectFlag(command, opts)
 		messageFlags(command, opts)
@@ -150,6 +159,9 @@ type feedbackHints interface {
 	imageHint(id, attachment string) string
 	// showAll is how to read every thread of feedback id.
 	showAll(id string) string
+	// waitHint is how to wait again for feedback id, or the branch's when
+	// id is empty.
+	waitHint(id string) string
 	// elsewhere is message plus where feedback is stored and how to run
 	// command (the arguments after `zero feedback`) there.
 	elsewhere(message, command string) error
@@ -171,6 +183,10 @@ func (name cliName) imageHint(id, attachment string) string {
 
 func (cliName) showAll(id string) string { return "zero feedback show " + id + " --all" }
 
+func (name cliName) waitHint(id string) string {
+	return strings.TrimSpace(fmt.Sprintf("%s feedback wait %s", name, id))
+}
+
 func (cliName) elsewhere(message, command string) error { return elsewhere(message, command) }
 
 func showFeedback(ctx context.Context, opts feedbackOptions, args []string, _ io.Reader, stdout, stderr io.Writer) error {
@@ -185,6 +201,12 @@ func showFeedback(ctx context.Context, opts feedbackOptions, args []string, _ io
 		}
 		return notHere(opts, opts.cliName, id, "show "+id, reportFeedbackError(err, stderr), err)
 	}
+	return printShown(opts, session, stored, shown, stdout)
+}
+
+// printShown prints feedback as show does: Markdown of shown's threads, or
+// with --json the contract shape with screenshot paths.
+func printShown(opts feedbackOptions, session feedbackSession, stored, shown contract.Feedback, stdout io.Writer) error {
 	if opts.json {
 		// Only the CLI names host paths: it reads the store it names.
 		fill := func(attachment *contract.FeedbackAttachment) {
@@ -204,8 +226,101 @@ func showFeedback(ctx context.Context, opts feedbackOptions, args []string, _ io
 		}
 		return writeJSONLine(stdout, shown)
 	}
-	_, err = io.WriteString(stdout, feedbackMarkdown(opts.cliName, stored, shown.Threads, opts.all))
+	_, err := io.WriteString(stdout, feedbackMarkdown(opts.cliName, stored, shown.Threads, opts.all))
 	return err
+}
+
+// Wait's defaults (decision 0198): the CLI's timeout fits under the 10
+// minute cap agents' shells put on a command; the quiet window lets a
+// review written as several comments arrive together.
+const (
+	defaultWaitTimeout = 9 * time.Minute
+	defaultWaitQuiet   = 10 * time.Second
+)
+
+// ExitError ends zero with Code, printing Message when it has one.
+type ExitError struct {
+	Code    int
+	Message string
+}
+
+func (e *ExitError) Error() string { return e.Message }
+
+// errNothingYet is wait's exit when its timeout passes with no thread
+// awaiting the agent: status 2, apart from 1 for failures.
+var errNothingYet = &ExitError{Code: 2}
+
+func waitFeedback(ctx context.Context, opts feedbackOptions, args []string, _ io.Reader, stdout, stderr io.Writer) error {
+	id := ""
+	if len(args) == 1 {
+		id = args[0]
+	}
+	switch {
+	case opts.timeout < 0:
+		return fmt.Errorf("--timeout must be 0 (no limit) or more, not %s", opts.timeout)
+	case opts.quiet < 0:
+		return fmt.Errorf("--quiet must be 0 or more, not %s", opts.quiet)
+	}
+	session, stored, shown, ready, err := awaitFeedback(ctx, opts, id, opts.all, opts.timeout, opts.quiet)
+	if err != nil {
+		if opened, ok := sessionFailure(err); ok {
+			return opened
+		}
+		if errors.Is(err, context.Canceled) {
+			return errors.New("stopped waiting for feedback")
+		}
+		return notHere(opts, opts.cliName, id, "wait "+id, reportFeedbackError(err, stderr), err)
+	}
+	if ready || opts.json {
+		if err := printShown(opts, session, stored, shown, stdout); err != nil || ready {
+			return err
+		}
+		return errNothingYet
+	}
+	if _, err := io.WriteString(stdout, nothingYet(opts.cliName, stored.ID, opts.timeout)); err != nil {
+		return err
+	}
+	return errNothingYet
+}
+
+// awaitFeedback waits up to timeout (0: no limit) for threads of feedback
+// id, or the project's branch's, to await the agent with quiet since the
+// last write, then reads it as readFeedback does. ready is false when the
+// timeout passed with none awaiting; threads that await when it passes,
+// inside the quiet window, are ready.
+func awaitFeedback(ctx context.Context, opts feedbackOptions, id string, all bool, timeout, quiet time.Duration) (session feedbackSession, stored, shown contract.Feedback, ready bool, err error) {
+	session, err = openFeedback(opts, id)
+	if err != nil {
+		return feedbackSession{}, contract.Feedback{}, contract.Feedback{}, false, errNoSession{err}
+	}
+	waitCtx, cancel := ctx, context.CancelFunc(func() {})
+	if timeout > 0 {
+		waitCtx, cancel = context.WithTimeout(ctx, timeout)
+	}
+	defer cancel()
+	err = session.app.Feedback.Wait(waitCtx, contract.FeedbackRequest{Project: session.root, ID: id}, quiet)
+	if err != nil && (!errors.Is(err, context.DeadlineExceeded) || ctx.Err() != nil) {
+		return session, contract.Feedback{}, contract.Feedback{}, false, err
+	}
+	stored, shown, err = readSession(ctx, session, id, all)
+	return session, stored, shown, err == nil && len(awaitingAgent(stored.Threads)) > 0, err
+}
+
+// nothingYet is wait's text when its timeout passes with no thread awaiting
+// the agent: what happened and how to wait again.
+func nothingYet(hints feedbackHints, id string, timeout time.Duration) string {
+	return fmt.Sprintf("Nothing yet: no threads awaited you within %s.\nWait again: %s\n", durationText(timeout), hints.waitHint(id))
+}
+
+// durationText reads 9m as "9 minutes" and 50s as "50 seconds".
+func durationText(d time.Duration) string {
+	switch {
+	case d >= time.Minute && d%time.Minute == 0:
+		return count(int(d/time.Minute), "minute")
+	case d >= time.Second && d%time.Second == 0:
+		return count(int(d/time.Second), "second")
+	}
+	return d.String()
 }
 
 // errNoSession marks a failure to open the project, which is reported as
@@ -221,15 +336,22 @@ func readFeedback(ctx context.Context, opts feedbackOptions, id string, all bool
 	if err != nil {
 		return feedbackSession{}, contract.Feedback{}, contract.Feedback{}, errNoSession{err}
 	}
+	stored, shown, err := readSession(ctx, session, id, all)
+	return session, stored, shown, err
+}
+
+// readSession reads feedback id, or the session's branch's, and the threads
+// to show: those awaiting the agent unless all.
+func readSession(ctx context.Context, session feedbackSession, id string, all bool) (contract.Feedback, contract.Feedback, error) {
 	stored, err := session.app.Feedback.Get(ctx, contract.FeedbackRequest{Project: session.root, ID: id})
 	if err != nil {
-		return session, contract.Feedback{}, contract.Feedback{}, err
+		return contract.Feedback{}, contract.Feedback{}, err
 	}
 	shown := stored
 	if !all {
 		shown.Threads = awaitingAgent(stored.Threads)
 	}
-	return session, stored, shown, nil
+	return stored, shown, nil
 }
 
 // postFeedbackReply posts the agent's message, with an optional status and

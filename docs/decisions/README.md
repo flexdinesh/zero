@@ -196,3 +196,4 @@ rewriting history; update `Status` on the old record.
 | [0194](0194-broad-folders.md) | Broad folders are not loaded by default | Accepted; extends 0066, 0146, 0191, 0192 |
 | [0195](0195-browser-tabs-and-page-history.md) | Browser tabs, page history, and https by default | Accepted; extends 0184 |
 | [0197](0197-agent-reply-screenshots.md) | Agent reply screenshots | Accepted; supersedes 0176's U7; extends 0120, 0176, 0178, 0179, 0182, 0184, 0189 |
+| [0198](0198-feedback-wait.md) | Agents wait for feedback | Accepted; supersedes 0187's deferred `wait`; extends 0120, 0189 |

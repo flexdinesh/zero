@@ -389,6 +389,7 @@ For each thread, make the change, then reply:
   ${zero} feedback reply ${id} <thread> -m "<what you changed>" --resolve
 Decline with --wontfix -m "<why>", or ask a question with -m "<question>" and no status.
 To raise something new: ${zero} feedback comment ${id} --path <path> --lines <start>-<end> -m "<text>"
+After each round of replies, run ${zero} feedback wait ${id}: it returns with the next comments (allow it 10 minutes, or pass --timeout 2m; exit 2 means nothing yet, run it again). Keep going until I stop you.
 ${http}`
 }
 

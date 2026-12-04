@@ -153,6 +153,7 @@ Examples and copied prompts use the canonical `zero`. If installed as
 | `zero feedback show [id]` | Threads awaiting the agent; `--all` for every thread, `--json` for JSON |
 | `zero feedback reply <id> <thread> -m TEXT` | Reply; add `--resolve`, `--wontfix`, or `--reopen` to set the status, `--attach FILE.png` to show an image |
 | `zero feedback comment [id] --path P --lines 12-20 -m TEXT` | Start a thread on the working tree; omit `--lines` for the whole file |
+| `zero feedback wait [id]` | Wait until threads await the agent, then print them as `show` does |
 | `zero feedback list` | One line per branch with feedback in the repository |
 | `zero feedback attachment <id> <at> [-o FILE] [--crop]` | Print a screenshot's or reply image's path, or copy it (`--crop`: a thread's region plus a margin) |
 
@@ -178,6 +179,27 @@ attachment … -o - > shot.png`). Given a feedback id from elsewhere, the CLI
 prints this advice. Copied prompts say so up front, and in a container they
 call zero as `/tmp/.zero/zero`.
 
+### Keep the agent listening
+
+After replying to a round, the agent runs `zero feedback wait`. It returns as
+soon as threads await the agent; otherwise it blocks until you comment again,
+then waits until you have written nothing for 10 seconds, so a review written
+as several comments arrives together. You only write comments: there is no send
+step, and each comment shows as you post it. The copied prompt tells the agent
+to keep waiting until you stop it.
+
+| Option | Effect |
+| --- | --- |
+| `--timeout 9m` | Stop waiting after this long (the default fits under the 10 minute limit agents' shells put on a command); `0` waits without limit |
+| `--quiet 10s` | How long no feedback must be written before it returns; `0` returns at once |
+| `--all`, `--json`, `--project DIR` | As for `show` |
+
+When the timeout passes with nothing awaiting the agent, `wait` prints
+`Nothing yet` and exits 2, so the agent runs it again; errors exit 1. Threads
+that await the agent when the timeout passes are printed, even inside the quiet
+window. It needs no running server: it watches Zero's store, so it works for a
+branch with no feedback yet.
+
 Without an id, commands use the current directory's repository and checked-out
 branch; `--project DIR` names another. `-m -` reads the message from standard
 input, `--name NAME` signs an agent's messages, and any mistake exits 1 naming
@@ -197,5 +219,6 @@ npx skills add flexdinesh/zero --skill zero-feedback
 The skill is documentation only; Zero does not install it. Its source is
 [`skills/zero-feedback`](https://github.com/flexdinesh/zero/tree/main/skills/zero-feedback).
 
-Agents without a shell read and answer feedback with the `feedback_*` tools
-of the [MCP server](/docs/mcp), which also return screenshots as images.
+Agents without a shell read, answer, and wait for feedback with the
+`feedback_*` tools of the [MCP server](/docs/mcp), which also return screenshots
+as images.
