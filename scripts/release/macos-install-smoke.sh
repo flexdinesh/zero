@@ -50,15 +50,16 @@ binary="$HOME/.local/bin/zero"
 record="$HOME/Library/Application Support/zero/install.tsv"
 cp "$record" "$stage/original-record"
 stat -f '%i' "$app" "$binary" "$record" > "$stage/inodes"
-# Finder metadata is valid in a ZIP but forbidden in a signed app (Apple
-# QA1940). Preserve it through ditto to exercise a real signing failure.
-ditto -x -k "$out/$package" "$stage/broken"
-xattr -wx com.apple.FinderInfo 5445585474747874000000000000000000000000000000000000000000000000 \
-  "$stage/broken/Zero.app/Contents/Info.plist"
-rm "$SMOKE_ASSETS/$package"
-ditto -c -k --sequesterRsrc --keepParent "$stage/broken/Zero.app" "$SMOKE_ASSETS/$package"
+# Signing the outer bundle requires signed nested executables (Apple TN2206).
+# Add one unsigned Mach-O to the original release ZIP as the only change.
+helper=Zero.app/Contents/MacOS/unsigned-helper
+mkdir -p "$stage/broken/Zero.app/Contents/MacOS"
+cp "$app/Contents/MacOS/Zero" "$stage/broken/$helper"
+/usr/bin/codesign --remove-signature "$stage/broken/$helper"
+(cd "$stage/broken" && zip -q "$SMOKE_ASSETS/$package" "$helper")
 (cd "$SMOKE_ASSETS" && shasum -a 256 "$cli" "$package" > checksums.txt)
 if sh scripts/install.sh > "$stage/upgrade.log" 2>&1; then
+  cat "$stage/upgrade.log" >&2
   echo "Invalid staged bundle replaced a working installation" >&2
   exit 1
 fi
