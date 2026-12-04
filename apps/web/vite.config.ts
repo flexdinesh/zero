@@ -76,13 +76,15 @@ async function readJSONFixture(name: string): Promise<unknown> {
 }
 
 // loadFeedbackStore seeds the in-memory feedback from the fixtures.
-// The one stored screenshot, thread 5's (decision 0176).
+// The stored screenshot, thread 5's (decision 0176), and the agent's reply
+// images on threads 2 and 6 (decision 0197).
 async function loadFeedbackStore(): Promise<MockFeedbackStore> {
   const current = await readJSONFixture("feedback.json")
   const listed = await readJSONFixture("feedback-list.json")
   if (!isFeedback(current) || !Array.isArray(listed) || !listed.every(isFeedbackSummary)) throw new Error("invalid feedback fixtures")
-  const screenshot = await readFile(join(mockFixturesDirectory, "feedback-attachment.png"))
-  return mockFeedbackStore(current, listed, undefined, new Map([["at-7hq2mx4kpa", new Uint8Array(screenshot)]]))
+  const screenshot = new Uint8Array(await readFile(join(mockFixturesDirectory, "feedback-attachment.png")))
+  const reply = new Uint8Array(await readFile(join(mockFixturesDirectory, "feedback-reply.png")))
+  return mockFeedbackStore(current, listed, undefined, new Map([["at-7hq2mx4kpa", screenshot], ["at-c5w2n8p4ke", reply], ["at-r7k3m2x5qa", reply]]))
 }
 
 // readMockPage reads a path's working-tree page fixture; null without one.

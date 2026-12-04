@@ -17,6 +17,7 @@ import { readDraft, replyKey, writeDraft } from "./feedback-drafts.ts"
 import {
   authorLabel, isClosed, lastAuthor, placeLabel, statusChange, statusLabels, threadPrompt, threadTitle,
 } from "./feedback-model.ts"
+import { MessageImage, type StageImage } from "./MessageImage.tsx"
 import { markFeedbackSeen } from "./use-feedback-seen.ts"
 import type { FeedbackActions } from "./use-feedback.ts"
 import { OverlayLayer } from "../../lib/overlay-layers.ts"
@@ -74,6 +75,10 @@ export interface FeedbackThreadZoneProps {
   // collapsible lets a closed thread fold to one line; a screen tab shows
   // its whole conversation (decision 0182).
   collapsible?: boolean
+  // shownImage and onShowImage connect messages' images to a screen tab's
+  // stage (decision 0197).
+  shownImage?: StageImage
+  onShowImage?(image: StageImage): void
 }
 
 // FeedbackThreadZone is a thread as an editor zone (decision 0120): a band
@@ -86,7 +91,7 @@ export const FeedbackThreadZone = memo(function FeedbackThreadZone(props: Feedba
 })
 
 function ThreadConversation({
-  actions, before, collapsible = true, draftKey, feedbackId: id, navigate, project, thread, visible = true,
+  actions, before, collapsible = true, draftKey, feedbackId: id, navigate, onShowImage, project, shownImage, thread, visible = true,
 }: FeedbackThreadZoneProps & { draftKey: string }) {
   const closed = isClosed(thread.status)
   const [expandedAt, setExpandedAt] = useState<string | null>(null)
@@ -174,7 +179,7 @@ function ThreadConversation({
         </div>
       </header>
       {before}
-      <Messages thread={thread} navigate={navigate} />
+      <Messages thread={thread} navigate={navigate} project={project} feedbackId={id} shownImage={shownImage} onShowImage={onShowImage} />
       <div className="feedback-reply" data-open={reply ? true : undefined}>
         <TextArea ref={field} className="feedback-reply-field" rows={1} value={reply} placeholder="Reply…" aria-label={`Reply to thread ${thread.number}`}
           aria-keyshortcuts="Control+Enter Meta+Enter" disabled={busy}
@@ -199,7 +204,12 @@ function ThreadConversation({
   )
 }
 
-function Messages({ navigate, thread }: { thread: FeedbackThread; navigate(href: string): void }) {
+interface MessagesProps extends Pick<FeedbackThreadZoneProps, "project" | "feedbackId" | "shownImage" | "onShowImage"> {
+  thread: FeedbackThread
+  navigate(href: string): void
+}
+
+function Messages({ feedbackId, navigate, onShowImage, project, shownImage, thread }: MessagesProps) {
   const now = useMemo(() => thread.updatedAt ? Date.now() : 0, [thread.updatedAt])
   return (
     <ol className="feedback-messages">
@@ -210,6 +220,8 @@ function Messages({ navigate, thread }: { thread: FeedbackThread; navigate(href:
             <time dateTime={message.createdAt} title={commitDate(message.createdAt)}>{commitAge(message.createdAt, now).long}</time>
           </p>
           {message.bodyHTML && <div className="feedback-message-body"><DocumentPreview html={message.bodyHTML} navigate={navigate} /></div>}
+          {message.image && <MessageImage project={project} feedbackId={feedbackId} message={message.number} image={message.image} visual={thread.visual ?? null}
+            shown={shownImage} onShow={onShowImage} />}
           {message.status && <p className="feedback-message-status">{statusChange(message.status)}</p>}
         </li>
       ))}

@@ -20,6 +20,7 @@ Guard against a missing `#app` element.
 
 **agent (claude)** · 2026-11-10 09:30 UTC · resolved
 Added an early return when the element is missing.
+Image: zero feedback attachment fb-3k2q8m at-c5w2n8p4ke [-o image.png]
 
 ## Thread 3 · open · config/zero.toml:4 (old side) · outdated, code no longer present
 ```toml
@@ -57,3 +58,4 @@ This empty state has no call to action.
 
 **agent (claude)** · 2026-11-18 10:20 UTC · resolved
 Added a "New project" button to the empty state.
+Image: zero feedback attachment fb-3k2q8m at-r7k3m2x5qa [-o image.png]

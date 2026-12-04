@@ -192,12 +192,15 @@ func (b mcpBackend) FeedbackReply(ctx context.Context, request mcp.FeedbackReply
 	if request.Message == "" && status == "" {
 		return mcp.FeedbackPosted{}, errors.New("give a message, or a status with or without one")
 	}
+	if request.Attach != "" && !filepath.IsAbs(request.Attach) {
+		return mcp.FeedbackPosted{}, fmt.Errorf("attach must be an absolute path to a PNG on this machine, not %q", request.Attach)
+	}
 	opts := b.feedbackOptions(request.Project)
-	thread, err := postFeedbackReply(ctx, opts, request.ID, request.Thread, request.Message, status, request.Name, b.stderr)
+	thread, err := postFeedbackReply(ctx, opts, request.ID, request.Thread, request.Message, status, request.Name, request.Attach, b.stderr)
 	if err != nil {
 		return mcp.FeedbackPosted{}, b.feedbackError(opts, request.ID, err)
 	}
-	return mcp.FeedbackPosted{Text: fmt.Sprintf("replied to thread %d%s\n", thread.Number, replyOutcome(status)), Thread: thread}, nil
+	return mcp.FeedbackPosted{Text: fmt.Sprintf("replied to thread %d%s%s\n", thread.Number, replyOutcome(status), imageOutcome(thread)), Thread: thread}, nil
 }
 
 func (b mcpBackend) FeedbackComment(ctx context.Context, request mcp.FeedbackCommentRequest) (mcp.FeedbackPosted, error) {
@@ -229,7 +232,14 @@ func (b mcpBackend) FeedbackAttachment(_ context.Context, request mcp.FeedbackAt
 	}
 	metadata := shot.metadata
 	if request.Crop == nil {
-		return mcp.Screenshot{Text: fmt.Sprintf("Screenshot %s of %s: %d×%d", request.Attachment, request.ID, metadata.Width, metadata.Height), PNG: shot.data}, nil
+		label := "Screenshot"
+		if shot.visual == nil {
+			label = fmt.Sprintf("Image of thread %d's message %d,", shot.thread, shot.message)
+		}
+		return mcp.Screenshot{Text: fmt.Sprintf("%s %s of %s: %d×%d", label, request.Attachment, request.ID, metadata.Width, metadata.Height), PNG: shot.data}, nil
+	}
+	if shot.visual == nil {
+		return mcp.Screenshot{}, errors.New(noRegion(shot) + ": omit crop")
 	}
 	cropped, bounds, err := cropPNG(shot.data, shot.visual.Rect, *request.Crop)
 	if err != nil {
@@ -327,6 +337,10 @@ func (mcpHints) showAllHint() string {
 
 func (mcpHints) attachmentHint(id, attachment string) string {
 	return fmt.Sprintf(`%s {"id": %q, "attachment": %q, "crop": 24}`, mcp.ToolFeedbackAttachment, id, attachment)
+}
+
+func (mcpHints) imageHint(id, attachment string) string {
+	return fmt.Sprintf(`%s {"id": %q, "attachment": %q}`, mcp.ToolFeedbackAttachment, id, attachment)
 }
 
 func (mcpHints) showAll(id string) string {

@@ -133,3 +133,24 @@ export function thumbnail(rect: FeedbackRect, image: Size, aspect: number, margi
   const y = clamp(rect.y + rect.height / 2 - height / 2, 0, Math.max(0, image.height - height))
   return { width: (image.width / width) * 100, height: (image.height / height) * 100, left: (0 - x / width) * 100, top: (0 - y / height) * 100 }
 }
+
+// CropView shows one rectangle of an image filling a box of the
+// rectangle's own aspect (width ÷ height): the image's size and offset as
+// percentages of that box.
+export interface CropView extends Thumbnail {
+  aspect: number
+}
+
+// cropView frames rect of image exactly, as a reply's Before shows the
+// thread's region plus Copy crop's margin (decision 0197).
+export function cropView(rect: FeedbackRect, image: Size): CropView {
+  const width = Math.max(rect.width, 1)
+  const height = Math.max(rect.height, 1)
+  return {
+    aspect: width / height,
+    width: (image.width / width) * 100,
+    height: (image.height / height) * 100,
+    left: (0 - rect.x / width) * 100,
+    top: (0 - rect.y / height) * 100,
+  }
+}

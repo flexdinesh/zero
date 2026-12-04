@@ -119,13 +119,43 @@ func (t Thread) Awaiting() string {
 }
 
 // Message is one message of a thread. Status is the status it set, if any.
+// Image is the screenshot attached to it (decision 0197), if any.
 type Message struct {
-	Number    int       `json:"number"`
-	Author    string    `json:"author"`
-	Name      string    `json:"name,omitempty"`
-	Body      string    `json:"body"`
-	Status    string    `json:"status,omitempty"`
-	CreatedAt time.Time `json:"createdAt"`
+	Number    int         `json:"number"`
+	Author    string      `json:"author"`
+	Name      string      `json:"name,omitempty"`
+	Body      string      `json:"body"`
+	Status    string      `json:"status,omitempty"`
+	Image     *Attachment `json:"image,omitempty"`
+	CreatedAt time.Time   `json:"createdAt"`
+}
+
+// Attachment finds the metadata of an attachment a thread holds, as its
+// screenshot or a message's image.
+func (f Feedback) Attachment(id string) (Attachment, bool) {
+	for _, thread := range f.Threads {
+		for _, attachment := range thread.attachments() {
+			if attachment.ID == id {
+				return attachment, true
+			}
+		}
+	}
+	return Attachment{}, false
+}
+
+// attachments lists the images the thread holds: its visual target's
+// screenshot, then its messages' images, in order.
+func (t Thread) attachments() []Attachment {
+	var held []Attachment
+	if t.Visual != nil {
+		held = append(held, t.Visual.Attachment)
+	}
+	for _, message := range t.Messages {
+		if message.Image != nil {
+			held = append(held, *message.Image)
+		}
+	}
+	return held
 }
 
 // Lines is an inclusive, 1-based line range.
@@ -249,15 +279,16 @@ type ThreadDraft struct {
 }
 
 // MessageDraft is a reply to thread Thread of feedback ID, a status change,
-// or both.
+// or both. Attachment is a staged upload's ID to attach (decision 0197).
 type MessageDraft struct {
-	Project string
-	ID      string
-	Thread  int
-	Body    string
-	Status  string
-	Author  string
-	Name    string
+	Project    string
+	ID         string
+	Thread     int
+	Body       string
+	Status     string
+	Author     string
+	Name       string
+	Attachment string
 }
 
 type addProblem func(field, format string, args ...any)
@@ -352,10 +383,14 @@ func (d MessageDraft) Normalize() (MessageDraft, error) {
 	d.ID = strings.TrimSpace(d.ID)
 	d.Body = strings.TrimSpace(d.Body)
 	d.Name = strings.TrimSpace(d.Name)
+	d.Attachment = strings.TrimSpace(d.Attachment)
 	var problems Problems
 	add := collector(&problems)
 	checkProject(add, d.Project)
 	checkID(add, d.ID, true)
+	if d.Attachment != "" && !ValidAttachmentID(d.Attachment) {
+		add("attachment", "must be at- and ten lowercase letters or digits, such as at-7hq2mx4kpa")
+	}
 	if d.Thread < 1 {
 		add("thread", "is required: a thread number from 1")
 	}

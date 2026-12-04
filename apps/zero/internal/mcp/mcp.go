@@ -73,6 +73,7 @@ type FeedbackReplyRequest struct {
 	Message string `json:"message,omitempty" jsonschema:"the reply in Markdown, up to 16 KiB: what changed and where; may be empty only with a status"`
 	Status  string `json:"status,omitempty" jsonschema:"resolved once the change is made, wontfix to decline, or open to reopen; omit to ask a question"`
 	Name    string `json:"name,omitempty" jsonschema:"the agent's name, shown beside its messages when several agents work on one branch"`
+	Attach  string `json:"attach,omitempty" jsonschema:"the absolute path of a PNG on this machine to show with the reply, at most 8 MiB: after a UI fix, the thread's region captured again, so the user sees before and after"`
 }
 
 // FeedbackCommentRequest starts a thread on a working-tree file.
@@ -91,11 +92,12 @@ type FeedbackPosted struct {
 	Thread contract.FeedbackThread
 }
 
-// FeedbackAttachmentRequest reads a visual thread's screenshot.
+// FeedbackAttachmentRequest reads a visual thread's screenshot or a
+// message's image.
 type FeedbackAttachmentRequest struct {
 	ID         string `json:"id" jsonschema:"the feedback ID such as fb-3k2q8m"`
-	Attachment string `json:"attachment" jsonschema:"the screenshot ID such as at-7hq2mx4kpa, from the thread's Screenshot line"`
-	Crop       *int   `json:"crop,omitempty" jsonschema:"return only the thread's region plus this margin in image px (24 is a good start); omit for the whole screenshot"`
+	Attachment string `json:"attachment" jsonschema:"the screenshot ID such as at-7hq2mx4kpa, from a thread's Screenshot line or a message's Image line"`
+	Crop       *int   `json:"crop,omitempty" jsonschema:"return only the thread's region plus this margin in image px (24 is a good start); omit for the whole screenshot, and always for a message's image"`
 }
 
 // Screenshot is a PNG and what it shows.
@@ -167,7 +169,7 @@ func NewServer(backend Backend, options Options) *sdk.Server {
 	sdk.AddTool(server, &sdk.Tool{
 		Name:        ToolFeedbackReply,
 		Title:       "Reply to a feedback thread",
-		Description: "Reply to one review feedback thread as the agent, after the change is in the working tree. Say what changed and where in two sentences; status resolved when done, wontfix to decline with the reason, no status to ask the user a question. One reply per thread. Open Zero windows update live.",
+		Description: "Reply to one review feedback thread as the agent, after the change is in the working tree. Say what changed and where in two sentences; status resolved when done, wontfix to decline with the reason, no status to ask the user a question. After fixing a screenshot thread, capture the same region again and pass it as attach, so the user sees before and after. One reply per thread. Open Zero windows update live.",
 		Annotations: writes,
 	}, func(ctx context.Context, _ *sdk.CallToolRequest, in FeedbackReplyRequest) (*sdk.CallToolResult, any, error) {
 		posted, err := backend.FeedbackReply(ctx, in)
@@ -193,7 +195,7 @@ func NewServer(backend Backend, options Options) *sdk.Server {
 	sdk.AddTool(server, &sdk.Tool{
 		Name:        ToolFeedbackAttachment,
 		Title:       "Read a feedback screenshot",
-		Description: "Return a screenshot thread's image as PNG, found by the feedback ID alone. Prefer crop (24) for the thread's region: whole screenshots are large. Look at it before changing code; the region and element hint in feedback_show say where on the page the user pointed.",
+		Description: "Return a screenshot thread's image, or a message's image, as PNG, found by the feedback ID alone. Prefer crop (24) for the thread's region: whole screenshots are large. Look at it before changing code; the region and element hint in feedback_show say where on the page the user pointed.",
 		Annotations: readOnly,
 	}, func(ctx context.Context, _ *sdk.CallToolRequest, in FeedbackAttachmentRequest) (*sdk.CallToolResult, any, error) {
 		shot, err := backend.FeedbackAttachment(ctx, in)

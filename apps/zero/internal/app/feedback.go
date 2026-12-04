@@ -263,7 +263,7 @@ func (f *Feedback) createVisual(ctx context.Context, model feedback.ThreadDraft,
 }
 
 // UploadAttachment stages a PNG for the project's repository's next visual
-// thread (decision 0176): at most contract.MaxFeedbackAttachmentBytes, each
+// thread (decision 0176) or message image (decision 0197): at most contract.MaxFeedbackAttachmentBytes, each
 // side at most 8192 px and 16 MP; metadata chunks are dropped. It expires
 // after an hour unless a thread takes it.
 func (f *Feedback) UploadAttachment(project string, data []byte) (contract.FeedbackUpload, error) {
@@ -349,12 +349,14 @@ func (f *Feedback) ReadAttachment(request contract.FeedbackAttachmentRequest) (c
 
 // PostMessage replies to a thread, changes its status, or both: Author
 // defaults to user, and a user reply without a status reopens a closed
-// thread. The thread's location resolves without a compare.
+// thread. Attachment, a live upload of the project's repository, becomes
+// the message's image (decision 0197). The thread's location resolves
+// without a compare.
 func (f *Feedback) PostMessage(ctx context.Context, draft contract.FeedbackMessageDraft) (contract.FeedbackThread, error) {
 	if draft.Author == "" {
 		draft.Author = contract.FeedbackAuthorUser
 	}
-	model, err := feedback.MessageDraft{Project: draft.Project, ID: draft.ID, Thread: draft.Thread, Body: draft.Body, Status: string(draft.Status), Author: string(draft.Author), Name: draft.Name}.Normalize()
+	model, err := feedback.MessageDraft{Project: draft.Project, ID: draft.ID, Thread: draft.Thread, Body: draft.Body, Status: string(draft.Status), Author: string(draft.Author), Name: draft.Name, Attachment: draft.Attachment}.Normalize()
 	if err != nil {
 		return contract.FeedbackThread{}, rejected(err)
 	}
@@ -363,7 +365,15 @@ func (f *Feedback) PostMessage(ctx context.Context, draft contract.FeedbackMessa
 		return contract.FeedbackThread{}, err
 	}
 	repository := f.repository(project.Root)
-	stored, thread, err := f.service.AddMessage(repository, model.ID, project.Root, feedback.NewMessage{Thread: model.Thread, Author: model.Author, Name: model.Name, Body: model.Body, Status: model.Status})
+	var image *feedback.Attachment
+	if model.Attachment != "" {
+		staged, live, found := f.service.Staged(repository, model.Attachment)
+		if !found || !live {
+			return contract.FeedbackThread{}, rejectedAt("attachment", "%s", feedback.StaleUpload)
+		}
+		image = &staged
+	}
+	stored, thread, err := f.service.AddMessage(repository, model.ID, project.Root, feedback.NewMessage{Thread: model.Thread, Author: model.Author, Name: model.Name, Body: model.Body, Status: model.Status, Image: image})
 	if err != nil {
 		return contract.FeedbackThread{}, f.writeFailure(model.ID, err)
 	}
@@ -668,19 +678,19 @@ func linesSlice(lines *feedback.Lines) []int {
 	return []int{lines[0], lines[1]}
 }
 
-// threadContract is threadContractOf with a visual thread's screenshot
-// looked up in stored.
+// threadContract is threadContractOf with the thread's attachments looked
+// up in stored.
 func (f *Feedback) threadContract(root string, stored feedback.Feedback, thread feedback.Thread, location resolvedLocation) contract.FeedbackThread {
-	available := thread.Visual != nil && f.service.HasAttachment(stored.Repository, stored.ID, thread.Visual.Attachment.ID)
+	available := func(attachment string) bool { return f.service.HasAttachment(stored.Repository, stored.ID, attachment) }
 	return threadContractOf(f.config.Types, root, thread, location, available)
 }
 
 // threadContractOf is a stored thread with its rendered messages and its
 // target: a code anchor with its location and its current path's highlight
-// language, or a visual target, whose screenshot available says is still
-// there. Markdown renders as walkthrough narration does, links resolving
-// from the project root.
-func threadContractOf(types *document.Registry, root string, thread feedback.Thread, location resolvedLocation, available bool) contract.FeedbackThread {
+// language, or a visual target. available says whether an attachment (the
+// screenshot, a message's image) is still there. Markdown renders as
+// walkthrough narration does, links resolving from the project root.
+func threadContractOf(types *document.Registry, root string, thread feedback.Thread, location resolvedLocation, available func(attachment string) bool) contract.FeedbackThread {
 	context := document.Context{Project: root}
 	messages := make([]contract.FeedbackMessage, len(thread.Messages))
 	for i, message := range thread.Messages {
@@ -689,6 +699,9 @@ func threadContractOf(types *document.Registry, root string, thread feedback.Thr
 			rendered = ""
 		}
 		messages[i] = contract.FeedbackMessage{Number: message.Number, Author: contract.FeedbackAuthor(message.Author), Name: message.Name, Body: message.Body, BodyHTML: rendered, Status: contract.FeedbackStatus(message.Status), CreatedAt: formatTime(message.CreatedAt)}
+		if image := message.Image; image != nil {
+			messages[i].Image = &contract.FeedbackImage{Attachment: attachmentContract(*image), Available: available(image.ID)}
+		}
 	}
 	answered := contract.FeedbackThread{
 		Number:    thread.Number,
@@ -708,7 +721,7 @@ func threadContractOf(types *document.Registry, root string, thread feedback.Thr
 		}
 		answered.Location = &contract.FeedbackLocation{State: contract.FeedbackAnchorState(location.State), Path: location.Path, Side: contract.FeedbackSide(anchor.Side), Lines: linesSlice(location.Lines)}
 	case thread.Visual != nil:
-		answered.Visual = visualContract(*thread.Visual, available)
+		answered.Visual = visualContract(*thread.Visual, available(thread.Visual.Attachment.ID))
 	}
 	return answered
 }

@@ -38,6 +38,7 @@ This empty state has no call to action.
 
 **agent (claude)** · 2026-11-18 10:20 UTC · resolved
 Added a "New project" button to the empty state.
+Image: not stored (dropped for the storage budget, or its file is missing)
 
 ## Thread 7 · open · screenshot · `http://127.0.0.1:3000/docs/getting-started`
 Page: ``Docs `beta` · **Acme**`` · viewport 1280×800 CSS px at 1.25× · scrolled 0,240

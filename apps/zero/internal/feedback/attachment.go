@@ -13,15 +13,17 @@ import (
 	"time"
 )
 
-// Attachments (decision 0176) are the screenshots of visual threads, PNG
-// only, kept beside the feedback that holds them:
+// Attachments (decision 0176) are the screenshots of visual threads and the
+// images of messages (decision 0197), PNG only, kept beside the feedback
+// that holds them:
 //
 //	<repository directory>/
 //	  fb-3k2q8m/at-7hq2mx4kpa.png   attachments of fb-3k2q8m
 //	  staging/at-q3v6ne2wjd.png     uploads not yet in a thread
 //
 // An upload is staged for StagedLifetime; creating a thread moves it into
-// its feedback's directory. Every staging and thread creation, under the
+// its feedback's directory, as does a message that attaches it. Every
+// staging, thread creation, and attaching message, under the
 // repository lock, sweeps staged files past their lifetime, the temporary
 // files of uploads interrupted as long ago (decision 0179), and attachments
 // no feedback references.
@@ -178,18 +180,19 @@ func (s *Store) Staged(repository, attachment string, now time.Time) (Attachment
 
 func live(modified, now time.Time) bool { return now.Sub(modified) < StagedLifetime }
 
-// adopt moves a live upload into f's directory for a new visual thread,
-// first sweeping and making room within the bounds. The caller holds the
-// repository lock and f's lock, and writes f after. A failed write leaves
-// the moved file for a later sweep.
-func (s *Store) adopt(f *Feedback, attachment string, now time.Time) error {
+// adopt moves a live upload into f's directory for a new visual thread or
+// message, first sweeping and making room within the bounds; a stale
+// upload is a problem at field. The caller holds the repository lock and
+// f's lock, and writes f after. A failed write leaves the moved file for a
+// later sweep.
+func (s *Store) adopt(f *Feedback, attachment, field string, now time.Time) error {
 	if err := s.sweep(f.Repository, now); err != nil {
 		return err
 	}
 	staged := s.stagingFile(f.Repository, attachment)
 	info, err := os.Lstat(staged)
 	if err != nil || !info.Mode().IsRegular() || !live(info.ModTime(), now) {
-		return Problems{{Field: "visual.attachment", Message: staleUpload}}
+		return Problems{{Field: field, Message: StaleUpload}}
 	}
 	if err := s.makeRoom(f, info.Size()); err != nil {
 		return err
@@ -214,9 +217,9 @@ type heldAttachment struct {
 }
 
 // makeRoom keeps a new attachment of size bytes for f within the bounds:
-// it drops screenshots of resolved and won't-fix threads, least recently
-// updated first, then fails with ErrFull. An open thread's screenshot is
-// never dropped. The caller holds the repository lock.
+// it drops the screenshots and message images of resolved and won't-fix
+// threads, least recently updated first, then fails with ErrFull. An open
+// thread's images are never dropped. The caller holds the repository lock.
 func (s *Store) makeRoom(f *Feedback, size int64) error {
 	held, err := s.held(f)
 	if err != nil {
@@ -292,15 +295,17 @@ func (s *Store) held(f *Feedback) ([]heldAttachment, error) {
 	var held []heldAttachment
 	for _, feedback := range feedbacks {
 		for _, thread := range feedback.Threads {
-			if thread.Visual == nil || !attachmentPattern.MatchString(thread.Visual.Attachment.ID) {
-				continue
+			for _, attachment := range thread.attachments() {
+				if !attachmentPattern.MatchString(attachment.ID) {
+					continue
+				}
+				file := s.AttachmentFile(f.Repository, feedback.ID, attachment.ID)
+				info, err := os.Lstat(file)
+				if err != nil || !info.Mode().IsRegular() {
+					continue
+				}
+				held = append(held, heldAttachment{feedback: feedback.ID, thread: thread.Number, closed: thread.Status != StatusOpen, updated: thread.UpdatedAt, file: file, size: info.Size()})
 			}
-			file := s.AttachmentFile(f.Repository, feedback.ID, thread.Visual.Attachment.ID)
-			info, err := os.Lstat(file)
-			if err != nil || !info.Mode().IsRegular() {
-				continue
-			}
-			held = append(held, heldAttachment{feedback: feedback.ID, thread: thread.Number, closed: thread.Status != StatusOpen, updated: thread.UpdatedAt, file: file, size: info.Size()})
 		}
 	}
 	return held, nil
@@ -337,8 +342,8 @@ func (s *Store) sweep(repository string, now time.Time) error {
 		switch {
 		case err == nil:
 			for _, thread := range f.Threads {
-				if thread.Visual != nil {
-					referenced[thread.Visual.Attachment.ID] = true
+				for _, attachment := range thread.attachments() {
+					referenced[attachment.ID] = true
 				}
 			}
 		case !errors.Is(err, ErrNotFound):

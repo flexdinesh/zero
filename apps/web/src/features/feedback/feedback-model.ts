@@ -407,11 +407,19 @@ export function utcTime(time: string): string {
 export const statusWords: Readonly<Record<FeedbackStatus, string>> = { open: "open", resolved: "resolved", wontfix: "won't fix" }
 const messageStatus: Readonly<Record<FeedbackStatus, string>> = { open: "reopened", resolved: "resolved", wontfix: "won't fix" }
 
-function messageMarkdown(message: FeedbackMessage): string {
+// messageMarkdown is one message of feedback id: its header, its body, and
+// the command that reads its image (decision 0197).
+function messageMarkdown(id: string, message: FeedbackMessage): string {
   const author = message.name ? `${message.author} (${message.name})` : message.author
   const header = `**${author}** · ${utcTime(message.createdAt)}${message.status ? ` · ${messageStatus[message.status]}` : ""}`
   const body = message.body.replace(/\n+$/, "")
-  return body ? `${header}\n${body}` : header
+  const lines = body ? [header, body] : [header]
+  if (message.image) {
+    lines.push(message.image.available
+      ? `Image: zero feedback attachment ${id} ${message.image.attachment.id} [-o image.png]`
+      : "Image: not stored (dropped for the storage budget, or its file is missing)")
+  }
+  return lines.join("\n")
 }
 
 // longestRun counts the longest run of character in text.
@@ -431,7 +439,7 @@ function longestRun(text: string, character: string): number {
 // each message, a blank line between messages. A visual thread lists its
 // screenshot's facts instead of code, then a blank line.
 export function threadMarkdown(id: string, thread: FeedbackThread): string {
-  const messages = thread.messages.map(messageMarkdown).join("\n\n")
+  const messages = thread.messages.map((message) => messageMarkdown(id, message)).join("\n\n")
   const heading = `## Thread ${thread.number} · ${statusWords[thread.status]}`
   if (isVisualThread(thread)) return `${[`${heading} · ${visualHeading(thread.visual)}`, ...visualLines(id, thread.visual)].join("\n")}\n\n${messages}`
   if (!isCodeThread(thread)) return `${heading}\n${messages}`

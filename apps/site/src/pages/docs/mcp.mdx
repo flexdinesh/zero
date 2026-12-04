@@ -64,9 +64,9 @@ tool reports that it can't find the project, pass `project`.
 | --- | --- |
 | `feedback_show` | The threads awaiting the agent as Markdown (`all` for every thread), with the feedback as structured data |
 | `feedback_list` | The repository's feedback, one per branch |
-| `feedback_reply` | Reply to a thread as the agent; `status` `resolved`, `wontfix`, or `open` |
+| `feedback_reply` | Reply to a thread as the agent; `status` `resolved`, `wontfix`, or `open`; `attach`, an absolute PNG path on this machine, shows an image such as the fixed region |
 | `feedback_comment` | Start a thread on lines of a working-tree file, or the whole file |
-| `feedback_attachment` | A screenshot thread's image as PNG; `crop` returns the region plus a margin |
+| `feedback_attachment` | A screenshot thread's or a reply's image as PNG; `crop` returns a thread's region plus a margin |
 | `walkthrough_schema` | The walkthrough JSON Schema |
 | `walkthrough_publish` | Publish a walkthrough; the arguments are the draft. `"open": true` opens it as `zero walkthrough publish` does |
 | `walkthrough_list` | A project's walkthroughs, newest first |

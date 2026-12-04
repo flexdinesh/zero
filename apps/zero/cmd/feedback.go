@@ -58,6 +58,7 @@ type feedbackOptions struct {
 	reopen     bool
 	path       string
 	lines      string
+	attach     string
 	// attachment
 	output  string
 	crop    int
@@ -117,6 +118,7 @@ func newFeedbackCommand() *cobra.Command {
 		command.Flags().BoolVar(&opts.resolve, "resolve", false, "mark the thread resolved")
 		command.Flags().BoolVar(&opts.wontfix, "wontfix", false, "decline the thread")
 		command.Flags().BoolVar(&opts.reopen, "reopen", false, "reopen a resolved or declined thread")
+		command.Flags().StringVar(&opts.attach, "attach", "", "a PNG to show with the reply, such as the fixed region captured again")
 		command.MarkFlagsMutuallyExclusive("resolve", "wontfix", "reopen")
 	})
 	add("comment [id]", "Start a thread as the agent on a working-tree file", cobra.MaximumNArgs(1), commentFeedback, func(command *cobra.Command, opts *feedbackOptions) {
@@ -127,7 +129,7 @@ func newFeedbackCommand() *cobra.Command {
 		_ = command.MarkFlagRequired("path")
 	})
 	add("list", "List the repository's feedback, one per branch", cobra.NoArgs, listFeedback, projectFlag)
-	add("attachment <id> <attachment>", "Print a visual thread's screenshot file, or copy or crop it", cobra.ExactArgs(2), attachmentFeedback, func(command *cobra.Command, opts *feedbackOptions) {
+	add("attachment <id> <attachment>", "Print a screenshot's file (a thread's or a reply's), or copy or crop it", cobra.ExactArgs(2), attachmentFeedback, func(command *cobra.Command, opts *feedbackOptions) {
 		command.Flags().StringVarP(&opts.output, "output", "o", "", "copy the screenshot to this file; - writes standard output")
 		command.Flags().IntVar(&opts.crop, "crop", defaultCropMargin, "write only the thread's rectangle plus this margin in image px; needs -o")
 		command.Flags().Lookup("crop").NoOptDefVal = strconv.Itoa(defaultCropMargin)
@@ -144,6 +146,8 @@ type feedbackHints interface {
 	showAllHint() string
 	// attachmentHint follows "Screenshot: " on a visual thread.
 	attachmentHint(id, attachment string) string
+	// imageHint follows "Image: " after a message with an image.
+	imageHint(id, attachment string) string
 	// showAll is how to read every thread of feedback id.
 	showAll(id string) string
 	// elsewhere is message plus where feedback is stored and how to run
@@ -159,6 +163,10 @@ func (cliName) showAllHint() string { return "Use --all to list every thread." }
 
 func (name cliName) attachmentHint(id, attachment string) string {
 	return fmt.Sprintf("%s feedback attachment %s %s [--crop -o region.png]", name, id, attachment)
+}
+
+func (name cliName) imageHint(id, attachment string) string {
+	return fmt.Sprintf("%s feedback attachment %s %s [-o image.png]", name, id, attachment)
 }
 
 func (cliName) showAll(id string) string { return "zero feedback show " + id + " --all" }
@@ -179,10 +187,18 @@ func showFeedback(ctx context.Context, opts feedbackOptions, args []string, _ io
 	}
 	if opts.json {
 		// Only the CLI names host paths: it reads the store it names.
+		fill := func(attachment *contract.FeedbackAttachment) {
+			if name, err := session.app.Feedback.AttachmentPath(contract.FeedbackAttachmentRequest{Project: session.root, ID: stored.ID, Attachment: attachment.ID}); err == nil {
+				attachment.Path = name
+			}
+		}
 		for _, thread := range shown.Threads {
 			if visual := thread.Visual; visual != nil && visual.Available {
-				if name, err := session.app.Feedback.AttachmentPath(contract.FeedbackAttachmentRequest{Project: session.root, ID: stored.ID, Attachment: visual.Attachment.ID}); err == nil {
-					visual.Attachment.Path = name
+				fill(&visual.Attachment)
+			}
+			for _, message := range thread.Messages {
+				if image := message.Image; image != nil && image.Available {
+					fill(&image.Attachment)
 				}
 			}
 		}
@@ -216,19 +232,65 @@ func readFeedback(ctx context.Context, opts feedbackOptions, id string, all bool
 	return session, stored, shown, nil
 }
 
-// postFeedbackReply posts the agent's message, with an optional status, to
-// thread number of feedback id and tells a running daemon.
-func postFeedbackReply(ctx context.Context, opts feedbackOptions, id string, number int, body string, status contract.FeedbackStatus, name string, stderr io.Writer) (contract.FeedbackThread, error) {
+// postFeedbackReply posts the agent's message, with an optional status and
+// image (a PNG file, "" for none; decision 0197), to thread number of
+// feedback id and tells a running daemon.
+func postFeedbackReply(ctx context.Context, opts feedbackOptions, id string, number int, body string, status contract.FeedbackStatus, name, attach string, stderr io.Writer) (contract.FeedbackThread, error) {
+	var image []byte
+	if attach != "" {
+		data, err := readImageFile(attach)
+		if err != nil {
+			return contract.FeedbackThread{}, errNoSession{err}
+		}
+		image = data
+	}
 	session, err := openFeedback(opts, id)
 	if err != nil {
 		return contract.FeedbackThread{}, errNoSession{err}
 	}
-	thread, err := session.app.Feedback.PostMessage(ctx, contract.FeedbackMessageDraft{Project: session.root, ID: id, Thread: number, Body: body, Status: status, Author: contract.FeedbackAuthorAgent, Name: name})
+	draft := contract.FeedbackMessageDraft{Project: session.root, ID: id, Thread: number, Body: body, Status: status, Author: contract.FeedbackAuthorAgent, Name: name}
+	if image != nil {
+		// The image goes through the upload pipeline: checked, stripped,
+		// staged, then taken by the message.
+		upload, err := session.app.Feedback.UploadAttachment(session.root, image)
+		if err != nil {
+			return contract.FeedbackThread{}, errNoSession{fmt.Errorf("%s: %s", attach, imageFailure(err))}
+		}
+		draft.Attachment = upload.ID
+	}
+	thread, err := session.app.Feedback.PostMessage(ctx, draft)
 	if err != nil {
 		return contract.FeedbackThread{}, err
 	}
 	announceFeedbackToDaemon(ctx, opts.socket, session.root, id, stderr)
 	return thread, nil
+}
+
+// readImageFile reads a PNG to attach, refusing one past the upload limit
+// before reading it whole.
+func readImageFile(name string) ([]byte, error) {
+	file, err := os.Open(name)
+	if err != nil {
+		return nil, fmt.Errorf("read the image to attach: %w", err)
+	}
+	defer func() { _ = file.Close() }()
+	data, err := io.ReadAll(io.LimitReader(file, contract.MaxFeedbackAttachmentBytes+1))
+	if err != nil {
+		return nil, fmt.Errorf("read the image to attach: %w", err)
+	}
+	if len(data) > contract.MaxFeedbackAttachmentBytes {
+		return nil, fmt.Errorf("%s is larger than 8 MiB, the most an image may be; attach the region, not the whole screen", name)
+	}
+	return data, nil
+}
+
+// imageFailure words an upload's failure for the agent that attached it.
+func imageFailure(err error) string {
+	failure := app.AsError(err)
+	if failure.Code == contract.CodeInvalidFeedback && failure.Kind == contract.KindInvalid {
+		return failure.Message + "; zero stores PNG only, so save the screenshot as PNG"
+	}
+	return failure.Message
 }
 
 // startFeedbackThread starts the agent's thread on lines (nil for the whole
@@ -290,7 +352,7 @@ func replyFeedback(ctx context.Context, opts feedbackOptions, args []string, std
 	if err != nil {
 		return err
 	}
-	thread, err := postFeedbackReply(ctx, opts, id, number, body, status, opts.name, stderr)
+	thread, err := postFeedbackReply(ctx, opts, id, number, body, status, opts.name, opts.attach, stderr)
 	if err != nil {
 		if opened, ok := sessionFailure(err); ok {
 			return opened
@@ -300,8 +362,19 @@ func replyFeedback(ctx context.Context, opts feedbackOptions, args []string, std
 	if opts.json {
 		return writeJSONLine(stdout, thread)
 	}
-	_, err = fmt.Fprintf(stdout, "replied to thread %d%s\n", thread.Number, replyOutcome(status))
+	_, err = fmt.Fprintf(stdout, "replied to thread %d%s%s\n", thread.Number, replyOutcome(status), imageOutcome(thread))
 	return err
+}
+
+// imageOutcome is " with image at-…" after a reply that attached one, or "".
+func imageOutcome(thread contract.FeedbackThread) string {
+	if len(thread.Messages) == 0 {
+		return ""
+	}
+	if image := thread.Messages[len(thread.Messages)-1].Image; image != nil {
+		return fmt.Sprintf(" with image %s (%d×%d)", image.Attachment.ID, image.Attachment.Width, image.Attachment.Height)
+	}
+	return ""
 }
 
 // sessionFailure is the project's opening error inside err, reported as is.
@@ -364,6 +437,9 @@ func attachmentFeedback(_ context.Context, opts feedbackOptions, args []string, 
 		return err
 	}
 	data, metadata, visual, name := shot.data, shot.metadata, shot.visual, shot.name
+	if opts.cropSet && visual == nil {
+		return errors.New(noRegion(shot))
+	}
 	switch {
 	case opts.output == "" && opts.json:
 		answered := contract.FeedbackAttachment{ID: metadata.ID, MediaType: metadata.MediaType, Width: metadata.Width, Height: metadata.Height, Bytes: int(metadata.Bytes), SHA256: metadata.SHA256, Path: name}
@@ -390,12 +466,21 @@ func attachmentFeedback(_ context.Context, opts feedbackOptions, args []string, 
 	return err
 }
 
-// screenshot is a visual thread's checked image file.
+// screenshot is a checked image file: a visual thread's screenshot, with
+// its visual target, or a message's image (decision 0197), with its thread
+// and message numbers and no visual target.
 type screenshot struct {
 	data     []byte
 	metadata feedback.Attachment
 	visual   *feedback.Visual
+	thread   int
+	message  int
 	name     string
+}
+
+// noRegion refuses to crop a message's image, which has no region.
+func noRegion(shot screenshot) string {
+	return fmt.Sprintf("%s is the image of thread %d's message %d, which has no region to crop; read it whole", shot.metadata.ID, shot.thread, shot.message)
 }
 
 // checkAttachmentIDs rejects malformed feedback and attachment IDs.
@@ -427,17 +512,25 @@ func readScreenshot(opts feedbackOptions, hints feedbackHints, id, attachment st
 	if err != nil {
 		return screenshot{}, err
 	}
-	var visual *feedback.Visual
+	var shot screenshot
 	for _, thread := range stored.Threads {
 		if thread.Visual != nil && thread.Visual.Attachment.ID == attachment {
-			visual = thread.Visual
+			shot.visual, shot.thread = thread.Visual, thread.Number
+		}
+		for _, message := range thread.Messages {
+			if message.Image != nil && message.Image.ID == attachment {
+				shot.thread, shot.message = thread.Number, message.Number
+			}
 		}
 	}
-	if visual == nil {
+	if shot.thread == 0 {
 		return screenshot{}, fmt.Errorf("feedback %s has no screenshot %s", id, attachment)
 	}
 	name, metadata, err := service.AttachmentFile(stored, attachment)
 	if err != nil {
+		if shot.visual == nil {
+			return screenshot{}, fmt.Errorf("image %s of %s is not stored: zero dropped it for the storage budget, or its file is missing. The message remains: %s", attachment, id, hints.showAll(id))
+		}
 		return screenshot{}, fmt.Errorf("screenshot %s of %s is not stored: zero dropped it for the storage budget, or its file is missing. The thread's region and page facts remain: %s", attachment, id, hints.showAll(id))
 	}
 	data, err := os.ReadFile(name)
@@ -448,7 +541,8 @@ func readScreenshot(opts feedbackOptions, hints feedbackHints, id, attachment st
 	if got := hex.EncodeToString(sum[:]); got != metadata.SHA256 {
 		return screenshot{}, fmt.Errorf("%s doesn't match its thread: its sha256 is %s, but the thread recorded %s", name, got, metadata.SHA256)
 	}
-	return screenshot{data: data, metadata: metadata, visual: visual, name: name}, nil
+	shot.data, shot.metadata, shot.name = data, metadata, name
+	return shot, nil
 }
 
 // notHere returns shown, the error a command reports for cause, with where
@@ -773,6 +867,13 @@ func writeThreadMarkdown(out *strings.Builder, hints feedbackHints, id string, t
 		out.WriteString("\n")
 		if body := strings.TrimRight(message.Body, "\n"); body != "" {
 			out.WriteString(body + "\n")
+		}
+		switch image := message.Image; {
+		case image == nil:
+		case image.Available:
+			fmt.Fprintf(out, "Image: %s\n", hints.imageHint(id, image.Attachment.ID))
+		default:
+			out.WriteString("Image: not stored (dropped for the storage budget, or its file is missing)\n")
 		}
 	}
 }

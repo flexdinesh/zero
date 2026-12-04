@@ -227,10 +227,11 @@ function feedbackFixtures(): { current: Feedback, listed: FeedbackSummary[] } {
 }
 
 const screenshot = new Uint8Array(readFileSync(new URL("../../testdata/api/default/feedback-attachment.png", import.meta.url)))
+const replyImage = new Uint8Array(readFileSync(new URL("../../testdata/api/default/feedback-reply.png", import.meta.url)))
 
 function feedbackStore() {
   const { current, listed } = feedbackFixtures()
-  return mockFeedbackStore(current, listed, () => "2026-11-10T12:00:00Z", new Map([["at-7hq2mx4kpa", screenshot]]))
+  return mockFeedbackStore(current, listed, () => "2026-11-10T12:00:00Z", new Map([["at-7hq2mx4kpa", screenshot], ["at-r7k3m2x5qa", replyImage]]))
 }
 
 function answer(store: ReturnType<typeof feedbackStore>, method: string, url: string, body: unknown = undefined) {
@@ -442,4 +443,22 @@ test("mockEditStore diffs the buffer against the disk, added when the file is go
   assert.equal(added.status, "added")
   assert.equal(added.original, null)
   assert.equal(await edits.handle({ method: "GET", url: "/save", body: "" }, async () => fixture), undefined)
+})
+
+test("mock feedback serves reply images and attaches an upload to a reply (decision 0197)", () => {
+  const store = feedbackStore()
+  const seeded = store.handle({ method: "GET", url: `/feedback-attachment?${feedbackProject}&id=fb-3k2q8m&attachment=at-r7k3m2x5qa`, body: "" })
+  assert.equal(seeded?.status, 200)
+  assert.equal(seeded?.bytes, replyImage)
+
+  const stale = answer(store, "POST", "/feedback-messages", { project: "/home/user/markdown", id: "fb-3k2q8m", thread: 5, body: "Fixed.", attachment: "at-zzzzzzzzzz" })
+  assert.equal(stale.status, 400)
+  const uploaded = store.handle({ method: "POST", url: `/feedback-attachments?${feedbackProject}`, body: "", bytes: replyImage })
+  const upload: unknown = JSON.parse(uploaded?.body ?? "")
+  assert.ok(isFeedbackUpload(upload))
+  const replied = answer(store, "POST", "/feedback-messages", { project: "/home/user/markdown", id: "fb-3k2q8m", thread: 5, body: "Fixed.", author: "agent", attachment: upload.id })
+  assert.equal(replied.status, 200)
+  assert.ok(isFeedbackThread(replied.value))
+  assert.deepEqual(replied.value.messages.at(-1)?.image, { attachment: { id: upload.id, mediaType: "image/png", width: 468, height: 144, bytes: replyImage.length, sha256: upload.sha256 }, available: true })
+  assert.equal(store.handle({ method: "GET", url: `/feedback-attachment?${feedbackProject}&id=fb-3k2q8m&attachment=${upload.id}`, body: "" })?.status, 200)
 })

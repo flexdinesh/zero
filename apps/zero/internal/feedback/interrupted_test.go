@@ -36,7 +36,7 @@ func TestFailedThreadWriteLeavesAnOrphanForTheSweep(t *testing.T) {
 	}
 
 	// Retrying the same upload ID fails: it is no longer staged.
-	if _, _, err := service.AddThread(Target{Repository: "r", ID: created.ID, Project: "/p"}, interrupted); err == nil || err.Error() != "invalid feedback: visual.attachment: "+staleUpload {
+	if _, _, err := service.AddThread(Target{Repository: "r", ID: created.ID, Project: "/p"}, interrupted); err == nil || err.Error() != "invalid feedback: visual.attachment: "+StaleUpload {
 		t.Errorf("retry with the moved upload = %v", err)
 	}
 	// That write swept the orphan first.

@@ -62,6 +62,17 @@
           "body": "Added an early return when the element is missing.",
           "bodyHTML": "<p>Added an early return when the element is missing.</p>\n",
           "status": "resolved",
+          "image": {
+            "attachment": {
+              "id": "at-c5w2n8p4ke",
+              "mediaType": "image/png",
+              "width": 468,
+              "height": 144,
+              "bytes": 6010,
+              "sha256": "cb8cbeea7e8e35a23ac29fcb5c4b2b8d3278f6107af421031dfeab1751c2eea9"
+            },
+            "available": true
+          },
           "createdAt": "2026-11-10T09:30:00Z"
         }
       ],
@@ -228,6 +239,17 @@
           "body": "Added a \"New project\" button to the empty state.",
           "bodyHTML": "<p>Added a &quot;New project&quot; button to the empty state.</p>\n",
           "status": "resolved",
+          "image": {
+            "attachment": {
+              "id": "at-r7k3m2x5qa",
+              "mediaType": "image/png",
+              "width": 468,
+              "height": 144,
+              "bytes": 6010,
+              "sha256": "cb8cbeea7e8e35a23ac29fcb5c4b2b8d3278f6107af421031dfeab1751c2eea9"
+            },
+            "available": true
+          },
           "createdAt": "2026-11-18T10:20:00Z"
         }
       ],
