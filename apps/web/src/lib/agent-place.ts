@@ -1,4 +1,5 @@
 import type { ServerPlace } from "@zero/contracts"
+import { serverIdentity } from "./storage-key.ts"
 
 // AgentPlace is where the served projects are from this page's side, and
 // the serving machine's host name ("" when unknown), as /api/projects reports
@@ -11,7 +12,7 @@ export interface AgentPlace {
 
 // localPlace is the assumption until the server says otherwise: the page
 // changes nothing for a local server.
-export const localPlace: AgentPlace = { place: "local", host: "" }
+export const localPlace: AgentPlace = { place: "local", host: "", cliName: serverIdentity }
 
 // sandboxZero is where zero is inside a sandbox (`InstallDir`, decision
 // 0127): it is not on PATH there.
