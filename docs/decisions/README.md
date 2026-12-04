@@ -54,7 +54,7 @@ rewriting history; update `Status` on the old record.
 | [0046](0046-slate-greys-and-flat-tabs.md) | Slate greys for Source Zero Light, flat tabs and toolbar | Accepted; Source Zero Light values and activity tile superseded by 0102 |
 | [0047](0047-walkthroughs.md) | Walkthroughs | Accepted; publishing without a server added by 0065; application layer by 0087; narration zone superseded by 0135 |
 | [0048](0048-kept-review-tab.md) | The last review tab stays mounted behind other tabs | Accepted |
-| [0049](0049-copyable-agent-instructions.md) | Copyable agent instructions for walkthroughs | Accepted; CLI publish added by 0065 |
+| [0049](0049-copyable-agent-instructions.md) | Copyable agent instructions for walkthroughs | Accepted; CLI publish added by 0065; label revised by 0202 |
 | [0050](0050-live-updates.md) | Live updates for the projects browsers show | Accepted; revised by 0066 |
 | [0051](0051-branch-review-with-uncommitted.md) | Branch review with uncommitted changes | Accepted |
 | [0052](0052-welcome-tab-and-contextual-empty-state.md) | Welcome tab and an empty pane that follows the sidebar view | Accepted |
@@ -200,3 +200,4 @@ rewriting history; update `Status` on the old record.
 | [0199](0199-zero-dev-and-release-installation.md) | Zero Dev and release installation | Accepted; revises 0101, 0134, 0190; extends 0118, 0147 |
 | [0200](0200-external-pages-in-visual-feedback.md) | External pages in visual feedback | Accepted; extends 0176, 0178, 0184, 0187 |
 | [0201](0201-wrapped-blame-overlay.md) | Wrapped lines keep their blame on the line | Accepted; supersedes 0173's wrapped blame placement; extends 0139 |
+| [0202](0202-one-vocabulary-for-agent-prompts.md) | One vocabulary for agent prompts | Accepted; revises 0049; extends 0052, 0120, 0187 |

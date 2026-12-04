@@ -14,24 +14,6 @@
   box-shadow: inset 0 -1px var(--color-border);
 }
 
-.walkthroughs-message {
-  display: grid;
-  justify-items: start;
-  gap: var(--space-2);
-  padding: var(--space-2) var(--space-3);
-  color: var(--color-text-muted);
-  font-size: var(--text-xs);
-  line-height: var(--text-xs--line-height);
-}
-
-.walkthroughs-message p {
-  margin: 0;
-}
-
-.walkthroughs-message code {
-  font-family: var(--font-mono);
-}
-
 .walkthroughs-scroll {
   min-height: 0;
   flex: 1;

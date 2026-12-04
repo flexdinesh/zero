@@ -1,5 +1,5 @@
 import { Menu } from "@base-ui/react/menu"
-import { CheckIcon, ChevronDownIcon, ClipboardCopyIcon, EllipsisIcon, GitBranchIcon, ImageIcon, XIcon } from "lucide-react"
+import { CheckIcon, ChevronDownIcon, EllipsisIcon, GitBranchIcon, ImageIcon, XIcon } from "lucide-react"
 import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react"
 
 import { FileIcon } from "../../components/FileIcon.tsx"
@@ -14,7 +14,8 @@ import { ViewHeader } from "../../components/ui/view-header.tsx"
 import type { Feedback, FeedbackThread } from "@zero/contracts"
 import { useClipboardCopy } from "../../lib/clipboard.ts"
 import { shareableOrigin } from "../../lib/shareable-origin.ts"
-import { agentWhere, machineLabel } from "../../lib/agent-place.ts"
+import { agentWhere } from "../../lib/agent-place.ts"
+import { CopyPrompt } from "../agent-prompt/CopyPrompt.tsx"
 import { useServerPlace } from "../projects/ServerPlaceProvider.tsx"
 import { useRovingRows } from "../../lib/use-roving-rows.ts"
 import { SidebarBody } from "../../workspace/SidebarBody.tsx"
@@ -43,43 +44,23 @@ interface FeedbackViewProps {
   navigate(href: string): void
 }
 
-// emptyHint is the empty view's guidance, naming where the agent runs when
-// the project is not local (decision 0187).
-function emptyHint(where: string): string {
-  return `Select lines in a diff or file and press C to comment. Then copy the prompt for your agent${where ? ` ${where}` : ""}.`
+// emptyFact and emptyHint are the empty view's text: what is empty, then
+// the steps in order, naming where the agent runs when the project is not
+// local (decisions 0187, 0202).
+function emptyFact(branch: string): string {
+  return branch ? "No feedback on this branch yet." : "No feedback on this detached HEAD yet."
 }
-function copyIcon(status: "idle" | "copied" | "failed") {
-  return status === "copied" ? <CheckIcon aria-hidden="true" /> : status === "failed" ? <XIcon aria-hidden="true" /> : <ClipboardCopyIcon aria-hidden="true" />
+function emptyHint(where: string): string {
+  return `Select lines in a diff or file and press C to comment, then copy the prompt for your agent${where ? ` ${where}` : ""}.`
 }
 
-// CopyPrompt copies the prompt that sends an agent to the threads waiting
-// on it: an icon in the view header, or a labeled button in the empty view.
-// When the project is not local, both name the machine the agent runs on
-// (decision 0187).
-function CopyPrompt({ feedback, project, labeled = false }: { feedback: Feedback | null; project: string; labeled?: boolean }) {
-  const { status, copy } = useClipboardCopy()
-  const place = useServerPlace()
-  const machine = machineLabel(place)
-  const where = agentWhere(place)
+// CopyFeedbackPrompt copies the prompt that sends an agent to the threads
+// waiting on it, from the view header; it waits for a first thread.
+function CopyFeedbackPrompt({ feedback, project }: { feedback: Feedback | null; project: string }) {
   const id = feedback && feedback.threads.length > 0 ? feedback.id : ""
-  const onClick = () => {
-    if (feedback && id) void copy(feedbackPrompt({ origin: shareableOrigin(window.location.origin), project, id, branch: feedback.branch, place }))
-  }
-  const reason = id ? undefined : "Comment on code first"
-  const copied = where ? `Copied: paste into your agent ${where}` : "Prompt copied"
-  return (
-    <>
-      {labeled
-        ? <Button variant="outline" data-status={status} disabled={!id} title={reason ?? (status === "copied" ? copied : undefined)} onClick={onClick}>
-          {copyIcon(status)}{status === "copied" ? "Copied" : status === "failed" ? "Copy failed" : machine ? `Copy prompt for ${machine}` : "Copy prompt"}
-        </Button>
-        : <IconButton label={machine ? `Copy Prompt for ${machine}` : "Copy Prompt"}
-          title={status === "failed" ? "Copy failed" : status === "copied" && where ? copied : where ? `Copy Prompt: send your agent ${where} to these threads` : "Copy Prompt: send your agent to these threads"}
-          disabledReason={reason} tone={status === "copied" ? "success" : status === "failed" ? "destructive" : "default"} data-status={status}
-          icon={copyIcon(status)} onClick={onClick} />}
-      <span className="visually-hidden" role="status">{status === "copied" ? copied : status === "failed" ? "Copy failed" : ""}</span>
-    </>
-  )
+  return <CopyPrompt disabledReason={feedback && id ? undefined : "Comment on code first"}
+    text={(place) => feedback && id ? feedbackPrompt({ origin: shareableOrigin(window.location.origin), project, id, branch: feedback.branch, place }) : ""}
+    purpose={(where) => `send your agent${where ? ` ${where}` : ""} to these threads`} />
 }
 
 // BranchPicker chooses whose feedback the view shows: the checkout's branch
@@ -165,7 +146,7 @@ export function FeedbackView({ branch, mobile, navigate, onDismiss, onOpenThread
   return (
     <div className="feedback-view">
       <ViewHeader className="explorer-header sidebar-header" title="Feedback" actions={<>
-        <CopyPrompt feedback={feedback} project={project} />
+        <CopyFeedbackPrompt feedback={feedback} project={project} />
         <Menu.Root>
           <Menu.Trigger render={<IconButton label="More Feedback Actions" tone={markdown.status === "copied" ? "success" : "default"}
             icon={markdown.status === "copied" ? <CheckIcon aria-hidden="true" /> : <EllipsisIcon aria-hidden="true" />} />} />
@@ -221,7 +202,7 @@ export function FeedbackView({ branch, mobile, navigate, onDismiss, onOpenThread
             <IconButton size="xs" label="Show Every File" icon={<XIcon aria-hidden="true" />} onClick={view.clearPath} />
           </p>
         )}
-        <FeedbackBody view={view} threads={shownThreads} project={project} navigate={navigate} visible={visible} onOpenThread={(route) => {
+        <FeedbackBody view={view} threads={shownThreads} navigate={navigate} visible={visible} onOpenThread={(route) => {
           onOpenThread(route)
           if (mobile) onDismiss()
         }} />
@@ -234,17 +215,16 @@ interface BodyProps {
   view: FeedbackViewState
   visible: boolean
   threads: readonly FeedbackThread[]
-  project: string
   navigate(href: string): void
   onOpenThread(route: ThreadRoute): void
 }
 
-function FeedbackBody({ navigate, onOpenThread, project, threads, view, visible }: BodyProps) {
+function FeedbackBody({ navigate, onOpenThread, threads, view, visible }: BodyProps) {
   const { load, feedback } = view.session
   const place = useServerPlace()
   if (load.kind === "missing") {
     return (
-      <div className="feedback-note">
+      <div className="sidebar-message">
         <StatusMessage>This feedback was deleted.</StatusMessage>
         <Button variant="outline" onClick={() => view.show("")}>Show this branch's feedback</Button>
       </div>
@@ -252,25 +232,25 @@ function FeedbackBody({ navigate, onOpenThread, project, threads, view, visible 
   }
   if (load.kind === "error" && !feedback) {
     return (
-      <div className="feedback-note">
+      <div className="sidebar-message">
         <StatusMessage tone="error" role="alert">{load.message}</StatusMessage>
         <Button variant="outline" onClick={view.session.retry}>Retry</Button>
       </div>
     )
   }
-  if (!feedback) return <div className="feedback-note"><StatusMessage>Loading feedback…</StatusMessage></div>
+  if (!feedback) return <div className="sidebar-message"><StatusMessage>Loading feedback…</StatusMessage></div>
   if (feedback.threads.length === 0) {
     return (
-      <div className="feedback-note">
+      <div className="sidebar-message">
+        <StatusMessage>{emptyFact(feedback.branch)}</StatusMessage>
         <StatusMessage>{emptyHint(agentWhere(place))}</StatusMessage>
-        <CopyPrompt feedback={feedback} project={project} labeled />
       </div>
     )
   }
   return <>
     {load.kind === "error" && <StatusMessage tone="error" role="alert" className="feedback-stale">{load.message}</StatusMessage>}
     {threads.length === 0
-      ? <div className="feedback-note"><StatusMessage>{view.filter === "resolved" ? "No resolved threads." : view.filter === "awaiting" ? "Nothing awaits the agent." : "No open threads."}</StatusMessage></div>
+      ? <div className="sidebar-message"><StatusMessage>{view.filter === "resolved" ? "No resolved threads." : view.filter === "awaiting" ? "Nothing awaits the agent." : "No open threads."}</StatusMessage></div>
       : <ThreadRows key={feedback.id} feedback={feedback} threads={threads} view={view} visible={visible} navigate={navigate} onOpenThread={onOpenThread} />}
   </>
 }

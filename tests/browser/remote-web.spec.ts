@@ -217,11 +217,12 @@ test("a remote window names its machine in the status bar and copied prompts", a
 
     const views = page.getByRole("navigation", { name: "Views" })
     await views.getByRole("button", { name: /^Feedback/ }).click()
-    await expect(page.getByText(`Then copy the prompt for your agent on ${host}.`)).toBeVisible()
-    await expect(page.getByRole("button", { name: `Copy prompt for ${host}`, exact: true })).toBeDisabled()
+    await expect(page.getByText(`then copy the prompt for your agent on ${host}.`)).toBeVisible()
+    await expect(page.getByRole("button", { name: `Copy Prompt for ${host}`, exact: true })).toBeDisabled()
 
     await views.getByRole("button", { name: "Walkthroughs", exact: true }).click()
-    await page.getByRole("button", { name: `Copy agent instructions for ${host}`, exact: true }).click()
+    await expect(page.getByText(`Copy the prompt into your agent on ${host}, then ask it to explain a change or feature.`)).toBeVisible()
+    await page.getByRole("button", { name: `Copy prompt for ${host}`, exact: true }).click()
     await expect(page.getByRole("status").filter({ hasText: `Copied: paste into your agent on ${host}` })).toBeAttached()
     const copied = await readClipboard(page)
     expect(copied.split("\n")[0]).toBe(`Run this on ${host}, the machine that serves this project: the files and zero are there, not on the reviewer's computer.`)

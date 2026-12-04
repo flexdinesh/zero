@@ -441,7 +441,11 @@ test("the Feedback view lists, filters, opens, and copies threads", async ({ pag
   await page.locator(".feedback-view").getByRole("button", { name: "More Feedback Actions" }).click()
   await page.getByRole("menuitem", { name: "Delete feedback" }).click()
   await page.getByRole("group", { name: "Delete feedback" }).getByRole("button", { name: "Delete" }).click()
-  await expect(page.locator(".feedback-view")).toContainText("Select lines in a diff or file and press C to comment.")
+  await expect(page.locator(".feedback-view")).toContainText("No feedback on this branch yet.")
+  await expect(page.locator(".feedback-view")).toContainText("Select lines in a diff or file and press C to comment, then copy the prompt for your agent.")
+  // The empty view offers no prompt to copy; the header's waits for a thread.
+  await expect(page.locator(".feedback-view .sidebar-message").getByRole("button")).toHaveCount(0)
+  await expect(page.locator(".feedback-view").getByRole("button", { name: "Copy Prompt", exact: true })).toBeDisabled()
   await expectFeedbackBadge(page, 0)
 })
 
