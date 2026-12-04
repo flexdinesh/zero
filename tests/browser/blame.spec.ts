@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs"
 import path from "node:path"
 
-import { expect, type Page } from "@playwright/test"
+import { expect, type Locator, type Page } from "@playwright/test"
 import { test } from "./live-test.ts"
 
 import { featureSubject, gitFixtureRoot } from "./git-fixture.ts"
@@ -74,6 +74,71 @@ test("inline blame marks uncommitted lines, opens from the palette, and follows 
   await expect(dialog).toBeHidden()
   await source(page).locator('[data-line="2"] .source-document-line-content').click()
   await expect(inlineBlame(page)).toHaveCount(0)
+})
+
+async function wrapLines(page: Page) {
+  await page.keyboard.press("F1")
+  const palette = page.getByRole("dialog", { name: "Command palette" })
+  await palette.getByRole("combobox", { name: "Command" }).fill("wrap")
+  await expect(palette.getByRole("option").first()).toHaveAccessibleName("Editor: Toggle Word Wrap, Off")
+  await palette.getByRole("combobox", { name: "Command" }).press("Enter")
+  await expect(palette).toBeHidden()
+  await expect(source(page).locator(".source-document-line-content").first()).toHaveCSS("white-space", "pre-wrap")
+}
+
+async function box(locator: Locator) {
+  const found = await locator.boundingBox()
+  if (!found) throw new Error("no box")
+  return found
+}
+
+test("a wrapped line's blame follows its text and never moves the lines below", async ({ page }) => {
+  await page.goto(`${gitApiOrigin}/view?project=${project}&path=clean.md`)
+  await expect(source(page)).toContainText("Edited on the feature branch.")
+  await wrapLines(page)
+  const row = source(page).locator('[data-line="1"]')
+  const text = row.locator(".source-document-line-content")
+  const below = source(page).locator('[data-line="3"]')
+  const before = { row: await box(row), below: await box(below) }
+
+  await text.click()
+  const blame = row.locator(".blame-inline")
+  await expect(blame).toBeVisible()
+  const placed = { row: await box(row), below: await box(below), blame: await box(blame) }
+  expect(placed.row.height).toBe(before.row.height)
+  expect(placed.below.y).toBe(before.below.y)
+  // On the line, after its last character, inside the row.
+  expect(Math.abs(placed.blame.y + placed.blame.height / 2 - (placed.row.y + placed.row.height / 2))).toBeLessThan(2)
+  const end = await text.evaluate((node) => {
+    const range = document.createRange()
+    range.selectNodeContents(node)
+    const rects = range.getClientRects()
+    return rects.item(rects.length - 1)?.right ?? 0
+  })
+  expect(placed.blame.x).toBeGreaterThan(end)
+  expect(placed.blame.x + placed.blame.width).toBeLessThanOrEqual(placed.row.x + placed.row.width)
+
+  // Too little room after the text hides the label, not the line's height;
+  // the palette still opens the card. A wider pane places it again.
+  await page.setViewportSize({ width: 375, height: 740 })
+  const last = source(page).locator('[data-line="3"]')
+  await last.locator(".source-document-line-content").click()
+  const lastBlame = last.locator(".blame-inline")
+  await expect(lastBlame).toHaveCount(1)
+  await expect(lastBlame).toBeHidden()
+  expect((await box(last)).height).toBe(before.row.height)
+  await page.keyboard.press("ControlOrMeta+Shift+P")
+  const palette = page.getByRole("dialog", { name: "Command palette" })
+  await palette.getByRole("combobox", { name: "Command" }).fill("line blame")
+  await palette.getByRole("option", { name: "Source Control: Show Line Blame" }).click()
+  const card = page.getByRole("dialog", { name: /^Commit [0-9a-f]{7} by zero$/ })
+  await expect(card.getByRole("button", { name: "Open Commit" })).toBeFocused()
+  await page.keyboard.press("Escape")
+  await expect(card).toBeHidden()
+
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await expect(lastBlame).toBeVisible()
+  expect((await box(last)).height).toBe(before.row.height)
 })
 
 test.describe("phones", () => {

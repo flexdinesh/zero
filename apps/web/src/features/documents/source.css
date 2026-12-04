@@ -116,10 +116,6 @@
   grid-template-columns: auto minmax(0, 1fr);
 }
 
-.source-document.wrap-lines .source-document-line-number {
-  grid-row: 1 / span 2;
-}
-
 .source-document.wrap-lines .source-document-line-content {
   min-width: 0;
   padding-right: var(--source-line-end);
@@ -127,10 +123,29 @@
   overflow-wrap: anywhere;
 }
 
+/* A wrapped line's blame leaves the flow (decision 0201): LineBlame places it
+   after the last visual line's text, sized to the room before the end space,
+   so a click never adds a row. Under 12ch of room it hides, still anchoring
+   the palette's card; unplaced, it has no room. */
+.source-document.wrap-lines .source-document-line.blamed {
+  position: relative;
+}
+
 .source-document.wrap-lines .source-line-blame {
+  position: absolute;
+  top: var(--blame-y, 0);
+  left: var(--blame-x, 0);
+  box-sizing: border-box;
+  width: var(--blame-room, 0);
   min-width: 0;
-  grid-column: 2;
-  padding-left: 0;
+  padding-right: 0;
+  container-type: inline-size;
+}
+
+@container (width < 12ch) {
+  .source-document.wrap-lines .blame-inline {
+    visibility: hidden;
+  }
 }
 
 /* Ctrl/Cmd over a name: a link to its definition, as in VS Code. */

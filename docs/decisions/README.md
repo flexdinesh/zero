@@ -172,7 +172,7 @@ rewriting history; update `Status` on the old record.
 | [0170](0170-window-sidebar-result-lists.md) | Window sidebar result lists | Accepted; extends 0020, 0040, 0168 |
 | [0171](0171-review-remeasure-survives-cache-reads.md) | Review re-measure survives cache reads | Accepted; extends 0157, 0163 |
 | [0172](0172-find-in-file.md) | Find in file | Accepted; extends 0020, 0029, 0035, 0140 |
-| [0173](0173-document-word-wrap.md) | Document word wrap | Accepted; extends 0014, 0139 |
+| [0173](0173-document-word-wrap.md) | Document word wrap | Accepted; extends 0014, 0139; wrapped blame placement superseded by 0201 |
 | [0174](0174-scoped-select-all.md) | Scoped Select All | Accepted; extends 0033, 0172 |
 | [0175](0175-guest-browser-host-window.md) | Guest browser host window | Accepted; Window superseded by 0184; extends 0067, 0081, 0094, 0095 |
 | [0176](0176-visual-feedback-targets.md) | Visual feedback targets | Accepted; UI superseded by 0184; extends 0120, 0156, 0159, 0175; sweep extended by 0179; "no MCP" superseded by 0189 |
@@ -199,3 +199,4 @@ rewriting history; update `Status` on the old record.
 | [0198](0198-feedback-wait.md) | Agents wait for feedback | Accepted; supersedes 0187's deferred `wait`; extends 0120, 0189 |
 | [0199](0199-zero-dev-and-release-installation.md) | Zero Dev and release installation | Accepted; revises 0101, 0134, 0190; extends 0118, 0147 |
 | [0200](0200-external-pages-in-visual-feedback.md) | External pages in visual feedback | Accepted; extends 0176, 0178, 0184, 0187 |
+| [0201](0201-wrapped-blame-overlay.md) | Wrapped lines keep their blame on the line | Accepted; supersedes 0173's wrapped blame placement; extends 0139 |

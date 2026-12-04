@@ -1,6 +1,6 @@
 # 0173: Document word wrap
 
-- Status: Accepted
+- Status: Accepted; wrapped blame placement superseded by [0201](0201-wrapped-blame-overlay.md)
 - Date: 2026-11-19
 - Extends: [0014](0014-command-palette.md), [0139](0139-inline-blame.md)
 

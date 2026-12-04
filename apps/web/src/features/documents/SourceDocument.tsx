@@ -11,6 +11,7 @@ import { useHighlightedLines } from "../../highlighting/use-highlighted-lines.ts
 import { useSourceFind } from "../find/use-source-find.ts"
 import { isSelectAll, isTextField, selectSpan, spansAll } from "../../lib/select-all.ts"
 import { markerLabel, markerRows, type ChangeMarker, type RowMarkers } from "../source-control/change-markers.ts"
+import { wrappedBlamePlace } from "./wrapped-blame.ts"
 
 // LineSelection connects gutter selection to its owner (the URL fragment).
 export interface LineSelection {
@@ -125,10 +126,39 @@ function LineCommentButton({ onComment }: { onComment(): void }) {
 
 // LineBlame holds the active line's blame after its text, outside native
 // text selection and copies. Its presses stay out of the row and the code,
-// which would set the active line and point at a name.
-function LineBlame({ children }: { children: ReactNode }) {
+// which would set the active line and point at a name. A wrapped line places
+// it after its last visual line's text, out of the flow (decision 0201).
+function LineBlame({ wrapped, children }: { wrapped: boolean; children: ReactNode }) {
+  const ref = useRef<HTMLSpanElement>(null)
+  // Every render: the row's text may have changed; a resize rewraps it.
+  useLayoutEffect(() => {
+    const blame = ref.current
+    const row = blame?.parentElement
+    const content = row?.querySelector(":scope > .source-document-line-content")
+    if (!wrapped || !blame || !row || !content) return
+    const place = () => {
+      const text = document.createRange()
+      text.selectNodeContents(content)
+      const boxes = text.getClientRects()
+      const style = getComputedStyle(content)
+      const { left, top, room } = wrappedBlamePlace({
+        row: row.getBoundingClientRect(),
+        content: content.getBoundingClientRect(),
+        lastLine: boxes.item(boxes.length - 1),
+        lineEnd: parseFloat(style.paddingRight) || 0,
+        lineHeight: parseFloat(style.lineHeight) || 0,
+      })
+      blame.style.setProperty("--blame-x", `${left}px`)
+      blame.style.setProperty("--blame-y", `${top}px`)
+      blame.style.setProperty("--blame-room", `${room}px`)
+    }
+    place()
+    const observer = new ResizeObserver(place)
+    observer.observe(row)
+    return () => observer.disconnect()
+  })
   const stop = (event: { stopPropagation(): void }) => event.stopPropagation()
-  return <span className="source-line-blame" onPointerDown={stop} onMouseDown={stop} onClick={stop}>{children}</span>
+  return <span ref={ref} className="source-line-blame" onPointerDown={stop} onMouseDown={stop} onClick={stop}>{children}</span>
 }
 
 // lineSpan is the first and last lines' code, without gutters, blame, or
@@ -171,10 +201,13 @@ interface SourceRowProps {
   wedge?: RowMarkers["wedge"]
   onOpenMarker?: SourceChanges["onOpen"]
   blame: ReactNode
+  // blameWrapped is the blamed line wrapping: its blame leaves the flow.
+  blameWrapped: boolean
 }
 
 const SourceRow = memo(function SourceRow({
   number, line, highlighted, gutterWidth, active, selected, unfocused, copyReference, onComment, bar, wedge, onOpenMarker, blame,
+  blameWrapped,
 }: SourceRowProps) {
   return (
     <span
@@ -196,7 +229,7 @@ const SourceRow = memo(function SourceRow({
         {onComment && <LineCommentButton onComment={onComment} />}
       </span>
       <SourceLineContent line={line} highlighted={highlighted} />
-      {blame && <LineBlame>{blame}</LineBlame>}
+      {blame && <LineBlame wrapped={blameWrapped}>{blame}</LineBlame>}
     </span>
   )
 })
@@ -214,6 +247,7 @@ interface SourceRowsProps {
   marks: ReadonlyMap<number, RowMarkers>
   onOpenMarker: SourceChanges["onOpen"] | undefined
   activeBlame: ReactNode
+  wordWrap: boolean
   zonesAt: ReadonlyMap<number, ReactNode>
 }
 
@@ -221,7 +255,7 @@ interface SourceRowsProps {
 // On selection changes, stable row props keep the unaffected gutters and text.
 const SourceRows = memo(function SourceRows({
   lines, highlightedLines, gutterWidth, activeLine, shown, focus, controlsLine, copyReference, onComment,
-  marks, onOpenMarker, activeBlame, zonesAt,
+  marks, onOpenMarker, activeBlame, wordWrap, zonesAt,
 }: SourceRowsProps) {
   return lines.map((line, index) => {
     const number = index + 1
@@ -235,7 +269,7 @@ const SourceRows = memo(function SourceRows({
           unfocused={focus !== null && (number < focus.start || number > focus.end)}
           copyReference={controls ? copyReference : undefined} onComment={controls ? onComment : undefined}
           bar={mark?.bar} wedge={mark?.wedge} onOpenMarker={mark ? onOpenMarker : undefined}
-          blame={active ? activeBlame : null} />
+          blame={active ? activeBlame : null} blameWrapped={active && wordWrap} />
         {zonesAt.get(number)}
       </Fragment>
     )
@@ -495,7 +529,7 @@ export function SourceDocument({ source, language, label, selection, navigation,
         <SourceRows lines={lines} highlightedLines={highlightedLines} gutterWidth={gutterWidth} activeLine={activeLine}
           shown={shown} focus={focus} controlsLine={controlsLine} copyReference={copyReference}
           onComment={comment && range ? commentOnRange : undefined} marks={marks} onOpenMarker={changes?.onOpen}
-          activeBlame={activeBlame} zonesAt={zonesAt} />
+          activeBlame={activeBlame} wordWrap={wordWrap} zonesAt={zonesAt} />
       </code>
     </div>
   )
