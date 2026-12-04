@@ -18,6 +18,29 @@ function storedTheme(page: Page) {
   return page.evaluate(() => window.localStorage.getItem("zero-theme"))
 }
 
+test("a dev server on the same origin keeps its theme separate", async ({ page }) => {
+  const url = `/?project=${rootParam}`
+  await page.goto(url)
+  await page.evaluate(() => localStorage.setItem("zero-theme", "nord"))
+  const isShell = (url: URL) => url.pathname === "/" || url.pathname === "/view"
+  await page.route(isShell, async (route) => {
+    const response = await route.fetch()
+    const html = await response.text()
+    await route.fulfill({ response, body: html.replace('data-install="zero"', 'data-install="zero-dev"') })
+  })
+  await page.reload()
+  await expect(page.locator("html")).toHaveAttribute("data-install", "zero-dev")
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark")
+  const picker = await openColorTheme(page)
+  await picker.getByRole("combobox").fill("tokyo")
+  await page.keyboard.press("Enter")
+  await expect.poll(() => page.evaluate(() => localStorage.getItem("zero-dev-theme"))).toBe("tokyo-night")
+  expect(await storedTheme(page)).toBe("nord")
+  await page.unroute(isShell)
+  await page.reload()
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "nord")
+})
+
 test("the Color Theme pick previews on arrows, reverts on Escape, and keeps on Enter", async ({ page }) => {
   await page.goto(`/?project=${rootParam}`)
   const html = page.locator("html")

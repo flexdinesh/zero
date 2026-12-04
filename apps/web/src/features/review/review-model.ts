@@ -1,3 +1,5 @@
+import { installStorageKey } from "../../lib/storage-key.ts"
+
 // Pure model of the Browser's pages (decision 0184): which addresses the
 // address field accepts and remembers per project.
 
@@ -76,7 +78,7 @@ export function samePage(left: string, right: string): boolean {
 // zero-review-urls stores them.
 export type RecentURLs = Readonly<Record<string, readonly string[]>>
 
-export const recentStorageKey = "zero-review-urls"
+export const recentStorageKey = installStorageKey("-review-urls")
 const recentPerProject = 8
 const recentProjects = 50
 
@@ -130,7 +132,7 @@ export function reviewChoices(recent: readonly string[], query: string): ReviewC
 // with the app, offers it again.
 export type TabPages = Readonly<Record<string, Readonly<Record<string, string>>>>
 
-export const tabPagesStorageKey = "zero-browser-tabs"
+export const tabPagesStorageKey = installStorageKey("-browser-tabs")
 const tabPagesProjects = 50
 
 export function parseTabPages(value: unknown): TabPages {

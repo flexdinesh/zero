@@ -1,3 +1,5 @@
+import { installStorageKey } from "../../lib/storage-key.ts"
+
 // Pure model of the comments on the Browser's page (decision 0184): which
 // visual threads belong to the page that shows, the pins the desktop app
 // draws for them, their rows in the Browser view, and whether a project
@@ -84,7 +86,7 @@ export function commentRow(thread: PageThread, url: string): CommentRow {
 // zero-browser-pins-hidden stores them. Pins show by default.
 export type PinsHidden = readonly string[]
 
-export const pinsStorageKey = "zero-browser-pins-hidden"
+export const pinsStorageKey = installStorageKey("-browser-pins-hidden")
 const pinsProjects = 50
 
 export function parsePinsHidden(value: unknown): PinsHidden {

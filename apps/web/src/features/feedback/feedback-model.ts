@@ -1,3 +1,5 @@
+import { installStorageKey } from "../../lib/storage-key.ts"
+
 import type { SelectionSide } from "@pierre/diffs"
 
 import type { Feedback, FeedbackAnchor, FeedbackCompare, FeedbackLocation, FeedbackMessage, FeedbackSide, FeedbackStatus, FeedbackThread } from "@zero/contracts"
@@ -249,7 +251,7 @@ export function groupByFile(threads: readonly FeedbackThread[]): FileGroup[] {
 // it: feedback id, then thread number, to the thread's updatedAt.
 export type FeedbackSeen = Readonly<Record<string, Readonly<Record<string, string>>>>
 
-export const seenStorageKey = "zero-feedback-seen"
+export const seenStorageKey = installStorageKey("-feedback-seen")
 
 // seenLimit bounds the remembered feedback ids; the oldest go first.
 const seenLimit = 100

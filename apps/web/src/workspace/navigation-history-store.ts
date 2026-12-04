@@ -1,3 +1,5 @@
+import { installStorageKey } from "../lib/storage-key.ts"
+
 import type { RouterHistory } from "@tanstack/react-router"
 import { useRouter } from "@tanstack/react-router"
 import { useSyncExternalStore } from "react"
@@ -6,7 +8,7 @@ import { emptyLog, name, parseLog, resume, visit, type HistoryLog, type HistoryM
 
 // The log lives in this window's session storage: the browser's history
 // survives a reload, so Forward and the names must too (decision 0131).
-const storageKey = "zero:navigation-history"
+const storageKey = installStorageKey(":navigation-history")
 
 export interface NavigationHistoryStore {
   log(): HistoryLog

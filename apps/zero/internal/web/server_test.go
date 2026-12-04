@@ -17,7 +17,18 @@ import (
 	"testing"
 
 	"github.com/flexdinesh/zero/internal/projects"
+	"github.com/flexdinesh/zero/pkg/buildidentity"
 )
+
+func TestShellIdentifiesBrowserStorage(t *testing.T) {
+	old := buildidentity.Channel
+	t.Cleanup(func() { buildidentity.Channel = old })
+	for _, tc := range []struct{ channel, identity string }{{"", "zero"}, {"dev", "zero-dev"}} {
+		buildidentity.Channel = tc.channel
+		response := request(t, newTestApp(t, t.TempDir()), "/")
+		assertContains(t, response.Body.String(), `data-install="`+tc.identity+`"`)
+	}
+}
 
 func TestAppServesSharedMarkdownFixtures(t *testing.T) {
 	root := filepath.Join("..", "..", "..", "..", "testdata", "markdown")

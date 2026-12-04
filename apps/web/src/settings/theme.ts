@@ -1,4 +1,6 @@
-export const THEME_STORAGE_KEY = "zero-theme"
+import { installStorageKey } from "../lib/storage-key.ts"
+
+export const THEME_STORAGE_KEY = installStorageKey("-theme")
 
 export type Theme =
   | "system"

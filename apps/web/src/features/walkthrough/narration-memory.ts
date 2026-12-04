@@ -1,10 +1,12 @@
+import { installStorageKey } from "../../lib/storage-key.ts"
+
 import { isRecord } from "../../api/http.ts"
 
 // Whether the narration panel is collapsed (decision 0135), per browser under
 // zero-narration, across steps and walkthroughs. Until the reader chooses,
 // phones start collapsed, so the code keeps the small screen.
 
-const storageKey = "zero-narration"
+const storageKey = installStorageKey("-narration")
 
 // parseNarrationCollapsed is the stored choice, or null when none was made.
 export function parseNarrationCollapsed(value: unknown): boolean | null {

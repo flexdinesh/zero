@@ -1,3 +1,5 @@
+import { installStorageKey } from "../lib/storage-key.ts"
+
 // Browser memory of project workspaces. Projects are absolute paths, so each
 // project's tabs and folder expansion are shared by sessions that serve it; the last
 // project is kept per session key (/api/projects sessionKey). Pure functions return new values;
@@ -6,7 +8,7 @@
 import { isRecord } from "../api/http.ts"
 import { includesTab, offeredTab, parseStoredTab, sameTab, storedTab, welcomeTab, type StoredTab, type TabFeatures, type WorkspaceTab } from "./workspace-tabs.ts"
 
-export const MEMORY_STORAGE_KEY = "zero-workspaces-v2"
+export const MEMORY_STORAGE_KEY = installStorageKey("-workspaces-v2")
 
 const maxProjects = 100
 const maxSessions = 20
