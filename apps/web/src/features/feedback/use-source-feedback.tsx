@@ -40,6 +40,7 @@ export function useSourceFeedback({
   const threads = showResolved ? file?.all : file?.open
   const feedbackId = feedback?.id ?? ""
   const feedbackProject = feedback?.project ?? project
+  const feedbackBranch = feedback?.branch ?? ""
 
   return useMemo((): SourceComments | undefined => {
     if (!enabled || !path) return undefined
@@ -51,7 +52,7 @@ export function useSourceFeedback({
         zones.push({
           key: `thread-${thread.number}`,
           line: lines ? lines[1] : 0,
-          node: <FeedbackThreadZone thread={thread} feedbackId={feedbackId} project={feedbackProject} actions={actions} navigate={navigate} />,
+          node: <FeedbackThreadZone thread={thread} feedbackId={feedbackId} project={feedbackProject} branch={feedbackBranch} actions={actions} navigate={navigate} />,
         })
       }
     }
@@ -63,5 +64,5 @@ export function useSourceFeedback({
       })
     }
     return { zones, onComment: comment }
-  }, [actions, anchor, cancel, comment, enabled, feedbackId, feedbackProject, navigate, path, submit, threads])
+  }, [actions, anchor, cancel, comment, enabled, feedbackBranch, feedbackId, feedbackProject, navigate, path, submit, threads])
 }

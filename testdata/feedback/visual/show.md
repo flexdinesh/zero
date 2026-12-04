@@ -1,5 +1,5 @@
 # Feedback fb-3k2q8m
-Branch feature/greeting · /home/user/markdown · 4 threads awaiting you
+Branch feature/greeting · /home/user/markdown · 5 threads awaiting you
 
 Reply: zero feedback reply fb-3k2q8m <thread> -m "<what you did>" [--resolve | --wontfix]
 
@@ -59,3 +59,12 @@ Screenshot: zero feedback attachment fb-3k2q8m at-m4p6r2t5vx [--crop -o region.p
 
 **user** · 2026-11-19 09:30 UTC
 The chart legend covers the axis labels here.
+
+## Thread 9 · open · screenshot · `https://acme.example/pricing`
+Page: `Pricing · Acme` · viewport 1280×800 CSS px at 1× · scrolled 0,0 · light scheme
+External page: a site not served from this project; the repository, branch, and commit may not apply
+Region: image 840,260 320×180 of 1280×800 · CSS 840,260 320×180 · document 840,260
+Screenshot: zero feedback attachment fb-3k2q8m at-q7w3e5r2ty [--crop -o region.png]
+
+**user** · 2026-11-20 08:15 UTC
+Match this pricing table's column layout on our plans page.

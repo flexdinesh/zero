@@ -60,6 +60,17 @@ export function pageOpener(page: FeedbackPage, browserTab: boolean): PageOpener 
   return browserTab ? "review" : "browser"
 }
 
+// isExternalPage reports a page not served from the project: its host is
+// not loopback, which the server marks by leaving localhost absent
+// (decision 0200). Its repository, branch, and commit may not apply.
+export function isExternalPage(page: FeedbackPage | undefined): page is FeedbackPage {
+  return page !== undefined && page.localhost === undefined
+}
+
+// externalPageLine is the Markdown line for an external page, as the CLI
+// prints it.
+export const externalPageLine = "External page: a site not served from this project; the repository, branch, and commit may not apply"
+
 // pageWhere says what a page's loopback host refers to: "localhost on your
 // machine" when the reviewer's, "" otherwise.
 export function pageWhere(page: FeedbackPage): string {
@@ -187,9 +198,10 @@ const localhostLines: Readonly<Record<NonNullable<FeedbackPage["localhost"]>, st
 
 // visualLines are a visual thread's lines under its Markdown heading
 // (testdata/feedback/visual/show.md): the page and the color scheme it
-// showed in, what its localhost names, the region in image, CSS, and
-// document pixels, the element hint and its facts, the commit, and the
-// command that reads the screenshot.
+// showed in, what its localhost names or that it is external, the region in
+// image, CSS, and document pixels, the element hint and its facts, the
+// commit (never an external page's, decision 0200), and the command that
+// reads the screenshot.
 export function visualLines(feedbackId: string, visual: FeedbackVisual, command = "zero"): string[] {
   const { attachment, element, head, page, rect } = visual
   const lines: string[] = []
@@ -202,7 +214,7 @@ export function visualLines(feedbackId: string, visual: FeedbackVisual, command 
       `scrolled ${decimal(scroll.x)},${decimal(scroll.y)}`,
       page.colorScheme ? `${page.colorScheme} scheme` : "",
     ].filter(Boolean).join(" · ")}`)
-    if (page.localhost) lines.push(localhostLines[page.localhost])
+    lines.push(page.localhost ? localhostLines[page.localhost] : externalPageLine)
   }
   let region = `Region: image ${rectText(rect)} of ${attachment.width}×${attachment.height}`
   if (page) {
@@ -213,7 +225,7 @@ export function visualLines(feedbackId: string, visual: FeedbackVisual, command 
   }
   lines.push(region)
   if (element) lines.push(`Element (page's hint, unverified): ${elementMarkdown(element)}`, ...elementFactLines(element))
-  if (head) lines.push(`Code at: ${head}`)
+  if (head && !isExternalPage(page)) lines.push(`Code at: ${head}`)
   lines.push(visual.available
     ? `Screenshot: ${command} feedback attachment ${feedbackId} ${attachment.id} [--crop -o region.png]`
     : "Screenshot: not stored (dropped for the storage budget, or its file is missing); the region and page facts above still apply")

@@ -138,6 +138,12 @@ test("a screen tab shows the agent's reply beside the stored screenshot, and key
   await expect(main.getByText("Moved Save inside the card padding.")).toBeVisible()
   await expect(main.getByRole("button", { name: "Reopen" })).toBeVisible()
   await expect(main.locator(".screen-tab-url")).toHaveText("staging.acme.test/settings")
+  // A host that is not loopback is no build of the project (decision 0200):
+  // marked in its row and its tab, with no commit.
+  await expect(rows.nth(1)).toHaveAccessibleName(/ · resolved · external page · staging\.acme\.test\/settings · /)
+  await expect(rows.nth(1).locator(".external-page-mark")).toHaveText("External page")
+  await expect(main.locator(".external-page-mark")).toHaveText("External page: not served from this project")
+  await expect(main.locator(".screen-tab-hash")).toHaveCount(0)
   await expect(main.getByRole("button", { name: /^Open page/ })).toBeVisible()
   await expect(rows.nth(1)).not.toHaveAccessibleName(/new reply/)
 

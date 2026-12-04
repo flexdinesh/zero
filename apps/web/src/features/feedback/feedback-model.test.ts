@@ -254,7 +254,8 @@ test("Copy Prompt names the machine the agent runs on when the project is not lo
 test("Copy Thread for Agent leads the thread's Markdown with how to reply", async () => {
   const feedback = await fixture()
   const prompt = threadPrompt(feedback, thread(feedback, 1))
-  assert.equal(prompt.split("\n")[0], 'Feedback fb-3k2q8m thread 1 in /home/user/markdown. Reply with: zero feedback reply fb-3k2q8m 1 -m "…" [--resolve | --wontfix]')
+  assert.equal(prompt.split("\n")[0], 'Feedback fb-3k2q8m thread 1 on branch feature/greeting in /home/user/markdown. Reply with: zero feedback reply fb-3k2q8m 1 -m "…" [--resolve | --wontfix]')
+  assert.ok(threadPrompt({ ...feedback, branch: "" }, thread(feedback, 1)).startsWith("Feedback fb-3k2q8m thread 1 on a detached HEAD in /home/user/markdown."))
   assert.ok(prompt.includes("## Thread 1 · open · code/main.go:7\n```go\n"))
   const remote = threadPrompt(feedback, thread(feedback, 1), { place: "remote", host: "devbox" }).split("\n")
   assert.ok(remote[0]?.startsWith("Run this on devbox,"))

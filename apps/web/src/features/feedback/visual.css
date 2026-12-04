@@ -44,6 +44,24 @@
 
 /* The screenshot with its rectangle marked; its box comes from the
    container, and it clips the mark's scrim. */
+/* A page not served from the project (decision 0200): quiet, beside its place. */
+.external-page-mark {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  gap: var(--space-1);
+  line-height: var(--text-xs--line-height);
+  white-space: nowrap;
+}
+
+.external-page-mark svg {
+  width: var(--icon-xs);
+  height: var(--icon-xs);
+  flex: none;
+}
+
 .visual-shot {
   position: relative;
   display: block;

@@ -1003,13 +1003,24 @@ func writeThreadMarkdown(out *strings.Builder, hints feedbackHints, id string, t
 	}
 }
 
+// externalPageLine says a visual thread's page is not the project's
+// (decision 0200).
+const externalPageLine = "External page: a site not served from this project; the repository, branch, and commit may not apply"
+
+// externalPage reports a captured page whose host is not loopback, which the
+// server marks by leaving Localhost absent (decision 0200).
+func externalPage(page *contract.FeedbackPage) bool {
+	return page != nil && page.Localhost == ""
+}
+
 // writeVisualMarkdown writes a visual thread's heading and facts (decision
-// 0176): the page, what its loopback URL refers to, the region in image,
-// CSS, and document pixels, the element hint, the commit, and the command
-// that reads the screenshot, never its path, so the CLI and Copy as
-// Markdown write one text. A blank line separates the facts from the
-// messages. Text from the reviewed page (URL, title, element) is in code
-// spans and the element is marked unverified (decision 0178).
+// 0176): the page, what its loopback URL refers to or that it is external,
+// the region in image, CSS, and document pixels, the element hint, the
+// commit (never an external page's), and the command that reads the
+// screenshot, never its path, so the CLI and Copy as Markdown write one
+// text. A blank line separates the facts from the messages. Text from the
+// reviewed page (URL, title, element) is in code spans and the element is
+// marked unverified (decisions 0178, 0200).
 func writeVisualMarkdown(out *strings.Builder, hints feedbackHints, id string, thread contract.FeedbackThread) {
 	visual := thread.Visual
 	label := "screenshot"
@@ -1042,6 +1053,8 @@ func writeVisualMarkdown(out *strings.Builder, hints feedbackHints, id string, t
 			out.WriteString("Localhost: this machine, where the project is; the URL opens as written\n")
 		case contract.FeedbackLocalhostViewer:
 			out.WriteString("Localhost: the reviewer's machine, not this one; the port may not reach the project\n")
+		default:
+			out.WriteString(externalPageLine + "\n")
 		}
 		var clipX, clipY int
 		if page.Clip != nil {
@@ -1076,7 +1089,9 @@ func writeVisualMarkdown(out *strings.Builder, hints feedbackHints, id string, t
 		fmt.Fprintf(out, "Element (page's hint, unverified): %s\n", hint)
 		writeElementFacts(out, element)
 	}
-	if visual.Head != "" {
+	// An external page's commit, recorded before decision 0200, names no
+	// code that served it.
+	if visual.Head != "" && !externalPage(visual.Page) {
 		fmt.Fprintf(out, "Code at: %s\n", visual.Head)
 	}
 	if visual.Available {

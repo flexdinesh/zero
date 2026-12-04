@@ -164,7 +164,8 @@ export function isFeedbackLocalhost(value: unknown): value is FeedbackLocalhost 
 // https as the server normalized and redacted it; Clip, in frame pixels, is
 // the part of the frame kept as the image, absent when the image is the
 // whole frame. Localhost is the server's, from the transport the thread
-// arrived on, and absent for a host that is not loopback.
+// arrived on, and absent for a host that is not loopback: an external page,
+// not served from the project (decision 0200).
 export interface FeedbackPage {
   url: string
   title?: string
@@ -300,7 +301,8 @@ export function isFeedbackUpload(value: unknown): value is FeedbackUpload {
 // FeedbackVisual is a visual thread's target (decision 0176): one
 // screenshot, one rectangle on it, and optionally the page and an element
 // hint. Head is the project's HEAD commit when the thread was created,
-// absent without git. Available is false once the screenshot is gone.
+// absent without git or for an external page (decision 0200). Available is
+// false once the screenshot is gone.
 export interface FeedbackVisual {
   attachment: FeedbackAttachment
   rect: FeedbackRect

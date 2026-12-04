@@ -14,7 +14,7 @@ against `FeedbackUpload`, compare a created thread's `visual` with
 | `draft-minimal.json` | `POST /api/feedback-threads`: pasted image, rectangle only |
 | `draft-page.json` | `POST /api/feedback-threads`: page capture, region clip, color scheme, and an element with everything the Browser view's pick carries ([decision 0184](../../../docs/decisions/0184-browser-view-and-in-page-comments.md)) |
 | `upload.json` | `POST /api/feedback-attachments` response (`FeedbackUpload`) |
-| `feedback.json` | `GET /api/feedback`: an unchanged code thread beside four visual threads: a page capture (5), a pasted screenshot no longer stored whose agent reply's image is not stored either (6, [decision 0197](../../../docs/decisions/0197-agent-reply-screenshots.md)), a capture at 1.25× with the project's loopback, a role that differs from its tag, and a title with backticks (7), and a stored paste (8) |
+| `feedback.json` | `GET /api/feedback`: an unchanged code thread beside five visual threads: a page capture (5), a pasted screenshot no longer stored whose agent reply's image is not stored either (6, [decision 0197](../../../docs/decisions/0197-agent-reply-screenshots.md)), a capture at 1.25× with the project's loopback, a role that differs from its tag, and a title with backticks (7), a stored paste (8), and an external page (9, [decision 0200](../../../docs/decisions/0200-external-pages-in-visual-feedback.md): no `localhost`, with a `head` stored before 0200 that output never prints) |
 | `feedback-cli.json` | `zero feedback show --json`: the same thread with the CLI-only `attachment.path` |
 | `stored.json` | `<state>/zero/feedback/<repo hash>/fb-3k2q8m.json` on disk, with a message's `image` |
 | `problems.json` | A rejected visual draft (400 `invalidFeedback`) |

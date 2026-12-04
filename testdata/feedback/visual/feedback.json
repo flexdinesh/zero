@@ -306,8 +306,56 @@
       ],
       "createdAt": "2026-11-19T09:30:00Z",
       "updatedAt": "2026-11-19T09:30:00Z"
+    },
+    {
+      "number": 9,
+      "status": "open",
+      "awaiting": "agent",
+      "visual": {
+        "attachment": {
+          "id": "at-q7w3e5r2ty",
+          "mediaType": "image/png",
+          "width": 1280,
+          "height": 800,
+          "bytes": 182044,
+          "sha256": "6c1e8a3f5b7d9e2c4a6f8b0d2e4c6a8f1b3d5e7c9a0f2b4d6e8c1a3f5b7d9e0c"
+        },
+        "rect": {
+          "x": 840,
+          "y": 260,
+          "width": 320,
+          "height": 180
+        },
+        "page": {
+          "url": "https://acme.example/pricing",
+          "title": "Pricing · Acme",
+          "viewport": {
+            "width": 1280,
+            "height": 800,
+            "deviceScaleFactor": 1
+          },
+          "scroll": {
+            "x": 0,
+            "y": 0
+          },
+          "colorScheme": "light"
+        },
+        "head": "4e1d8c2b7a9f0e3d5c6b1a2f8e7d9c0b3a4f5e6d",
+        "available": true
+      },
+      "messages": [
+        {
+          "number": 1,
+          "author": "user",
+          "body": "Match this pricing table's column layout on our plans page.",
+          "bodyHTML": "<p>Match this pricing table's column layout on our plans page.</p>\n",
+          "createdAt": "2026-11-20T08:15:00Z"
+        }
+      ],
+      "createdAt": "2026-11-20T08:15:00Z",
+      "updatedAt": "2026-11-20T08:15:00Z"
     }
   ],
   "createdAt": "2026-11-10T09:12:00Z",
-  "updatedAt": "2026-11-19T09:30:00Z"
+  "updatedAt": "2026-11-20T08:15:00Z"
 }

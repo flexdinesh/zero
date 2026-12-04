@@ -12,9 +12,9 @@ import { FeedbackThreadZone } from "./FeedbackThreadZone.tsx"
 import type { StageImage } from "./MessageImage.tsx"
 import { copyImage, cropPNG } from "./screen-image.ts"
 import type { FeedbackActions, FeedbackSession } from "./use-feedback.ts"
-import { VisualShot } from "./VisualTarget.tsx"
+import { ExternalPageMark, VisualShot } from "./VisualTarget.tsx"
 import { copyMargin, expand } from "./visual-geometry.ts"
-import { attachmentURL, elementDetails, elementLabel, isVisualThread, pageAddress, pageOpener, pageWhere, replyImages, visualPlace } from "./visual-model.ts"
+import { attachmentURL, elementDetails, elementLabel, isExternalPage, isVisualThread, pageAddress, pageOpener, pageWhere, replyImages, visualPlace } from "./visual-model.ts"
 
 interface ScreenThreadTabProps {
   project: string
@@ -61,7 +61,7 @@ export function ScreenThreadTab({ feedbackId, navigate, number, onClose, onOpenT
       </div>
     )
   }
-  return <ScreenThread key={`${feedbackId}:${number}`} project={project} feedbackId={feedbackId} thread={thread} visual={thread.visual}
+  return <ScreenThread key={`${feedbackId}:${number}`} project={project} feedbackId={feedbackId} branch={feedback.branch} thread={thread} visual={thread.visual}
     actions={session.actions} navigate={navigate} reviewPage={reviewPage} onPin={onPin} />
 }
 
@@ -89,6 +89,7 @@ const schemeLabels = { light: "Light", dark: "Dark" }
 interface ThreadProps {
   project: string
   feedbackId: string
+  branch: string
   thread: FeedbackThread
   visual: FeedbackVisual
   actions: FeedbackActions
@@ -97,7 +98,7 @@ interface ThreadProps {
   onPin(): void
 }
 
-function ScreenThread({ actions, feedbackId, navigate, onPin, project, reviewPage, thread, visual }: ThreadProps) {
+function ScreenThread({ actions, branch, feedbackId, navigate, onPin, project, reviewPage, thread, visual }: ThreadProps) {
   const image = useRef<HTMLImageElement>(null)
   const canvas = useRef<HTMLDivElement>(null)
   const [failed, setFailed] = useState(false)
@@ -144,6 +145,8 @@ function ScreenThread({ actions, feedbackId, navigate, onPin, project, reviewPag
   const place = visualPlace(visual)
   const opener = useMemo(() => page ? pageOpener(page, reviewPage !== null) : null, [page, reviewPage])
   const where = page ? pageWhere(page) : ""
+  // An external page names no commit, even one stored before 0200.
+  const external = isExternalPage(page)
   const details = useMemo(() => element ? elementDetails(element) : [], [element])
   const hiddenDetails = details.reduce((count, detail) => count + Math.max(0, detail.values.length - detailLimit), 0)
 
@@ -219,6 +222,7 @@ function ScreenThread({ actions, feedbackId, navigate, onPin, project, reviewPag
                 <dd>
                   <span className="screen-tab-url" title={page.url}><AppWindowIcon aria-hidden="true" />{pageAddress(page.url)}</span>
                   {where && <span className="screen-muted">{where}</span>}
+                  {external && <ExternalPageMark>External page: not served from this project</ExternalPageMark>}
                 </dd>
                 {page.title && <><dt>Title</dt><dd className="screen-tab-text">{page.title}</dd></>}
                 {page.colorScheme && <><dt>Scheme</dt><dd className="screen-tab-text">{schemeLabels[page.colorScheme]}</dd></>}
@@ -250,7 +254,7 @@ function ScreenThread({ actions, feedbackId, navigate, onPin, project, reviewPag
               <dt>Captured</dt>
               <dd className="screen-tab-text">
                 <Age time={thread.createdAt} />
-                {head && <> · code at <code className="screen-tab-hash" title={head}>{shortHash(head)}</code></>}
+                {head && !external && <> · code at <code className="screen-tab-hash" title={head}>{shortHash(head)}</code></>}
               </dd>
             </dl>
             {(shown || opener) && (
@@ -270,7 +274,7 @@ function ScreenThread({ actions, feedbackId, navigate, onPin, project, reviewPag
               </div>
             )}
           </div>
-          <FeedbackThreadZone thread={thread} feedbackId={feedbackId} project={project} actions={zoneActions} navigate={navigate} collapsible={false}
+          <FeedbackThreadZone thread={thread} feedbackId={feedbackId} project={project} branch={branch} actions={zoneActions} navigate={navigate} collapsible={false}
             shownImage={reply ? reply.message : "screenshot"} onShowImage={showImage} />
         </aside>
       </div>
