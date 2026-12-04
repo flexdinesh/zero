@@ -315,7 +315,7 @@ func TestMCPServesOverStandardIO(t *testing.T) {
 		t.Fatalf("connect: %v\n%s", err, stderr.String())
 	}
 	tools, err := session.ListTools(ctx, nil)
-	if err != nil || len(tools.Tools) != 9 {
+	if err != nil || len(tools.Tools) != 10 {
 		t.Fatalf("tools/list = %+v, %v\n%s", tools, err, stderr.String())
 	}
 	result, err := session.CallTool(ctx, &sdk.CallToolParams{Name: mcp.ToolFeedbackComment, Arguments: map[string]any{"path": "doc.md", "lines": []int{1, 2}, "message": "Split this?"}})

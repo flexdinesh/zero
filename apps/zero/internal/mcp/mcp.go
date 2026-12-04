@@ -20,6 +20,7 @@ import (
 // Tool names. Feedback Markdown names them in its hints for MCP readers.
 const (
 	ToolFeedbackShow       = "feedback_show"
+	ToolFeedbackWait       = "feedback_wait"
 	ToolFeedbackList       = "feedback_list"
 	ToolFeedbackReply      = "feedback_reply"
 	ToolFeedbackComment    = "feedback_comment"
@@ -36,6 +37,7 @@ const (
 // messages say what to fix.
 type Backend interface {
 	FeedbackShow(ctx context.Context, request FeedbackShowRequest) (FeedbackShown, error)
+	FeedbackWait(ctx context.Context, request FeedbackWaitRequest) (FeedbackShown, error)
 	FeedbackList(ctx context.Context, project string) (FeedbackListed, error)
 	FeedbackReply(ctx context.Context, request FeedbackReplyRequest) (FeedbackPosted, error)
 	FeedbackComment(ctx context.Context, request FeedbackCommentRequest) (FeedbackPosted, error)
@@ -51,6 +53,24 @@ type FeedbackShowRequest struct {
 	Project string `json:"project,omitempty" jsonschema:"the repository or worktree root; default: the server's project"`
 	ID      string `json:"id,omitempty" jsonschema:"the feedback ID such as fb-3k2q8m; default: the project's checked-out branch's"`
 	All     bool   `json:"all,omitempty" jsonschema:"list every thread, not only those awaiting the agent"`
+}
+
+// Wait's bounds in seconds (decision 0198). The default timeout ends the
+// call before the 60 s tool-call timeout most MCP clients apply.
+const (
+	DefaultWaitTimeout = 50
+	MaxWaitTimeout     = 600
+	DefaultWaitQuiet   = 10
+)
+
+// FeedbackWaitRequest waits for threads to await the agent, then reads them
+// as FeedbackShowRequest does. Nil Timeout and Quiet take the defaults.
+type FeedbackWaitRequest struct {
+	Project string `json:"project,omitempty" jsonschema:"the repository or worktree root; default: the server's project"`
+	ID      string `json:"id,omitempty" jsonschema:"the feedback ID such as fb-3k2q8m; default: the project's checked-out branch's, which may have no feedback yet"`
+	All     bool   `json:"all,omitempty" jsonschema:"list every thread, not only those awaiting the agent"`
+	Timeout *int   `json:"timeout,omitempty" jsonschema:"seconds to wait, 1 to 600; default 50, under the 60 s tool-call timeout most MCP clients apply. Raise it only if your client allows longer calls"`
+	Quiet   *int   `json:"quiet,omitempty" jsonschema:"seconds without new feedback, once threads await you, before returning, so a review's comments arrive together; default 10, 0 returns at once"`
 }
 
 // FeedbackShown is the feedback as Markdown and as the contract shape.
@@ -147,6 +167,19 @@ func NewServer(backend Backend, options Options) *sdk.Server {
 		Annotations: readOnly,
 	}, func(ctx context.Context, _ *sdk.CallToolRequest, in FeedbackShowRequest) (*sdk.CallToolResult, any, error) {
 		shown, err := backend.FeedbackShow(ctx, in)
+		if err != nil {
+			return nil, nil, err
+		}
+		return text(shown.Markdown), shown.Feedback, nil
+	})
+
+	sdk.AddTool(server, &sdk.Tool{
+		Name:        ToolFeedbackWait,
+		Title:       "Wait for review feedback",
+		Description: "Block until review feedback threads in Zero await the agent, then return them as feedback_show does. It returns at once when threads already await you; otherwise it waits for the user's next comments, then for 10 s without new ones (quiet) so a review arrives together. It returns after 50 s by default (timeout, up to 600), under the 60 s tool-call timeout most MCP clients apply, with \"Nothing yet\": call it again. Use it after replying to a round of threads, and keep going until the user stops you.",
+		Annotations: readOnly,
+	}, func(ctx context.Context, _ *sdk.CallToolRequest, in FeedbackWaitRequest) (*sdk.CallToolResult, any, error) {
+		shown, err := backend.FeedbackWait(ctx, in)
 		if err != nil {
 			return nil, nil, err
 		}

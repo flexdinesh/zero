@@ -11,6 +11,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"strings"
+	"time"
 
 	"github.com/flexdinesh/zero/internal/app"
 	"github.com/flexdinesh/zero/internal/mcp"
@@ -145,6 +146,32 @@ func (b mcpBackend) FeedbackShow(ctx context.Context, request mcp.FeedbackShowRe
 	_, stored, shown, err := readFeedback(ctx, opts, request.ID, request.All)
 	if err != nil {
 		return mcp.FeedbackShown{}, b.feedbackError(opts, request.ID, err)
+	}
+	return mcp.FeedbackShown{Markdown: renderFeedbackMarkdown(mcpHints{}, stored, shown.Threads, request.All), Feedback: shown}, nil
+}
+
+func (b mcpBackend) FeedbackWait(ctx context.Context, request mcp.FeedbackWaitRequest) (mcp.FeedbackShown, error) {
+	timeout, quiet := mcp.DefaultWaitTimeout, mcp.DefaultWaitQuiet
+	if request.Timeout != nil {
+		timeout = *request.Timeout
+	}
+	if request.Quiet != nil {
+		quiet = *request.Quiet
+	}
+	switch {
+	case timeout < 1 || timeout > mcp.MaxWaitTimeout:
+		return mcp.FeedbackShown{}, fmt.Errorf("timeout must be 1 to %d seconds, not %d", mcp.MaxWaitTimeout, timeout)
+	case quiet < 0:
+		return mcp.FeedbackShown{}, fmt.Errorf("quiet must be 0 or more seconds, not %d", quiet)
+	}
+	opts := b.feedbackOptions(request.Project)
+	limit := time.Duration(timeout) * time.Second
+	_, stored, shown, ready, err := awaitFeedback(ctx, opts, request.ID, request.All, limit, time.Duration(quiet)*time.Second)
+	if err != nil {
+		return mcp.FeedbackShown{}, b.feedbackError(opts, request.ID, err)
+	}
+	if !ready {
+		return mcp.FeedbackShown{Markdown: nothingYet(mcpHints{}, stored.ID, limit), Feedback: shown}, nil
 	}
 	return mcp.FeedbackShown{Markdown: renderFeedbackMarkdown(mcpHints{}, stored, shown.Threads, request.All), Feedback: shown}, nil
 }
@@ -345,6 +372,13 @@ func (mcpHints) imageHint(id, attachment string) string {
 
 func (mcpHints) showAll(id string) string {
 	return fmt.Sprintf(`%s {"id": %q, "all": true}`, mcp.ToolFeedbackShow, id)
+}
+
+func (mcpHints) waitHint(id string) string {
+	if id == "" {
+		return "call " + mcp.ToolFeedbackWait + " with the same arguments"
+	}
+	return fmt.Sprintf(`%s {"id": %q}`, mcp.ToolFeedbackWait, id)
 }
 
 func (mcpHints) elsewhere(message, _ string) error {

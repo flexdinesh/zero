@@ -213,6 +213,7 @@ For each thread, make the change, then reply:
   zero feedback reply fb-3k2q8m <thread> -m "<what you changed>" --resolve
 Decline with --wontfix -m "<why>", or ask a question with -m "<question>" and no status.
 To raise something new: zero feedback comment fb-3k2q8m --path <path> --lines <start>-<end> -m "<text>"
+After each round of replies, run zero feedback wait fb-3k2q8m: it returns with the next comments (allow it 10 minutes, or pass --timeout 2m; exit 2 means nothing yet, run it again). Keep going until I stop you.
 Without the zero CLI: GET http://127.0.0.1:8080/api/feedback?project=%2Fhome%2Fuser%2Fmarkdown&id=fb-3k2q8m
 and reply with POST http://127.0.0.1:8080/api/feedback-messages, JSON {"project","id","thread","body","status","author":"agent"}.
 `)
@@ -224,12 +225,12 @@ and reply with POST http://127.0.0.1:8080/api/feedback-messages, JSON {"project"
   assert.ok(feedbackPrompt({ ...input, branch: "" }).startsWith("Address review feedback fb-3k2q8m on a detached HEAD in"))
 
   // Every subcommand and flag the prompt names is one `zero feedback` takes
-  // (decision 0120): show [--json --all], reply (-m, --resolve, --wontfix),
-  // comment (--path, --lines, -m).
+  // (decisions 0120, 0198): show [--json --all], reply (-m, --resolve,
+  // --wontfix), comment (--path, --lines, -m), wait (--timeout).
   const commands = feedbackPrompt(input).match(/zero feedback \w+/g) ?? []
-  assert.deepEqual([...new Set(commands)], ["zero feedback show", "zero feedback reply", "zero feedback comment"])
+  assert.deepEqual([...new Set(commands)], ["zero feedback show", "zero feedback reply", "zero feedback comment", "zero feedback wait"])
   const flags = new Set(feedbackPrompt(input).match(/(?<![\w-])--?[a-z]+/g) ?? [])
-  assert.deepEqual([...flags].sort(), ["--all", "--json", "--lines", "--path", "--resolve", "--wontfix", "-m"])
+  assert.deepEqual([...flags].sort(), ["--all", "--json", "--lines", "--path", "--resolve", "--timeout", "--wontfix", "-m"])
 })
 
 // A remote or sandbox project's prompt says where to run first, offers no
@@ -247,7 +248,7 @@ test("Copy Prompt names the machine the agent runs on when the project is not lo
   const sandbox = feedbackPrompt({ ...input, origin: null, place: { place: "sandbox", host: "3f2a9c1d7e4b" } })
   assert.ok(sandbox.startsWith(`Run this inside the sandbox (3f2a9c1d7e4b) that serves this project, where zero is ${sandboxZero}.\nFrom its host instead, prefix each command with: docker exec <container>\n`))
   const commands = sandbox.match(/\S*zero feedback \w+/g) ?? []
-  assert.deepEqual([...new Set(commands)], [`${sandboxZero} feedback show`, `${sandboxZero} feedback reply`, `${sandboxZero} feedback comment`])
+  assert.deepEqual([...new Set(commands)], [`${sandboxZero} feedback show`, `${sandboxZero} feedback reply`, `${sandboxZero} feedback comment`, `${sandboxZero} feedback wait`])
 })
 
 test("Copy Thread for Agent leads the thread's Markdown with how to reply", async () => {

@@ -63,6 +63,7 @@ tool reports that it can't find the project, pass `project`.
 | Tool | What it does |
 | --- | --- |
 | `feedback_show` | The threads awaiting the agent as Markdown (`all` for every thread), with the feedback as structured data |
+| `feedback_wait` | Wait until threads await the agent, then return them as `feedback_show` does; see below |
 | `feedback_list` | The repository's feedback, one per branch |
 | `feedback_reply` | Reply to a thread as the agent; `status` `resolved`, `wontfix`, or `open`; `attach`, an absolute PNG path on this machine, shows an image such as the fixed region |
 | `feedback_comment` | Start a thread on lines of a working-tree file, or the whole file |
@@ -71,6 +72,14 @@ tool reports that it can't find the project, pass `project`.
 | `walkthrough_publish` | Publish a walkthrough; the arguments are the draft. `"open": true` opens it as `zero walkthrough publish` does |
 | `walkthrough_list` | A project's walkthroughs, newest first |
 | `walkthrough_delete` | Delete a walkthrough by id |
+
+`feedback_wait` takes `feedback_show`'s arguments plus `timeout` and `quiet`,
+in seconds. It returns at once when threads await the agent; otherwise it waits
+for your next comments, then for `quiet` (default 10) without new ones, so a
+review arrives together. It returns after `timeout` (default 50, up to 600):
+most MCP clients end a tool call after 60 seconds, so the default stays under
+that. With nothing new it answers `Nothing yet`, and the agent calls it again.
+Raise `timeout` only if your agent allows longer tool calls.
 
 Rejected requests come back as tool errors that list every problem by field,
 as the CLI prints them. See [Review feedback](/docs/feedback) and
