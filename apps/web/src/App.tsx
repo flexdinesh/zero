@@ -1160,7 +1160,7 @@ export function App({ project }: AppProps) {
           browser={tabFeatures.browser ? <SidebarBody visible={visibleSidebarView === "browser"}>
             <BrowserView browser={projectBrowser} comments={browserComments} mobile={mobileSidebar} onDismiss={sidebar.dismiss}
               target={{ name: projectName(project), branch: branchFeedback?.branch ?? page.branch, folder: page.projectKind === "folder" }}
-              onOpen={choosePage} onOpenThread={openPageThread} />
+              onOpen={choosePage} onOpenThread={openPageThread} onLocate={() => openBrowser(true)} />
           </SidebarBody> : null}
           walkthroughs={<SidebarBody visible={walkthroughsShown}>
             <WalkthroughsView project={project} session={walkthroughs} context={compareContext} mobile={mobileSidebar}

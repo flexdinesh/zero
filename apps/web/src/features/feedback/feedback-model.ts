@@ -188,6 +188,17 @@ export function lastAuthor(thread: FeedbackThread): string {
   return last ? authorLabel(last) : ""
 }
 
+// agentReplies counts the agent's messages across a feedback's threads.
+export function agentReplies(feedback: Feedback): number {
+  return feedback.threads.reduce((count, thread) => count + thread.messages.filter((message) => message.author === "agent").length, 0)
+}
+
+// repliedSince reports whether the agent has written since a count of its
+// messages was taken (decision 0203).
+export function repliedSince(replies: number, feedback: Feedback): boolean {
+  return agentReplies(feedback) > replies
+}
+
 // activity says what last happened in a thread: "agent replied", "you
 // commented", "agent resolved".
 export function activity(thread: FeedbackThread): string {

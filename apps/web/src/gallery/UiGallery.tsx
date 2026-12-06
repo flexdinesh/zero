@@ -10,6 +10,7 @@ import { DialogShell } from "../components/ui/dialog-shell.tsx"
 import { HoverCard } from "../components/ui/hover-card.tsx"
 import { IconButton, type IconButtonSize } from "../components/ui/icon-button.tsx"
 import { Kbd } from "../components/ui/kbd.tsx"
+import { Step, Steps } from "../components/ui/steps.tsx"
 import { ListButton, ListRow } from "../components/ui/list-row.tsx"
 import { menuItemClass, menuPopupClass, menuSeparatorClass } from "../components/ui/menu.ts"
 import { Notice, StatusMessage } from "../components/ui/notice.tsx"
@@ -164,6 +165,14 @@ export default function UiGallery() {
           <CopyButton text="raised" label="Copy code" variant="raised" />
           <CopyButton text="chip" label="Copy typescript code" variant="chip">typescript</CopyButton>
         </Row>
+      </Section>
+
+      <Section title="Steps">
+        <Steps aria-label="Example steps">
+          <Step title="Copy the setup prompt" state="done" />
+          <Step title="Paste it into your agent on devbox" state="now"><p>Claude Code, Codex, or any coding agent.</p></Step>
+          <Step title="Ask what to explain"><p>&ldquo;Walk me through how login sessions refresh.&rdquo;</p></Step>
+        </Steps>
       </Section>
 
       <Section title="ChangeMark">

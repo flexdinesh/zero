@@ -2,11 +2,11 @@ import assert from "node:assert/strict"
 import { readFile } from "node:fs/promises"
 import test from "node:test"
 
-import { isFeedback, type Feedback, type FeedbackThread } from "@zero/contracts"
+import { isFeedback, type Feedback, type FeedbackAuthor, type FeedbackThread } from "@zero/contracts"
 import { indexFeedback } from "./feedback-index.ts"
 import {
-  activity, anchorKey, anchorLabel, authorLabel, feedbackCompare, feedbackMarkdown, feedbackMeta, feedbackPrompt, groupByFile, isCodeThread, isUnseen,
-  locationLabel, markSeen, plainLine, matchesFilter, parseSeen, placeLabel, reviewCompareOf, routeFeedback, routeThread, screenRoute, statusChange,
+  activity, agentReplies, anchorKey, anchorLabel, authorLabel, feedbackCompare, feedbackMarkdown, feedbackMeta, feedbackPrompt, groupByFile, isCodeThread, isUnseen,
+  locationLabel, markSeen, plainLine, matchesFilter, parseSeen, placeLabel, repliedSince, reviewCompareOf, routeFeedback, routeThread, screenRoute, statusChange,
   threadPrompt, threadRoute, threadTitle, unseenCount, utcTime, type CodeThread,
 } from "./feedback-model.ts"
 import { localPlace, sandboxZero } from "../../lib/agent-place.ts"
@@ -268,4 +268,21 @@ test("times read in UTC to the minute", () => {
   assert.equal(utcTime("2026-11-10T09:12:59Z"), "2026-11-10 09:12 UTC")
   assert.equal(utcTime("2026-11-10T20:12:00+11:00"), "2026-11-10 09:12 UTC")
   assert.equal(utcTime("not a time"), "not a time")
+})
+
+// A copied prompt waits for the agent's next message anywhere in the
+// feedback (decision 0203).
+test("the agent has replied once it writes past the count taken at copy", async () => {
+  const feedback = await fixture()
+  const replies = agentReplies(feedback)
+  assert.equal(repliedSince(replies, feedback), false)
+  const withMessage = (author: FeedbackAuthor): Feedback => feedback.threads.length === 0 ? feedback : {
+    ...feedback,
+    threads: feedback.threads.map((entry, index) => index === 0
+      ? { ...entry, messages: [...entry.messages, { number: entry.messages.length + 1, author, body: "Done.", bodyHTML: "<p>Done.</p>", createdAt: "2026-12-06T00:00:00Z" }] }
+      : entry),
+  }
+  assert.ok(feedback.threads.length > 0)
+  assert.equal(repliedSince(replies, withMessage("agent")), true)
+  assert.equal(repliedSince(replies, withMessage("user")), false)
 })

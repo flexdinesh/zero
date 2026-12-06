@@ -97,6 +97,18 @@
   text-decoration: underline;
 }
 
+/* A copy action reports itself in place (decision 0203): success or
+   destructive ink on the edge and label; the icon changes too. */
+.ui-button[data-variant="outline"][data-status="copied"] {
+  border-color: var(--color-success);
+  color: var(--color-success);
+}
+
+.ui-button[data-variant="outline"][data-status="failed"] {
+  border-color: var(--color-destructive);
+  color: var(--color-destructive);
+}
+
 .ui-button:focus-visible {
   outline: 2px solid var(--color-focus);
   outline-offset: 1px;

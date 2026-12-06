@@ -29,6 +29,10 @@ export interface EmptyWorkspace {
   heading: string
   hint: string
   action: EmptyWorkspaceAction | null
+  // teach shows an example and the steps of a feature still empty
+  // (decision 0203). The Browser teaches in its own tab, which its view
+  // always opens.
+  teach?: "walkthroughs" | "feedback"
 }
 
 function count(value: number, one: string, many: string): string {
@@ -61,11 +65,21 @@ function viewState(input: EmptyWorkspaceInput): EmptyWorkspace {
         : { heading: "Review history", hint: "No uncommitted changes. Open a commit or a branch.", action: null }
     case "walkthroughs":
       return input.walkthroughs === 0
-        ? { heading: "No walkthroughs yet", hint: "Agents publish guided tours of this project here.", action: null }
+        ? {
+          heading: "Let your agent walk you through code",
+          hint: "Ask an AI coding agent to explain a change or a feature. It publishes a walkthrough here: each step opens the lines it’s about, with the explanation above them.",
+          action: null,
+          teach: "walkthroughs",
+        }
         : { heading: "Choose a walkthrough", hint: "Open one from the list to start.", action: null }
     case "feedback":
       return input.feedbackThreads === 0
-        ? { heading: "No feedback yet", hint: "Comment on lines in a diff or file to start a review.", action: null }
+        ? {
+          heading: "Review code with your agent",
+          hint: "Comment on the lines you’d change, the way you would on a pull request. Your agent reads every open thread, answers, and fixes the code.",
+          action: null,
+          teach: "feedback",
+        }
         : { heading: "Review feedback", hint: "Open a thread to see it in its code, or comment on lines in a diff.", action: null }
     case "browser":
       return { heading: "Open a page", hint: "Choose a page from the list to show it in the Browser tab.", action: null }

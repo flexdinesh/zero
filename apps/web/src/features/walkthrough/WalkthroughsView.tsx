@@ -8,11 +8,12 @@ import { Button } from "../../components/ui/button.tsx"
 import { IconButton } from "../../components/ui/icon-button.tsx"
 import { ListRow } from "../../components/ui/list-row.tsx"
 import { Notice, StatusMessage } from "../../components/ui/notice.tsx"
+import { Step, Steps } from "../../components/ui/steps.tsx"
 import { ViewHeader } from "../../components/ui/view-header.tsx"
 import type { Walkthrough, WalkthroughStep } from "@zero/contracts"
 import { useRovingRows } from "../../lib/use-roving-rows.ts"
 import { shareableOrigin } from "../../lib/shareable-origin.ts"
-import { agentWhere } from "../../lib/agent-place.ts"
+import { pasteStep } from "../agent-prompt/agent-prompt.ts"
 import { CopyPrompt } from "../agent-prompt/CopyPrompt.tsx"
 import { useServerPlace } from "../projects/ServerPlaceProvider.tsx"
 import { commitAge, commitDate, type CompareContext } from "../source-control/compare.ts"
@@ -82,9 +83,44 @@ export function WalkthroughsView({ context, mobile, onDismiss, onPresent, projec
 // CopyWalkthroughPrompt copies the prompt that teaches an agent to prepare
 // and publish a walkthrough to this zero (decisions 0049, 0202): an icon in
 // the view header, or a labeled button in the empty list.
-function CopyWalkthroughPrompt({ project, labeled = false }: { project: string; labeled?: boolean }) {
-  return <CopyPrompt labeled={labeled} text={(place) => agentInstructions(shareableOrigin(window.location.origin), project, place)}
+function CopyWalkthroughPrompt({ project, labeled = false, copied, onCopied }: {
+  project: string
+  labeled?: boolean
+  copied?: boolean
+  onCopied?(): void
+}) {
+  return <CopyPrompt labeled={labeled} copied={copied} onCopied={onCopied}
+    text={(place) => agentInstructions(shareableOrigin(window.location.origin), project, place)}
     purpose={(where) => `teach your agent${where ? ` ${where}` : ""} to publish walkthroughs`} />
+}
+
+// WalkthroughsOnboarding is the empty list (decision 0203): what a
+// walkthrough is, then the steps to get one. After a copy the steps
+// advance and the view says it waits; the list replaces it once a
+// walkthrough is published. Leaving the view remounts it, ending the wait.
+function WalkthroughsOnboarding({ project, error }: { project: string; error: string }) {
+  const [waiting, setWaiting] = useState(false)
+  const place = useServerPlace()
+  const paste = pasteStep(place)
+  return (
+    <div className="sidebar-message agent-onboarding">
+      {error && <StatusMessage tone="error" role="alert">{error}</StatusMessage>}
+      <p className="agent-onboarding-lead">A walkthrough is a guided tour of code, written by your AI agent: steps that open the exact lines they explain.</p>
+      <Steps aria-label="Get a walkthrough">
+        <Step title="Copy the setup prompt" state={waiting ? "done" : "todo"}>
+          {!waiting && <p>It teaches your agent how to write a walkthrough and publish it here.</p>}
+          <CopyWalkthroughPrompt project={project} labeled copied={waiting} onCopied={() => setWaiting(true)} />
+        </Step>
+        <Step title={paste.title} state={waiting ? "now" : "todo"}>
+          <p>{paste.detail}</p>
+        </Step>
+        <Step title="Ask what to explain">
+          <p>&ldquo;Walk me through how login sessions refresh.&rdquo; It shows up in this list.</p>
+        </Step>
+      </Steps>
+      {waiting && <p className="agent-waiting" role="status">Waiting for your agent. Its walkthrough shows up here when it&rsquo;s published.</p>}
+    </div>
+  )
 }
 
 interface ListProps {
@@ -123,7 +159,6 @@ function useListTime(active: boolean) {
 
 function WalkthroughList({ session, project, onOpened, shown }: ListProps) {
   const { error, refresh, result } = session.list
-  const where = agentWhere(useServerPlace())
   const entries = useMemo(() => result ?? [], [result])
   const now = useListTime(shown && entries.length > 0)
   const open = (index: number) => {
@@ -142,16 +177,8 @@ function WalkthroughList({ session, project, onOpened, shown }: ListProps) {
     )
   }
   if (!result) return <div className="sidebar-message"><StatusMessage>Loading walkthroughs…</StatusMessage></div>
-  if (entries.length === 0) {
-    return (
-      <div className="sidebar-message">
-        {error && <StatusMessage tone="error" role="alert">{error}</StatusMessage>}
-        <StatusMessage>No walkthroughs for this project yet.</StatusMessage>
-        <StatusMessage>Copy the prompt into your agent{where ? ` ${where}` : ""}, then ask it to explain a change or feature.</StatusMessage>
-        <CopyWalkthroughPrompt project={project} labeled />
-      </div>
-    )
-  }
+  if (entries.length === 0) return <WalkthroughsOnboarding key={shown ? "shown" : "hidden"} project={project} error={error} />
+
   return (
     <div className="walkthroughs-scroll">
       {error && <StatusMessage tone="error" role="alert" className="walkthroughs-stale">{error}</StatusMessage>}

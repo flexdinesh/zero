@@ -24,6 +24,7 @@
 @import "./components/ui/section-toggle.css" layer(ui);
 @import "./components/ui/panel.css" layer(ui);
 @import "./components/ui/kbd.css" layer(ui);
+@import "./components/ui/steps.css" layer(ui);
 @import "./components/ui/brand-mark.css" layer(ui);
 @import "./components/ui/dialog-shell.css" layer(ui);
 @import "./components/ui/confirm-dialog.css" layer(ui);
@@ -57,6 +58,7 @@
 @import "./features/search/search.css" layer(features);
 @import "./features/find/find.css" layer(features);
 @import "./features/source-control/source-control.css" layer(features);
+@import "./features/agent-prompt/agent-prompt.css" layer(features);
 @import "./features/walkthrough/walkthrough.css" layer(features);
 @import "./features/feedback/feedback.css" layer(features);
 @import "./features/feedback/visual.css" layer(features);

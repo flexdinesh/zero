@@ -29,6 +29,8 @@ const walkthroughs = (page: Page) => page.getByRole("listbox", { name: "Walkthro
 const provider = (page: Page) => page.getByTitle("Language server status", { exact: true })
 const navigationPanel = (page: Page) => page.locator(".status-navigation-panel")
 const walkthroughView = (page: Page) => page.locator(".walkthroughs-view")
+// The empty list's definition (decision 0203).
+const emptyWalkthroughs = "A walkthrough is a guided tour of code, written by your AI agent: steps that open the exact lines they explain."
 
 test("unchanged walkthroughs keep relative ages current without losing row focus", async ({ page }) => {
   const time = new Date("2026-11-18T00:00:00Z")
@@ -234,7 +236,7 @@ test("walkthrough polls publish changed summaries and remove deleted badges", as
   await page.route("**/api/walkthroughs?*", (route) => route.fulfill({ json: entries }))
   await page.goto(`/view?project=${rootParam}&path=navigation%2Fgreet.go`)
   await page.getByRole("button", { name: /^Walkthroughs/ }).click()
-  await expect(walkthroughView(page)).toContainText("No walkthroughs for this project yet.")
+  await expect(walkthroughView(page)).toContainText(emptyWalkthroughs)
   await page.getByRole("button", { name: "Explorer", exact: true }).click()
   await pause(page)
 
@@ -256,7 +258,7 @@ test("walkthrough polls publish changed summaries and remove deleted badges", as
   await poll(page, "/api/walkthroughs", 5_000)
   await expect(page.getByRole("button", { name: "Walkthroughs", exact: true })).toBeVisible()
   await page.getByRole("button", { name: "Walkthroughs", exact: true }).click()
-  await expect(walkthroughView(page)).toContainText("No walkthroughs for this project yet.")
+  await expect(walkthroughView(page)).toContainText(emptyWalkthroughs)
 })
 
 test("a closed phone drawer keeps new walkthroughs unread until revealed", async ({ page }) => {
@@ -269,7 +271,7 @@ test("a closed phone drawer keeps new walkthroughs unread until revealed", async
   await openFiles.click()
   const drawer = page.getByRole("dialog", { name: "Walkthroughs", exact: true })
   await page.getByRole("button", { name: "Walkthroughs", exact: true }).click()
-  await expect(walkthroughView(page)).toContainText("No walkthroughs for this project yet.")
+  await expect(walkthroughView(page)).toContainText(emptyWalkthroughs)
   await page.keyboard.press("Escape")
   await expect(drawer).toBeHidden()
   await pause(page)
@@ -295,7 +297,7 @@ for (const cached of ["empty", "populated"]) {
     await page.goto(`/view?project=${rootParam}&path=navigation%2Fgreet.go`)
     await page.getByRole("button", { name: /^Walkthroughs/ }).click()
     const cachedContent = cached === "empty"
-      ? walkthroughView(page).getByText("No walkthroughs for this project yet.", { exact: true })
+      ? walkthroughView(page).getByText(emptyWalkthroughs, { exact: true })
       : walkthroughs(page).getByRole("option", { name: /^First tour/ })
     await expect(cachedContent).toBeVisible()
     await pause(page)
@@ -321,7 +323,7 @@ test("an initial walkthrough error offers Retry and then the empty state", async
   failing = false
   await walkthroughView(page).getByRole("button", { name: "Retry", exact: true }).click()
   await expect(walkthroughView(page).getByRole("alert")).toHaveCount(0)
-  await expect(walkthroughView(page)).toContainText("No walkthroughs for this project yet.")
+  await expect(walkthroughView(page)).toContainText(emptyWalkthroughs)
 })
 
 test("a newer walkthrough refresh aborts a pending poll and ignores its old list", async ({ page }) => {

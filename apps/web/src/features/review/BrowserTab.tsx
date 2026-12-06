@@ -10,6 +10,7 @@ import { ProgressBar } from "../../components/ui/progress-bar.tsx"
 import { TextField } from "../../components/ui/text-field.tsx"
 import { ToggleButton } from "../../components/ui/toggle-button.tsx"
 import type { BrowserFailure } from "../../lib/desktop-bridge.ts"
+import { AgentTeaching } from "../agent-prompt/AgentTeaching.tsx"
 import { useOverlayLayer, useOverlayOpen } from "../../lib/overlay-layers.ts"
 import { blockingFailure, currentPage, failureText, refusedFailure, stageView } from "./browser-model.ts"
 import { pageLabel, reviewChoices, type ReviewChoice } from "./review-model.ts"
@@ -87,7 +88,7 @@ export function BrowserTab({ browser, comments, project }: BrowserTabProps) {
       <RefusedNotice failure={refusedFailure(state)} />
       <div ref={attach} className="browser-stage" data-view={view}>
         {cover && <img className="browser-stage-cover" src={cover} alt="" draggable={false} />}
-        {view === "empty" && <EmptyStage recent={recent} onOpen={open} onForget={forget} />}
+        {view === "empty" && <EmptyStage recent={recent} teach={comments.available} onOpen={open} onForget={forget} />}
         {view === "closed" && <ClosedStage url={remembered} onReload={() => open(remembered)} />}
         {failure && <FailedStage failure={failure} onRetry={() => {
           if (failure.kind === "crashed") act("reload")
@@ -279,13 +280,24 @@ function RefusedNotice({ failure }: { failure: BrowserFailure | null }) {
   )
 }
 
-// EmptyStage fills the stage before the project has a page open.
-function EmptyStage({ recent, onOpen, onForget }: { recent: readonly string[]; onOpen(url: string): void; onForget(url: string): void }) {
+// EmptyStage fills the stage before the project has a page open. Before
+// any page at all, where the Browser takes comments, it shows what
+// commenting on a page gives the agent (decision 0203).
+function EmptyStage({ recent, teach, onOpen, onForget }: {
+  recent: readonly string[]
+  teach: boolean
+  onOpen(url: string): void
+  onForget(url: string): void
+}) {
   const titleID = useId()
   return (
     <div className="browser-state">
       <h2 className="browser-state-title">Open a page of your app</h2>
       <p className="browser-state-detail">Enter its address above, like localhost:5173. The page shows here, beside your files.</p>
+      {teach && recent.length === 0 && <>
+        <p className="browser-state-detail">Then comment on the page itself: your agent gets a screenshot, the element you picked, and where it is in the code, and replies in Feedback.</p>
+        <AgentTeaching kind="browser" />
+      </>}
       {recent.length > 0 && (
         <div className="browser-state-pages">
           <h3 id={titleID} className="browser-state-label">Recent pages</h3>

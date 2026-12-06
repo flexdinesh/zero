@@ -12,3 +12,23 @@
 .empty-workspace-actions .ui-kbd {
   margin-left: var(--space-1);
 }
+
+/* A pane that teaches reads left to right in one column, an example and
+   the steps under its paragraph (decision 0203). */
+.empty-workspace[data-teach] {
+  width: 100%;
+  max-width: 36rem;
+  padding: var(--space-6) var(--space-4);
+  text-align: start;
+}
+
+.empty-workspace[data-teach] > p {
+  max-width: 65ch;
+  margin-bottom: var(--space-4);
+  color: var(--color-text-secondary);
+  line-height: var(--text-sm--line-height);
+}
+
+.empty-workspace[data-teach] .empty-workspace-actions {
+  justify-content: flex-start;
+}

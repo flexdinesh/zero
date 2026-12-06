@@ -101,9 +101,13 @@ test("the Browser activity opens the tab, an address opens a page, and the stage
   await expect(tabs(page).getByRole("tab", { name: "Browser" })).toHaveAttribute("aria-selected", "true")
   const pane = page.locator(".browser-view")
   await expect(pane.getByRole("heading", { name: "Pages" })).toBeVisible()
-  await expect(pane.getByText("Pages of your app that you open show here.")).toBeVisible()
+  // Before any page, the view lists the steps (decision 0203).
+  await expect(pane.getByRole("list", { name: "Get started with the Browser" }).getByRole("listitem")).toHaveCount(3)
   const main = page.getByRole("main")
   await expect(main.getByRole("heading", { name: "Open a page of your app" })).toBeVisible()
+  await expect(main.getByRole("list", { name: "How it works" })).toBeVisible()
+  await pane.getByRole("button", { name: "Enter an address" }).click()
+  await expect(address(page)).toBeFocused()
   await expect(main.getByRole("button", { name: "Back" })).toHaveAttribute("aria-disabled", "true")
   // Without a page the guest shows nowhere.
   await expect.poll(() => lastFrame(page)).toBeNull()

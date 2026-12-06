@@ -1,7 +1,7 @@
 import { cn } from "cn"
 import type { HTMLAttributes } from "react"
 
-export type NoticeTone = "info" | "warning" | "error"
+export type NoticeTone = "info" | "success" | "warning" | "error"
 
 interface NoticeProps extends HTMLAttributes<HTMLDivElement> {
   tone?: NoticeTone

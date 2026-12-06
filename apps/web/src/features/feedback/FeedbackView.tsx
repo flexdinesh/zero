@@ -8,21 +8,24 @@ import { CopyButton } from "../../components/ui/copy-button.tsx"
 import { IconButton } from "../../components/ui/icon-button.tsx"
 import { ListRow } from "../../components/ui/list-row.tsx"
 import { menuItemClass, menuPopupClass, menuPositionerClass, menuSeparatorClass } from "../../components/ui/menu.ts"
+import { Kbd } from "../../components/ui/kbd.tsx"
 import { Notice, StatusMessage } from "../../components/ui/notice.tsx"
 import { SegmentedControl, SegmentedItem } from "../../components/ui/segmented-control.tsx"
+import { Step, Steps } from "../../components/ui/steps.tsx"
 import { ViewHeader } from "../../components/ui/view-header.tsx"
 import type { Feedback, FeedbackThread } from "@zero/contracts"
 import { useClipboardCopy } from "../../lib/clipboard.ts"
 import { shareableOrigin } from "../../lib/shareable-origin.ts"
 import { agentWhere } from "../../lib/agent-place.ts"
+import { agentExamples, pasteStep } from "../agent-prompt/agent-prompt.ts"
 import { CopyPrompt } from "../agent-prompt/CopyPrompt.tsx"
 import { useServerPlace } from "../projects/ServerPlaceProvider.tsx"
 import { useRovingRows } from "../../lib/use-roving-rows.ts"
 import { SidebarBody } from "../../workspace/SidebarBody.tsx"
 import { commitAge, commitDate } from "../source-control/compare.ts"
 import {
-  activity, branchLabel, feedbackMarkdown, feedbackMeta, feedbackPrompt, filterChoices, groupByFile, isUnseen, matchesFilter,
-  placeLabel, screenRoute, statusLabels, statusWords, threadRoute, threadTitle, type ThreadRoute,
+  activity, agentReplies, branchLabel, feedbackMarkdown, feedbackMeta, feedbackPrompt, filterChoices, groupByFile, isUnseen, matchesFilter,
+  placeLabel, repliedSince, screenRoute, statusLabels, statusWords, threadRoute, threadTitle, type ThreadRoute,
 } from "./feedback-model.ts"
 import { FeedbackStatusIcon, FeedbackThreadZone } from "./FeedbackThreadZone.tsx"
 import { ExternalPageMark, VisualThumb } from "./VisualTarget.tsx"
@@ -44,23 +47,47 @@ interface FeedbackViewProps {
   navigate(href: string): void
 }
 
-// emptyFact and emptyHint are the empty view's text: what is empty, then
-// the steps in order, naming where the agent runs when the project is not
-// local (decisions 0187, 0202).
-function emptyFact(branch: string): string {
-  return branch ? "No feedback on this branch yet." : "No feedback on this detached HEAD yet."
-}
-function emptyHint(where: string): string {
-  return `Select lines in a diff or file and press C to comment, then copy the prompt for your agent${where ? ` ${where}` : ""}.`
+// FeedbackOnboarding is the empty view (decision 0203): what feedback is,
+// then the steps in the order the user takes them, naming where the agent
+// runs when the project is not local (decisions 0187, 0202). No button:
+// the header's Copy Prompt waits for a first thread.
+function FeedbackOnboarding({ branch }: { branch: string }) {
+  const paste = pasteStep(useServerPlace())
+  return (
+    <div className="sidebar-message agent-onboarding">
+      <p className="agent-onboarding-lead">Review your agent&rsquo;s work like a pull request: comment on lines, and your agent replies in the thread and fixes the code.</p>
+      <Steps aria-label={branch ? "Start feedback on this branch" : "Start feedback on this detached HEAD"}>
+        <Step title="Comment on code"><p>Select lines in a diff or file, then press <Kbd>C</Kbd>.</p></Step>
+        <Step title="Copy the prompt"><p>Copy Prompt in this view&rsquo;s header turns on after your first comment.</p></Step>
+        <Step title={paste.title}><p>{paste.detail} Its replies show in each thread.</p></Step>
+      </Steps>
+    </div>
+  )
 }
 
 // CopyFeedbackPrompt copies the prompt that sends an agent to the threads
 // waiting on it, from the view header; it waits for a first thread.
-function CopyFeedbackPrompt({ feedback, project }: { feedback: Feedback | null; project: string }) {
+function CopyFeedbackPrompt({ feedback, project, onCopied }: { feedback: Feedback | null; project: string; onCopied(): void }) {
   const id = feedback && feedback.threads.length > 0 ? feedback.id : ""
-  return <CopyPrompt disabledReason={feedback && id ? undefined : "Comment on code first"}
+  return <CopyPrompt disabledReason={feedback && id ? undefined : "Comment on code first"} onCopied={onCopied}
     text={(place) => feedback && id ? feedbackPrompt({ origin: shareableOrigin(window.location.origin), project, id, branch: feedback.branch, place }) : ""}
     purpose={(where) => `send your agent${where ? ` ${where}` : ""} to these threads`} />
+}
+
+// PromptCopiedNotice says where a copied prompt goes and waits for the
+// agent's first reply, which ends it, as does dismissing it (decision 0203).
+function PromptCopiedNotice({ onDismiss }: { onDismiss(): void }) {
+  const where = agentWhere(useServerPlace())
+  return (
+    // The copy control announces the copy; the bar stays as a group.
+    <Notice tone="success" layout="bar" role="group" aria-label="Prompt copied" className="agent-copied">
+      <CheckIcon aria-hidden="true" />
+      <span className="agent-copied-text">
+        <strong>Prompt copied to clipboard.</strong> Paste it into {where ? `your agent ${where}` : `your coding agent (${agentExamples})`}. Its replies show in each thread.
+      </span>
+      <IconButton size="xs" label="Dismiss" icon={<XIcon aria-hidden="true" />} onClick={onDismiss} />
+    </Notice>
+  )
 }
 
 // BranchPicker chooses whose feedback the view shows: the checkout's branch
@@ -143,10 +170,16 @@ export function FeedbackView({ branch, mobile, navigate, onDismiss, onOpenThread
     })
   }
   const hasThreads = (feedback?.threads.length ?? 0) > 0
+  // A copy waits on the feedback it was made for, counting its agent
+  // messages then; a reply, or another branch's feedback, ends the wait.
+  const [copiedFor, setCopiedFor] = useState<{ id: string; replies: number } | null>(null)
+  const copiedShown = copiedFor !== null && feedback !== null && feedback.id === copiedFor.id && !repliedSince(copiedFor.replies, feedback)
   return (
     <div className="feedback-view">
       <ViewHeader className="explorer-header sidebar-header" title="Feedback" actions={<>
-        <CopyFeedbackPrompt feedback={feedback} project={project} />
+        <CopyFeedbackPrompt feedback={feedback} project={project} onCopied={() => {
+          if (feedback?.id) setCopiedFor({ id: feedback.id, replies: agentReplies(feedback) })
+        }} />
         <Menu.Root>
           <Menu.Trigger render={<IconButton label="More Feedback Actions" tone={markdown.status === "copied" ? "success" : "default"}
             icon={markdown.status === "copied" ? <CheckIcon aria-hidden="true" /> : <EllipsisIcon aria-hidden="true" />} />} />
@@ -168,6 +201,7 @@ export function FeedbackView({ branch, mobile, navigate, onDismiss, onOpenThread
         <span className="visually-hidden" role="status">{markdown.status === "copied" ? "Threads copied as Markdown" : markdown.status === "failed" ? "Copy failed" : ""}</span>
         {mobile && <IconButton label="Close feedback" icon={<XIcon aria-hidden="true" />} onClick={onDismiss} />}
       </>} />
+      {copiedShown && <PromptCopiedNotice onDismiss={() => setCopiedFor(null)} />}
       <div className="feedback-scroll">
         <div className="feedback-heading">
           <BranchPicker branch={branch} view={view} />
@@ -221,7 +255,6 @@ interface BodyProps {
 
 function FeedbackBody({ navigate, onOpenThread, threads, view, visible }: BodyProps) {
   const { load, feedback } = view.session
-  const place = useServerPlace()
   if (load.kind === "missing") {
     return (
       <div className="sidebar-message">
@@ -239,14 +272,7 @@ function FeedbackBody({ navigate, onOpenThread, threads, view, visible }: BodyPr
     )
   }
   if (!feedback) return <div className="sidebar-message"><StatusMessage>Loading feedback…</StatusMessage></div>
-  if (feedback.threads.length === 0) {
-    return (
-      <div className="sidebar-message">
-        <StatusMessage>{emptyFact(feedback.branch)}</StatusMessage>
-        <StatusMessage>{emptyHint(agentWhere(place))}</StatusMessage>
-      </div>
-    )
-  }
+  if (feedback.threads.length === 0) return <FeedbackOnboarding branch={feedback.branch} />
   return <>
     {load.kind === "error" && <StatusMessage tone="error" role="alert" className="feedback-stale">{load.message}</StatusMessage>}
     {threads.length === 0

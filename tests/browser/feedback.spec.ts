@@ -415,6 +415,12 @@ test("the Feedback view lists, filters, opens, and copies threads", async ({ pag
   await expect(copyPrompt).toHaveAttribute("data-status", "copied")
   await expect.poll(() => copiedText(page)).toContain(`Read the threads waiting on you: zero feedback show ${id}`)
   expect(await copiedText(page)).toContain(`in ${live.root}.`)
+  // The copy says where to paste and waits for the agent; dismissing ends it
+  // (decision 0203).
+  const copied = page.locator(".feedback-view .agent-copied")
+  await expect(copied).toContainText("Prompt copied to clipboard. Paste it into your coding agent")
+  await copied.getByRole("button", { name: "Dismiss" }).click()
+  await expect(copied).toHaveCount(0)
 
   // Copy as Markdown copies the filtered threads.
   await view.getByRole("button", { name: "More Feedback Actions" }).click()
@@ -441,8 +447,10 @@ test("the Feedback view lists, filters, opens, and copies threads", async ({ pag
   await page.locator(".feedback-view").getByRole("button", { name: "More Feedback Actions" }).click()
   await page.getByRole("menuitem", { name: "Delete feedback" }).click()
   await page.getByRole("group", { name: "Delete feedback" }).getByRole("button", { name: "Delete" }).click()
-  await expect(page.locator(".feedback-view")).toContainText("No feedback on this branch yet.")
-  await expect(page.locator(".feedback-view")).toContainText("Select lines in a diff or file and press C to comment, then copy the prompt for your agent.")
+  // The empty view says what feedback is, then the steps (decision 0203).
+  await expect(page.locator(".feedback-view")).toContainText("Review your agent’s work like a pull request")
+  await expect(page.locator(".feedback-view").getByRole("list", { name: "Start feedback on this branch" }).getByRole("listitem"))
+    .toHaveText([/Comment on code/, /Copy the prompt/, /Paste it into your coding agent/])
   // The empty view offers no prompt to copy; the header's waits for a thread.
   await expect(page.locator(".feedback-view .sidebar-message").getByRole("button")).toHaveCount(0)
   await expect(page.locator(".feedback-view").getByRole("button", { name: "Copy Prompt", exact: true })).toBeDisabled()
