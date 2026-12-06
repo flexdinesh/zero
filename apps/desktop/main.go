@@ -84,6 +84,9 @@ type host struct {
 	// logDir holds desktop.log and its crash output; "" keeps none
 	// (decision 0152).
 	logDir string
+	// debug logs what ZERO_LOG=debug asks for, such as the order of launch
+	// events (decision 0205).
+	debug bool
 	// browsers coalesces the news of guest pages (decision 0184).
 	browsers browserNews
 	// experiments remembers the user's choice of experimental features
@@ -115,6 +118,7 @@ func main() {
 		noticeTargets:  map[string]string{},
 		versionNoticed: map[string]bool{},
 		logDir:         logs,
+		debug:          debugLogging(os.Getenv),
 	}
 	app.notify = app.showWarning
 	app.browsers.announcing = map[browserTopic]bool{}
@@ -156,6 +160,14 @@ func main() {
 	if runtime.GOOS == "darwin" {
 		mygo.App.OnOpenURL(func(raw string) {
 			app.raise()
+			// AppKit delivers a launch link before the app is ready, on
+			// this thread, so claiming it here comes before the first
+			// window opens (decision 0205).
+			if app.first.claim(raw) {
+				app.debugf("link for %s claimed the first window", linkHost(raw))
+				return
+			}
+			app.debugf("link for %s came once the first window was opening", linkHost(raw))
 			go app.openLink(raw)
 		})
 	}
@@ -167,7 +179,8 @@ func main() {
 		// The first page opens what the arguments ask for; ensuring the
 		// daemon can take seconds, off the main thread.
 		go func() {
-			app.first.open(app.startURL(os.Args[1:], workingDir), app.openWindow)
+			source := app.first.open(app.startURL(os.Args[1:], workingDir), app.linkPage, app.openWindow)
+			app.debugf("first window opened from the %s", source)
 		}()
 	})
 	mygo.App.OnQuit(pages.Close)
@@ -533,12 +546,34 @@ func (h *host) handleArgs(args []string, workingDir string) {
 }
 
 func (h *host) openLink(raw string) {
+	if page, ok := h.linkPage(raw); ok {
+		h.load(page)
+	}
+}
+
+// linkPage resolves a link into its page, reporting one that is not a link
+// or names a connection this computer has not saved.
+func (h *host) linkPage(raw string) (string, bool) {
 	target, err := link.Parse(buildidentity.Name(), raw)
 	if err != nil {
 		h.report("Not a "+buildidentity.Name()+" link.", raw)
-		return
+		return "", false
 	}
-	h.loadLink(target)
+	if !h.connections.Known(target.Connection) {
+		h.reportNotPaired()
+		return "", false
+	}
+	return appURL(target), true
+}
+
+// linkHost names a link's connection for the log, never its path or query,
+// which can name the user's folders.
+func linkHost(raw string) string {
+	target, err := link.Parse(buildidentity.Name(), raw)
+	if err != nil {
+		return "an invalid link"
+	}
+	return target.Connection
 }
 
 // loadLink opens a link in its connection's window; a connection this computer

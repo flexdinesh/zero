@@ -91,12 +91,20 @@ func TestOnlyNamesConnection(t *testing.T) {
 	}
 }
 
+// resolveLinks resolves raw links to "page:<raw>", refusing "bad".
+func resolveLinks(raw string) (string, bool) {
+	if raw == "bad" {
+		return "", false
+	}
+	return "page:" + raw, true
+}
+
 func TestFirstPageOpensOnTheStartPage(t *testing.T) {
 	var first firstPage
 	got := ""
-	first.open("start", func(page string) { got = page })
-	if got != "start" {
-		t.Fatalf("first page %q", got)
+	source := first.open("start", resolveLinks, func(page string) { got = page })
+	if got != "start" || source != fromStart {
+		t.Fatalf("first page %q from %q", got, source)
 	}
 }
 
@@ -106,15 +114,89 @@ func TestALinkBeforeTheWindowBecomesTheFirstPage(t *testing.T) {
 		t.Fatal("requests before the window were not kept")
 	}
 	got := ""
-	first.open("start", func(page string) { got = page })
-	if got != "two" {
-		t.Fatalf("first page %q, want the latest link", got)
+	source := first.open("start", resolveLinks, func(page string) { got = page })
+	if got != "two" || source != fromRequest {
+		t.Fatalf("first page %q from %q, want the latest link", got, source)
 	}
+}
+
+// A link that launches the app on macOS arrives as an event, before the
+// window opens: it is the first window, not a second beside the local one
+// (decision 0205).
+func TestALaunchLinkIsTheFirstWindow(t *testing.T) {
+	var first firstPage
+	if !first.claim("zero://r-0123456789ab/") {
+		t.Fatal("claim before the window was not kept")
+	}
+	var opened []string
+	source := first.open("start", resolveLinks, func(page string) { opened = append(opened, page) })
+	if len(opened) != 1 || opened[0] != "page:zero://r-0123456789ab/" || source != fromLink {
+		t.Fatalf("opened %q from %q, want only the link's page", opened, source)
+	}
+}
+
+func TestARefusedLaunchLinkOpensTheStartPage(t *testing.T) {
+	var first firstPage
+	first.claim("bad")
+	got := ""
+	source := first.open("start", resolveLinks, func(page string) { got = page })
+	if got != "start" || source != fromRefused {
+		t.Fatalf("first page %q from %q", got, source)
+	}
+}
+
+func TestTheLatestOfClaimsAndRequestsWins(t *testing.T) {
+	var first firstPage
+	first.request("asked")
+	first.claim("claimed")
+	got := ""
+	first.open("start", resolveLinks, func(page string) { got = page })
+	if got != "page:claimed" {
+		t.Fatalf("first page %q, want the later claim", got)
+	}
+
+	var again firstPage
+	again.claim("claimed")
+	again.request("asked")
+	again.open("start", resolveLinks, func(page string) { got = page })
+	if got != "asked" {
+		t.Fatalf("first page %q, want the later request", got)
+	}
+}
+
+func TestAClaimAfterTheWindowLoadsThere(t *testing.T) {
+	var first firstPage
+	first.open("start", resolveLinks, func(string) {})
+	if first.claim("link") {
+		t.Fatal("claim after the window was kept")
+	}
+}
+
+// Creating the window waits for the main thread, where claims run: a claim
+// while the window opens must answer at once, not wait for it.
+func TestAClaimWhileTheWindowOpensNeverWaits(t *testing.T) {
+	var first firstPage
+	creating := make(chan struct{})
+	release := make(chan struct{})
+	done := make(chan struct{})
+	go func() {
+		first.open("start", resolveLinks, func(string) {
+			close(creating)
+			<-release
+		})
+		close(done)
+	}()
+	<-creating
+	if first.claim("link") {
+		t.Fatal("claim while the window opens was kept")
+	}
+	close(release)
+	<-done
 }
 
 func TestALinkAfterTheWindowLoadsThere(t *testing.T) {
 	var first firstPage
-	first.open("start", func(string) {})
+	first.open("start", resolveLinks, func(string) {})
 	if first.request("link") {
 		t.Fatal("request after the window was kept")
 	}
