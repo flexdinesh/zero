@@ -1,5 +1,6 @@
 import { Button } from "../components/ui/button.tsx"
 import { Kbd } from "../components/ui/kbd.tsx"
+import { AgentTeaching } from "../features/agent-prompt/AgentTeaching.tsx"
 import { useSearchSummary } from "../features/search/SearchProvider.tsx"
 import { emptyWorkspace, type EmptyWorkspace as EmptyWorkspaceState, type EmptyWorkspaceAction, type EmptyWorkspaceInput } from "./empty-workspace.ts"
 
@@ -37,9 +38,10 @@ export function EmptyWorkspace({ state, viewName, onAction, onWelcome }: EmptyWo
   const { action } = state
   const label = action ? actionLabel(action, viewName) : null
   return (
-    <div className="empty empty-workspace">
+    <div className="empty empty-workspace" data-teach={state.teach}>
       <h1>{state.heading}</h1>
       <p>{state.hint}</p>
+      {state.teach && <AgentTeaching kind={state.teach} />}
       <div className="empty-workspace-actions">
         {action && label && (
           <Button variant="outline" onClick={() => onAction(action)}>

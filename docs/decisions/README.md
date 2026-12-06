@@ -201,3 +201,4 @@ rewriting history; update `Status` on the old record.
 | [0200](0200-external-pages-in-visual-feedback.md) | External pages in visual feedback | Accepted; extends 0176, 0178, 0184, 0187 |
 | [0201](0201-wrapped-blame-overlay.md) | Wrapped lines keep their blame on the line | Accepted; supersedes 0173's wrapped blame placement; extends 0139 |
 | [0202](0202-one-vocabulary-for-agent-prompts.md) | One vocabulary for agent prompts | Accepted; revises 0049; extends 0052, 0120, 0187 |
+| [0203](0203-teach-agent-prompts.md) | Teach agent prompts to new users | Accepted; supersedes 0202's empty-state shape; extends 0052, 0184, 0187 |

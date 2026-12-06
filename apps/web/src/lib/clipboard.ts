@@ -33,7 +33,8 @@ export async function writeClipboard(source: string): Promise<void> {
   if (!copyWithSelection(source)) throw new Error("clipboard unavailable")
 }
 
-// useClipboardCopy copies text and reports Copied/Copy failed briefly.
+// useClipboardCopy copies text and reports Copied/Copy failed briefly; a
+// copy resolves whether it succeeded.
 export function useClipboardCopy(resetAfter = 1600) {
   const [status, setStatus] = useState<CopyStatus>("idle")
   const resetTimer = useRef<number | null>(null)
@@ -42,15 +43,18 @@ export function useClipboardCopy(resetAfter = 1600) {
     if (resetTimer.current !== null) window.clearTimeout(resetTimer.current)
   }, [])
 
-  const copy = useCallback(async (text: string) => {
+  const copy = useCallback(async (text: string): Promise<boolean> => {
     if (resetTimer.current !== null) window.clearTimeout(resetTimer.current)
+    let copied = false
     try {
       await writeClipboard(text)
+      copied = true
       setStatus("copied")
     } catch {
       setStatus("failed")
     }
     resetTimer.current = window.setTimeout(() => setStatus("idle"), resetAfter)
+    return copied
   }, [resetAfter])
 
   return { status, copy }

@@ -1,11 +1,17 @@
 import { AppWindowIcon, XIcon } from "lucide-react"
 import { useId } from "react"
 
+import { Button } from "../../components/ui/button.tsx"
 import { IconButton } from "../../components/ui/icon-button.tsx"
+import { Kbd } from "../../components/ui/kbd.tsx"
 import { ListRow } from "../../components/ui/list-row.tsx"
 import { StatusMessage } from "../../components/ui/notice.tsx"
+import { Step, Steps } from "../../components/ui/steps.tsx"
 import { ViewHeader } from "../../components/ui/view-header.tsx"
+import { agentWhere } from "../../lib/agent-place.ts"
 import { useRovingRows } from "../../lib/use-roving-rows.ts"
+import { agentExamples } from "../agent-prompt/agent-prompt.ts"
+import { useServerPlace } from "../projects/ServerPlaceProvider.tsx"
 import { CommentTarget, type CommentTargetProps } from "../feedback/CommentTarget.tsx"
 import { ExternalPageMark } from "../feedback/VisualTarget.tsx"
 import { commentRow, openCount, type PageThread } from "./browser-comments.ts"
@@ -29,6 +35,36 @@ interface BrowserViewProps {
   onOpen(url: string, newTab: boolean): void
   // onOpenThread opens a thread's screen tab.
   onOpenThread(thread: number): void
+  // onLocate brings a Browser tab forward with its address field focused.
+  onLocate(): void
+}
+
+// BrowserOnboarding is the view before any page (decision 0203): what the
+// Browser is for, then the steps. Commenting steps show only where the
+// Browser takes comments.
+function BrowserOnboarding({ comments, onLocate }: { comments: boolean; onLocate(): void }) {
+  const where = agentWhere(useServerPlace())
+  return (
+    <div className="sidebar-message agent-onboarding browser-onboarding">
+      <p className="agent-onboarding-lead">
+        {comments
+          ? "Open your running app beside its code, point at what’s wrong, and send it to your agent as feedback."
+          : "Open your running app beside its code. Pages you open show here."}
+      </p>
+      <Steps aria-label="Get started with the Browser">
+        <Step title="Open a page of your app">
+          <p>Enter its address in the Browser tab, like <code>localhost:5173</code>.</p>
+          <Button variant="outline" onClick={onLocate}><AppWindowIcon aria-hidden="true" />Enter an address</Button>
+        </Step>
+        {comments && <>
+          <Step title="Comment on what you see"><p>Choose Comment or press <Kbd>{commentKeys}</Kbd>, then click the part of the page you mean.</p></Step>
+          <Step title="Send it to your agent">
+            <p>Comments join Feedback. Copy its prompt into your agent{where ? ` ${where}` : ` (${agentExamples})`}.</p>
+          </Step>
+        </>}
+      </Steps>
+    </div>
+  )
 }
 
 // BrowserView is the Browser activity (decision 0184): the project's pages,
@@ -36,7 +72,7 @@ interface BrowserViewProps {
 // open in any Browser tab marked (decision 0195), then the comments on that
 // page, and where comments go. Choosing a page opens it, Cmd/Ctrl or a
 // middle click in a new tab; choosing a comment opens its thread.
-export function BrowserView({ browser, comments, mobile, onDismiss, onOpen, onOpenThread, target }: BrowserViewProps) {
+export function BrowserView({ browser, comments, mobile, onDismiss, onLocate, onOpen, onOpenThread, target }: BrowserViewProps) {
   const { recent, state, forget, pages, multiple } = browser
   const pagesID = useId()
   const current = state ? recent.indexOf(state.url) : -1
@@ -59,9 +95,10 @@ export function BrowserView({ browser, comments, mobile, onDismiss, onOpen, onOp
         <section className="browser-view-section" aria-labelledby={pagesID}>
           <h3 id={pagesID} className="browser-view-heading">Pages</h3>
           {recent.length === 0 ? (
-            <StatusMessage className="browser-view-empty">
-              Pages of your app that you open show here. Enter an address in the Browser tab to open the first.
-            </StatusMessage>
+            <BrowserOnboarding comments={comments.available} onLocate={() => {
+              onLocate()
+              if (mobile) onDismiss()
+            }} />
           ) : (
             <div ref={container} role="listbox" aria-labelledby={pagesID} onKeyDown={onKeyDown}>
               {recent.map((url, index) => {

@@ -4,6 +4,8 @@ import path from "node:path"
 
 import { expect, test } from "@playwright/test"
 
+import type { WalkthroughSummary } from "../../packages/contracts/src/walkthroughs.ts"
+import { copiedText, grantClipboard, recordClipboard } from "./clipboard.ts"
 import { gitFixtureRoot } from "./git-fixture.ts"
 import { gitApiOrigin } from "./ports.ts"
 
@@ -242,4 +244,36 @@ test("progress: new marks, a pinned preview tab, resume, read checks, and finish
   } finally {
     await request.delete(`${gitApiOrigin}/api/walkthroughs?project=${encodeURIComponent(gitFixtureRoot)}&id=${id}`)
   }
+})
+
+// A new user is told what a walkthrough is and how to get one; a copy
+// advances the steps and waits until a walkthrough arrives (decision 0203).
+test("the empty list teaches the steps, and a copy waits for the first walkthrough", async ({ page }) => {
+  await grantClipboard(page)
+  await recordClipboard(page)
+  let entries: WalkthroughSummary[] = []
+  await page.route("**/api/walkthroughs?*", (route) => route.fulfill({ json: entries }))
+  await page.goto(`${gitApiOrigin}/?project=${encodeURIComponent(gitFixtureRoot)}`)
+  await page.getByRole("button", { name: "Close Welcome" }).click()
+  await page.getByRole("navigation", { name: "Views" }).getByRole("button", { name: /^Walkthroughs/ }).click()
+
+  const view = page.locator(".walkthroughs-view")
+  await expect(view).toContainText("A walkthrough is a guided tour of code, written by your AI agent")
+  const steps = view.getByRole("list", { name: "Get a walkthrough" }).getByRole("listitem")
+  await expect(steps).toHaveText([/Copy the setup prompt/, /Paste it into your coding agent.*Claude Code, Codex/, /Ask what to explain/])
+  // The empty pane shows an example and the same three steps.
+  await expect(page.getByRole("main").getByRole("heading", { name: "Let your agent walk you through code" })).toBeVisible()
+  await expect(page.getByRole("main").getByRole("list", { name: "How it works" }).getByRole("listitem")).toHaveCount(3)
+
+  await view.getByRole("button", { name: "Copy prompt", exact: true }).click()
+  await expect.poll(() => copiedText(page)).toContain("Write a Zero walkthrough")
+  await expect(view.getByRole("button", { name: "Copied to clipboard", exact: true })).toBeVisible()
+  await expect(steps.nth(0)).toContainText("(done)")
+  await expect(steps.nth(1)).toHaveAttribute("aria-current", "step")
+  await expect(view.getByText(/^Waiting for your agent\./)).toBeVisible()
+
+  entries = [{ id: "first", title: "First tour", updatedAt: "2026-12-06T00:00:00Z", stepCount: 2 }]
+  await view.getByRole("button", { name: "Refresh" }).click()
+  await expect(page.getByRole("listbox", { name: "Walkthroughs" }).getByRole("option", { name: /^First tour/ })).toBeVisible()
+  await expect(view.getByText(/^Waiting for your agent\./)).toHaveCount(0)
 })
