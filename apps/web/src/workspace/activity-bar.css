@@ -9,10 +9,13 @@
   background: var(--color-workspace-chrome);
 }
 
-/* Items are bar icon buttons whose state layers fill the row. */
+/* Items are bar icon buttons whose state layers fill the row. The row fills
+   the rail inside its border, so fills never cover the hairline. */
 .activity-item {
   --icon-button-glyph: var(--icon-lg);
   position: relative;
+  width: 100%;
+  height: var(--bar-size);
   background: transparent;
 }
 

@@ -1,5 +1,5 @@
 import {
-  EllipsisIcon, FoldVerticalIcon, ListXIcon, RefreshCwIcon, UnfoldVerticalIcon, XIcon,
+  ChevronsDownUpIcon, ChevronsUpDownIcon, EllipsisIcon, ListXIcon, RefreshCwIcon, XIcon,
 } from "lucide-react"
 import { useLayoutEffect, useMemo, useRef, type KeyboardEvent, type ReactNode } from "react"
 
@@ -157,7 +157,7 @@ export function SearchView({ mobile, onDismiss, onLeave, unscanned = null, sessi
         <IconButton label="Clear Search Results" icon={<ListXIcon aria-hidden="true" />}
           disabled={!query.pattern && !results} onClick={session.clear} />
         <IconButton label={anyExpanded ? "Collapse All" : "Expand All"}
-          icon={anyExpanded ? <FoldVerticalIcon aria-hidden="true" /> : <UnfoldVerticalIcon aria-hidden="true" />}
+          icon={anyExpanded ? <ChevronsDownUpIcon aria-hidden="true" /> : <ChevronsUpDownIcon aria-hidden="true" />}
           disabled={!results?.files.length} onClick={() => session.setAllCollapsed(anyExpanded)} />
         {mobile && <IconButton label="Close search" icon={<XIcon aria-hidden="true" />} onClick={onDismiss} />}
       </>} />
