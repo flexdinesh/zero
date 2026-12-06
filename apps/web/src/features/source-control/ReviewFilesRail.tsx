@@ -1,4 +1,4 @@
-import { EyeOffIcon, FoldVerticalIcon, FunnelIcon, PanelRightCloseIcon, UnfoldVerticalIcon, XIcon } from "lucide-react"
+import { ChevronsDownUpIcon, ChevronsUpDownIcon, EyeOffIcon, FunnelIcon, PanelRightCloseIcon, XIcon } from "lucide-react"
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react"
 
 import { Badge } from "../../components/ui/badge.tsx"
@@ -56,7 +56,7 @@ function FilesList({ activePath, close, data, hideViewed, itemHeight, marked, th
       )}
       <span className="review-rail-actions">
         <IconButton size="xs" label={anyExpanded ? "Collapse All Folders" : "Expand All Folders"}
-          icon={anyExpanded ? <FoldVerticalIcon aria-hidden="true" /> : <UnfoldVerticalIcon aria-hidden="true" />}
+          icon={anyExpanded ? <ChevronsDownUpIcon aria-hidden="true" /> : <ChevronsUpDownIcon aria-hidden="true" />}
           disabled={shown.length === 0}
           onClick={() => setCollapseRequest({ expand: !anyExpanded, id: (collapseRequest?.id ?? 0) + 1 })} />
         {close}

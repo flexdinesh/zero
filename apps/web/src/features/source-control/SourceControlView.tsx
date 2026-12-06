@@ -1,4 +1,4 @@
-import { FileDiffIcon, FoldVerticalIcon, ListIcon, ListTreeIcon, RefreshCwIcon, UnfoldVerticalIcon, XIcon } from "lucide-react"
+import { ChevronsDownUpIcon, ChevronsUpDownIcon, FileDiffIcon, ListIcon, ListTreeIcon, RefreshCwIcon, XIcon } from "lucide-react"
 import { Fragment, useMemo, useState, type ReactNode } from "react"
 
 import { Badge } from "../../components/ui/badge.tsx"
@@ -134,7 +134,7 @@ export function SourceControlView({
       actions: <>
         {layout.changesView === "tree" && (
           <IconButton label={anyExpanded ? "Collapse All Folders" : "Expand All Folders"}
-            icon={anyExpanded ? <FoldVerticalIcon aria-hidden="true" /> : <UnfoldVerticalIcon aria-hidden="true" />}
+            icon={anyExpanded ? <ChevronsDownUpIcon aria-hidden="true" /> : <ChevronsUpDownIcon aria-hidden="true" />}
             disabled={fileCount === 0}
             onClick={() => setCollapseRequest({ expand: !anyExpanded, id: (collapseRequest?.id ?? 0) + 1 })} />
         )}

@@ -1,6 +1,6 @@
 import type { FileTree as FileTreeModel, GitStatusEntry } from "@pierre/trees"
 import { FileTree as PierreFileTree, useFileTree } from "@pierre/trees/react"
-import { ChevronDownIcon, FoldVerticalIcon, FunnelIcon, GitBranchIcon, GitForkIcon, SearchIcon, UnfoldVerticalIcon, XIcon } from "lucide-react"
+import { ChevronDownIcon, ChevronsDownUpIcon, ChevronsUpDownIcon, FunnelIcon, GitBranchIcon, GitForkIcon, SearchIcon, XIcon } from "lucide-react"
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type RefObject } from "react"
 
 import { FilenameFilter, useFilenameFilter, type FilenameFilterState } from "./FilenameFilter.tsx"
@@ -351,7 +351,7 @@ function Explorer({ gitStatus, tree, treeFailure, treeWaited, onScanFiles, onFin
           icon={<FunnelIcon aria-hidden="true" />} onClick={toggleFilter} />
         <IconButton label={hasExpanded ? "Collapse all folders" : "Expand all folders"}
           disabled={!hasData || directoryPaths.length === 0}
-          icon={hasExpanded ? <FoldVerticalIcon aria-hidden="true" /> : <UnfoldVerticalIcon aria-hidden="true" />}
+          icon={hasExpanded ? <ChevronsDownUpIcon aria-hidden="true" /> : <ChevronsUpDownIcon aria-hidden="true" />}
           onClick={toggleDirectories} />
         {mobile && <IconButton label="Close files" icon={<XIcon aria-hidden="true" />} onClick={onDismiss} />}
       </div>
