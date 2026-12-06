@@ -3,6 +3,8 @@ import { expect, test } from "@playwright/test"
 import { endsWith, fixtureRoot, projectParam, rootParam } from "./fixture-root.ts"
 
 test("folder expansion survives reloads and stays independent per project", async ({ browser, baseURL, context, page: firstPage }) => {
+  // Six Vite dev loads, each over 300 modules, can pass 30 s on a cold server.
+  test.slow()
   let tree = firstPage.getByRole("complementary", { name: "Files" })
   await firstPage.goto(`/?project=${rootParam}`)
   await tree.getByRole("treeitem", { name: "config", exact: true }).click()
