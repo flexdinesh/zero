@@ -4,6 +4,7 @@ import (
 	"context"
 	"io"
 	"log"
+	"log/slog"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -32,6 +33,19 @@ func logDir(goos string, getenv func(string) string, home string) (string, error
 		return filepath.Join(filepath.Dir(socket), "logs"), nil
 	}
 	return logfile.Dir(goos, getenv, home)
+}
+
+// debugLogging reports whether ZERO_LOG asks for debug lines (decision 0152).
+func debugLogging(getenv func(string) string) bool {
+	level, err := logfile.ParseLevel(getenv("ZERO_LOG"))
+	return err == nil && level <= slog.LevelDebug
+}
+
+// debugf logs a debug line when ZERO_LOG=debug.
+func (h *host) debugf(format string, args ...any) {
+	if h.debug {
+		log.Printf("debug: "+format, args...)
+	}
 }
 
 // openLog has the standard logger also write to the rotating desktop.log,
