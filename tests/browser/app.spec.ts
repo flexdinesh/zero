@@ -186,10 +186,10 @@ test("command palette opens settings at the chosen setting", async ({ page }) =>
   const source = page.getByRole("textbox", { name: "Markdown source" })
   await source.click()
   const computedFontSize = (locator: Locator) => locator.evaluate((element) => Number.parseFloat(getComputedStyle(element).fontSize))
-  // Code in tabs reads a half step over UI monospace; file names stay at 13px (decision 0165).
-  await expect.poll(() => computedFontSize(source)).toBeCloseTo(13.5, 2)
+  // Code in tabs reads half a step over file names, which take the list size (decision 0204).
+  await expect.poll(() => computedFontSize(source)).toBeCloseTo(14.5, 2)
   const fileName = page.getByRole("complementary", { name: "Files" }).getByRole("treeitem", { name: "getting-started.md" })
-  await expect.poll(() => computedFontSize(fileName)).toBe(13)
+  await expect.poll(() => computedFontSize(fileName)).toBe(14)
 
   await page.keyboard.press("ControlOrMeta+Shift+P")
   const palette = page.getByRole("dialog", { name: "Command palette" })
@@ -249,7 +249,7 @@ test("command palette opens settings at the chosen setting", async ({ page }) =>
   await expect(item).not.toHaveAttribute("data-revealed")
 
   await page.keyboard.type("15")
-  await expect.poll(() => computedFontSize(source)).toBeCloseTo(15 * 27 / 26, 2)
+  await expect.poll(() => computedFontSize(source)).toBeCloseTo(15 * 29 / 26, 2)
   await page.keyboard.press("Escape")
   await page.keyboard.press("ControlOrMeta+Shift+P")
   await page.keyboard.press("ArrowDown")
@@ -300,16 +300,50 @@ test("file names, tabs, and headers set in Inter", async ({ page }) => {
   const name = page.getByRole("complementary", { name: "Files" }).getByRole("treeitem", { name: "main.go", exact: true }).locator('[data-item-section="content"]')
   await expect(name).toBeVisible()
   expect(await name.evaluate(family)).toBe("Inter Variable")
-  await expect(name).toHaveCSS("font-size", "13px")
+  await expect(name).toHaveCSS("font-size", "14px")
   await expect(name).toHaveCSS("font-feature-settings", '"cv05", "cv08"')
 
   const tab = page.getByRole("tab", { name: "main.go" })
   expect(await tab.evaluate(family)).toBe("Inter Variable")
-  await expect(tab).toHaveCSS("font-size", "13px")
+  await expect(tab).toHaveCSS("font-size", "14px")
 
   const header = page.locator(".explorer-header").filter({ visible: true })
   expect(await header.evaluate(family)).toBe("Inter Variable")
   await expect(header).toHaveCSS("font-size", "12px")
+})
+
+// Sidebar rows paint edge to edge, and a selected row is a fill alone: a
+// click draws no ring, keyboard focus does (decision 0204).
+test("sidebar rows paint edge to edge without a selection ring", async ({ page }) => {
+  await page.goto("/view?path=code%2Fmain.go")
+  const files = page.getByRole("complementary", { name: "Files" })
+  const selected = files.getByRole("treeitem", { name: "main.go", exact: true })
+  await selected.click()
+  await expect(selected).toHaveAttribute("aria-selected", "true")
+  const host = files.locator(".file-tree-host")
+  const [hostBox, rowBox] = await Promise.all([host.boundingBox(), selected.boundingBox()])
+  expect(rowBox?.x).toBe(hostBox?.x)
+  expect(rowBox?.width).toBe(hostBox?.width)
+  expect(rowBox?.height).toBe(26)
+  const ring = (element: Element) => {
+    const paint = getComputedStyle(element, "::before")
+    return { shadow: getComputedStyle(element).boxShadow, outline: paint.outlineStyle === "none" ? "none" : paint.outlineColor }
+  }
+  expect(await selected.evaluate(ring)).toEqual({ shadow: "none", outline: "rgba(0, 0, 0, 0)" })
+  await page.keyboard.press("ArrowDown")
+  const next = files.locator('[data-item-focused="true"]')
+  await expect(next).not.toHaveAttribute("aria-selected", "true")
+  expect((await next.evaluate(ring)).outline).not.toBe("rgba(0, 0, 0, 0)")
+
+  await page.keyboard.press("ControlOrMeta+Shift+F")
+  await page.getByRole("textbox", { name: "Search", exact: true }).fill("package")
+  const result = page.getByRole("tree", { name: "Search results" }).getByRole("treeitem").first()
+  await result.hover()
+  const fill = await result.evaluate((element) => {
+    const paint = getComputedStyle(element, "::before")
+    return { left: paint.left, right: paint.right }
+  })
+  expect(fill).toEqual({ left: "0px", right: "0px" })
 })
 
 test("highlights Source in the browser with the selected theme", async ({ page }) => {

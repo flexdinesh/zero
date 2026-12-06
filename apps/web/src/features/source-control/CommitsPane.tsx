@@ -277,16 +277,12 @@ export function CommitsPane({
           {rowWindow.indexes.map((index) => {
             const commit = list[index]
             if (!commit) return null
-            const previous = list[index - 1]?.hash ?? ""
-            const next = list[index + 1]?.hash ?? ""
             const isExpanded = expanded.has(commit.hash)
             const isSelected = selectedSet.has(commit.hash)
             return <div key={commit.hash} role="presentation" style={rowWindow.rowStyle(index)}
               ref={isExpanded ? rowWindow.measureDetails : undefined} data-window-detail={isExpanded ? commit.hash : undefined}>
               <CommitRow commit={commit} now={now} position={index + 1} setSize={result?.more ? -1 : list.length}
-                selected={isSelected} inRange={selection?.kind === "range" && isSelected}
-                continuesFromPrevious={selectedSet.has(previous) && !expanded.has(previous)}
-                continuesToNext={selectedSet.has(next) && !isExpanded}
+                selected={isSelected}
                 pending={pending === commit.hash} focusable={commit.hash === tabKey} chips={chips.get(commit.hash) ?? []}
                 lane={lanes.get(commit.hash)}
                 expanded={isExpanded} onExpandedChange={(open) => setDetails(commit.hash, open)}
@@ -335,9 +331,6 @@ interface CommitRowProps {
   position: number
   setSize: number
   selected: boolean
-  inRange: boolean
-  continuesFromPrevious: boolean
-  continuesToNext: boolean
   pending: boolean
   focusable: boolean
   chips: readonly RefChip[]
@@ -359,7 +352,7 @@ interface CommitRowProps {
 // under it: message body, author, date, hash, the branches it tips, and its
 // files.
 function CommitRow({
-  chips, commit, continuesFromPrevious, continuesToNext, expanded, files, focusable, glyph, inRange, lane, now, pending, position,
+  chips, commit, expanded, files, focusable, glyph, lane, now, pending, position,
   selected, setSize, onClick, onExpandedChange, onOpenFile,
   onPointerDown, onPointerEnd, onRetryFiles,
 }: CommitRowProps) {
@@ -368,8 +361,7 @@ function CommitRow({
   return (<>
     <ListRow indent="toggle" data-row-key={commit.hash} data-window-key={commit.hash} role="option"
       aria-posinset={position} aria-setsize={setSize} tabIndex={focusable ? 0 : -1} aria-selected={selected} selected={selected}
-      className="compare-row compare-row-commit" data-range={inRange || undefined} data-pending={pending || undefined}
-      data-range-from-previous={inRange && continuesFromPrevious || undefined} data-range-to-next={inRange && continuesToNext || undefined}
+      className="compare-row compare-row-commit" data-pending={pending || undefined}
       data-diff-pinned={glyph?.pinned || undefined} data-expanded={expanded || undefined} data-lane={lane}
       aria-describedby={expanded ? detailsId : undefined}
       aria-label={`${commit.subject}, ${commit.author.name}, ${age.long}${chips.length ? `, ${chips.map((chip) => chip.name).join(", ")}` : ""}`}

@@ -93,12 +93,12 @@ typography:
     fontWeight: 400
   file-name:
     fontFamily: "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif"
-    fontSize: "0.8125rem"
+    fontSize: "0.875rem"
     fontWeight: 400
     fontFeature: "\"cv05\" 1, \"cv08\" 1"
   tab:
     fontFamily: "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif"
-    fontSize: "0.8125rem"
+    fontSize: "0.875rem"
     fontWeight: 400
   chrome:
     fontFamily: "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif"
@@ -117,8 +117,8 @@ typography:
     fontSize: "0.8125rem"
   source:
     fontFamily: "\"JetBrains Mono Variable\", ui-monospace, \"SFMono-Regular\", Consolas, \"Liberation Mono\", monospace"
-    fontSize: "0.8125rem"
-    lineHeight: "1.25rem"
+    fontSize: "0.90625rem"
+    lineHeight: "1.5rem"
   site-display:
     fontFamily: "ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif"
     fontSize: "clamp(2rem, 3.2vw, 2.75rem)"
@@ -225,10 +225,10 @@ components:
     padding: "0 0.125rem 0 0.5rem"
     typography: "{typography.label}"
   list-row:
-    textColor: "{colors.text-secondary}"
-    height: "1.375rem"
+    textColor: "{colors.text-primary}"
+    height: "1.625rem"
     padding: "0 0.5rem"
-    typography: "{typography.label}"
+    typography: "{typography.list}"
   picker-row:
     textColor: "{colors.text-secondary}"
     rounded: "{rounded.none}"
@@ -318,7 +318,7 @@ Implementation authority (decision 0033): tokens in `apps/web/src/styles/tokens.
 
 1. **Theme values**: `light-dark()` colors in Tailwind's `@theme`, resolved by the root `color-scheme`; named themes override them in `themes.css`.
 2. **Semantic roles**: state layers, selection, focus, field colors, type roles (`--text-badge` (10px), `--text-metadata`, `--text-label`, `--text-list` (14px sidebar rows), `--text-supporting`, `--text-code`, `--text-source` (`--text-code` × `--code-content-scale`, code in tabs), `--font-chrome`, `--text-chrome`, and `--text-tab` for chrome labels, `--font-file` and `--font-file-features` for file names), motion (`--duration-fast` 100ms, `--duration-base` 120ms, `--delay-progress` 150ms, `--duration-feedback` 1.6s), and z-index (`--z-behind`, `--z-raised`, `--z-sticky`, `--z-sash`, `--z-popover`, `--z-progress`, `--z-menu`). There are no radius tokens.
-3. **Component tokens**: controls (`--control-xs` 20, `sm` 24, `md` 28, `lg` 32, `touch` 44px), icons (`--icon-xs` 12, `sm` 14, `md` 16, `lg` 18px), rows (`--row-list` 24, `--row-menu` 28, `--row-pick` 32, `--row-drawer` 32px; list 32 and pick/menu 44px on narrow screens), `--chrome-height`, `--field-height`, `--field-height-palette` (40px; 44px narrow), `--status-height`.
+3. **Component tokens**: controls (`--control-xs` 20, `sm` 24, `md` 28, `lg` 32, `touch` 44px), icons (`--icon-xs` 12, `sm` 14, `md` 16, `lg` 18px), rows (`--row-list` 26, `--row-menu` 28, `--row-pick` 32, `--row-drawer` 32px; list 32 and pick/menu 44px on narrow screens), `--chrome-height`, `--field-height`, `--field-height-palette` (40px; 44px narrow), `--status-height`.
 
 Feature CSS references tokens only; stylelint rejects color literals, raw font sizes, z-indexes, durations, px above 2, and any `border-radius` other than `0`. Raw `button`, `input`, `select`, `textarea`, and `dialog` elements live only in `apps/web/src/components/ui/`; oxlint rejects them elsewhere.
 
@@ -340,7 +340,8 @@ Choices: Auto, Zero Light, Zero Dark, Dracula, Solarized Light, and Omarchy's 23
 - `--color-selected` (`text-primary` at 12%, the active layer) with `--color-selected-text` (= `text-primary`): active and selected rows, pressed toggles (including a pressed IconButton), highlighted menu items. The fill is neutral in every theme; the accent ring marks it (decision 0109). Palette matches on the selected row take `selected-text`. Content highlights keep the `accent-subtle` tint: text selection, selected source line ranges (numbers in `accent-hover`), and the settings flash.
 - `--color-focus` (= `accent`): keyboard focus.
 - `--color-field-bg` (= `surface`) and `--color-field-border`: text fields and selects. The border is `text-muted` mixed 90% into `surface` (`#7a808a` in Zero Light, decision 0046), so it holds 3:1 against the field and every surface around it (WCAG 1.4.11; decision 0045). Sidebar query fields rest on `border-strong` instead: `.sidebar` sets `--field-border`, which `.ui-field` reads before `field-border`; focus and invalid are unchanged (decision 0133).
-- `--color-selected-border` (= `accent`): the selection mark. The selection fill is under 3:1, so selected rows draw a mark that holds 3:1 on it: a 1px inset ring (lists, trees, menus' highlighted item, a pressed IconButton; a commit range takes one ring around the run) while tabs use document-surface continuity without an accent mark (decision 0056). The active activity row takes a 2px accent edge (decision 0102).
+- `--color-row-selected` (16% ink, twice the hover layer): selected rows in lists and trees, a commit range's whole run included, are this fill alone, with no mark, as in Zed (decision 0204). Keyboard focus still draws its outline.
+- `--color-selected-border` (= `accent`): the selection mark on controls. The selection fill is under 3:1, so menus' highlighted item and a pressed IconButton or ToggleButton draw a 1px inset ring that holds 3:1 on it, while tabs use document-surface continuity without an accent mark (decision 0056). The active activity row takes a 2px accent edge (decision 0102).
 
 ## Typography
 
@@ -353,16 +354,16 @@ One base size drives the whole scale: the Font Size setting (default 13px, 10–
 | Preview H1 / H2 / H3 / H4 | 26 / 21 / 17 / 15px; 1.25 | 600 weight, -0.02em tracking |
 | Labels, fields, buttons, controls (`--text-label`) | 13px (= base) | Buttons 500 weight; segmented items, small buttons, notices, and status messages too |
 | View and dialog titles, pane headers (`--text-chrome`) | 12px | Sans (`--font-chrome`), 500 weight, `text-secondary` |
-| Tabs (`--text-tab`) | 13px | Sans (`--font-chrome`) |
+| Tabs (`--text-tab`) | 14px | Sans (`--font-chrome`) |
 | Preview prose | 14px / 1.6 desktop; 15px / 1.6 mobile | 400 weight, 75ch maximum |
 | Sidebar rows: Explorer, Search, Source Control, Walkthroughs, Feedback (`--text-list`) | 14px | `text-primary` names |
-| File names in lists: Explorer, Source Control changes and trees, review rail, Search files, Quick Open (`--text-file`) | 13px | Sans (`--font-file`) with `cv05` and `cv08`, `text-primary` |
+| File names in lists: Explorer, Source Control changes and trees, review rail, Search files, Quick Open (`--text-file`) | 14px | Sans (`--font-file`) with `cv05` and `cv08`, `text-primary` |
 | Supporting UI / search input / tables | 14px / 20px | Shared small text role |
 | Footer / metadata | 12px | Sans; footer line-height 1; counts, ages, folders beside names, stats, git status letters (600), kbd, toggle glyphs |
-| Source and diffs (`--text-source`) | 13.5px / 22px | Monospace, fixed line rows; `--text-code` × 27/26, so it scales with Font Size |
-| Preview code (`--text-source`) | 13.5px | Monospace; block line-height 1.6 |
+| Source and diffs (`--text-source`) | 14.5px / 24px | Monospace, fixed line rows; `--text-code` × 29/26, so it scales with Font Size |
+| Preview code (`--text-source`) | 14.5px | Monospace; block line-height 1.6 |
 
-The UI uses three steps, 12, 13, and 14px, and carries further hierarchy in weight and color; the activity badge's 10px is the one smaller size (decision 0122). Sidebar rows sit at 14px Inter, which matches the optical size of monospace source and of 14px prose, so the sidebar never reads a step smaller than the document beside it; file names in those rows are 13px Inter at the label size, as in VS Code's tree (decision 0167). Code in tabs sits a half step above, at 13.5px (`--text-source`, decision 0165); its 22px rows are Zed's comfortable 1.618 line-height ratio. Monospace content inside the UI (review file paths, navigation snippets, branch names, walkthrough targets) uses `--text-code`. Project name uses 12px and 600 weight. UI uses the `--text-*` roles; preview uses `--preview-*` roles.
+The UI uses three steps, 12, 13, and 14px, and carries further hierarchy in weight and color; the activity badge's 10px is the one smaller size (decision 0122). Sidebar rows sit at 14px Inter, which matches the optical size of monospace source and of 14px prose, so the sidebar never reads a step smaller than the document beside it; file names in those rows and tabs take the same 14px (decision 0204). Code in tabs sits half a step above, at 14.5px (`--text-source`) on 24px rows, about Zed's comfortable ratio (decisions 0165, 0204). Monospace content inside the UI (review file paths, navigation snippets, branch names, walkthrough targets) uses `--text-code`. Project name uses 12px and 600 weight. UI uses the `--text-*` roles; preview uses `--preview-*` roles.
 
 ## Layout
 
@@ -376,7 +377,7 @@ Content palette (command palette, Quick Open, project picker, navigation results
 
 Spacing scale: 4, 8, 12, 16, 24, 32, 48px. Prose blocks use 12px margins; H1/H2 start with 32px above, H3/H4 with 24px. Wide code, tables, and diagrams scroll within their bounds.
 
-Scrollbars (decision 0140): overlay scrollbars that reserve no space, as in VS Code. For fine pointers native bars are hidden, in Pierre's trees too, and one fixed layer draws a 10px lane (`--scrollbar-size`) over the edge of the scroll area under the pointer, or the one being scrolled: no track or arrows, a square thumb in translucent ink (`--color-scrollbar-thumb`, darker hovered and dragged), 6px inset 2px at rest (`--scrollbar-thumb-size`, `--scrollbar-inset`), the full lane under the pointer or while dragging, at least 20px long. It shows while its area scrolls and 800ms after, while the pointer is over the area or lane, and while dragging, then fades (none with reduced motion). Dragging scrolls; a lane press pages. Lanes keep to the visible edge of their area. Shared `ListRow` and `ListButton` state paint ends `--scrollbar-size` before the trailing edge (decision 0154); their trailing content still ends at `--row-inset-end`, 4px clear of the lane (decision 0149). Wide diff code keeps Pierre's native thin bar (square, inset 2px, shown while its file is hovered): hiding it changes Pierre's row layout in WebKit, and the overlay draws no second bar where a native one remains. The document pane's track runs from the tab strip's hairline to the status bar; file bands run to the pane's edge. Each Source Control pane owns one scroller (its list or tree; the pane body never scrolls), so every pane's thumb runs in the same lane at the sidebar's edge. The tab strip opts out (`data-scrollbar="none"`). Touch keeps the platform's own overlay bars.
+Scrollbars (decision 0140): overlay scrollbars that reserve no space, as in VS Code. For fine pointers native bars are hidden, in Pierre's trees too, and one fixed layer draws a 10px lane (`--scrollbar-size`) over the edge of the scroll area under the pointer, or the one being scrolled: no track or arrows, a square opaque thumb: scrollbar ink (`--scrollbar-thumb-ink`, more hovered and dragged) mixed over the scroll area's first opaque background, read when the bar shows, so row fills stay behind it (decision 0204), 6px inset 2px at rest (`--scrollbar-thumb-size`, `--scrollbar-inset`), the full lane under the pointer or while dragging, at least 20px long. It shows while its area scrolls and 800ms after, while the pointer is over the area or lane, and while dragging, then fades (none with reduced motion). Dragging scrolls; a lane press pages. Lanes keep to the visible edge of their area. Row state paint, in shared `ListRow` and `ListButton` and in Pierre's trees, runs edge to edge under the lane (decision 0204); trailing content still ends at `--row-inset-end`, 4px clear of the lane (decision 0149). Wide diff code keeps Pierre's native thin bar (square, inset 2px, shown while its file is hovered): hiding it changes Pierre's row layout in WebKit, and the overlay draws no second bar where a native one remains. The document pane's track runs from the tab strip's hairline to the status bar; file bands run to the pane's edge. Each Source Control pane owns one scroller (its list or tree; the pane body never scrolls), so every pane's thumb runs in the same lane at the sidebar's edge. The tab strip opts out (`data-scrollbar="none"`). Touch keeps the platform's own overlay bars.
 
 ## Elevation & Depth
 
@@ -398,7 +399,7 @@ Icons: 16px in header and panel actions, 14px in bars, fields, and toggles, 12px
 
 **Logo (decisions 0104, 0108).** A Z inside a zero, the Z 24 units wide on the 32 grid: the Z in ink, the zero's side rails in coral (`--color-brand-mark`, `#ff6b4a` on dark, `#f2502e` on light), parted by a gap. `BrandMark` draws it: the 16 grid at 24px and under, the 32 grid above. The footer uses one color so the chrome stays quiet, with the rails at 55%; Welcome and the site use two. The docs logo and social card set it beside "Zero" in outlined JetBrains Mono Bold (the card's tagline in Regular); the landing wordmark is live text in bundled JetBrains Mono (decision 0138). The desktop icon is graphite `#2b2d33` with a white Z: a square tile on Linux (`icon.png`), and on macOS a continuous-corner squircle (`icon.icns`), so Tahoe adds no grey plate. Masters live in `docs/brand/`.
 
-**Focus.** Rows, icon buttons, toggles, segmented items, and copy controls draw a 1px `--color-focus` outline inset 1px. Shared `ListRow` and `ListButton` draw it on their state layer, which ends `--scrollbar-size` before the trailing edge (decision 0154). Standalone buttons draw 2px, offset 1px. Fields replace their border with `--color-focus` and add a 1px ring. Invalid fields use `destructive` for the full border and ring. Only controls ring: containers that take focus (the inline sidebar dialog, `main`, sections, scroll areas, the source and image documents) draw none (decision 0130).
+**Focus.** Rows, icon buttons, toggles, segmented items, and copy controls draw a 1px `--color-focus` outline inset 1px. Shared `ListRow` and `ListButton` draw it on their edge-to-edge state layer (decision 0204); Pierre's trees draw it only for keyboard focus, so a click shows the fill alone. Standalone buttons draw 2px, offset 1px. Fields replace their border with `--color-focus` and add a 1px ring. Invalid fields use `destructive` for the full border and ring. Only controls ring: containers that take focus (the inline sidebar dialog, `main`, sections, scroll areas, the source and image documents) draw none (decision 0130).
 
 ## Components
 
@@ -412,9 +413,9 @@ Every view composes these from `apps/web/src/components/ui/`; a missing capabili
 - **SegmentedControl**: mutually exclusive modes (Preview/Source, zoom, diff layout, Branch/All). `sm` (view headers): a translucent `--color-hover` track; the pressed item lifts onto `surface` with the control shadow. `md` (document toolbar): square segments fill the 32px strip like tabs, hover takes `--color-chrome-hover`, and the pressed one takes `surface` as the active tab does (decision 0046). Icon-only items are square.
 - **Slider**: one value on a 2px `border-strong` track whose filled part is `accent`, with a square 12px thumb on `surface-raised` (accent border on hover and drag, 1px accent focus ring); the hit area is 24px tall, 44px with an 18px thumb on narrow screens. Base UI's slider: arrows step, Page Up/Down step by ten, Home/End jump to the ends; `label` names it and `valueText` reads its value (decision 0116).
 - **TextField** and **Select**: 28px fields with icon, leading, and trailing slots; the palette variant is borderless, 40px (44px mobile), with an accent underline. **TextArea** shares the field's border, focus, and selection, grows with its content to 16rem, and resizes vertically.
-- **ListRow** / **ListButton**: `text-primary` ink; list density 24px, pick 32px, menu, and drawer. They own their sideways insets (decision 0149): `indent` picks the leading inset by reason, `flush` 8px (default), `toggle` 4px (the row leads with its own chevron), `nested` 24px (under a pane or file header), `match` 40px (a search match under its file), each a `--row-indent-*` token; every row ends at `--row-inset-end` (the scrollbar lane plus 4px) so trailing content clears the overlay scrollbar. Features set no sideways padding on rows; two-line rows set `padding-block` only. Hover adds the state layer; active and selected rows use the selection fill and ink; disabled (`aria-disabled`) rows take no hover.
-  Hover, active, selection, and keyboard focus paint live on a noninteractive `::before` state layer behind content (`pointer-events: none`), ending `--scrollbar-size` before the trailing edge (decision 0154). This inset is constant with no overflow, hidden scrollbars, and fine or coarse pointers. Row width, click targets, leading/content insets, and the 4px trailing content clearance stay unchanged. Commit ranges draw one continuous selection border around the run on this layer; a pending range anchor draws its dashed outline there too.
-- **SectionToggle** and **Chevron**: 24px disclosure rows; the chevron rotates inside any `aria-expanded="true"` row.
+- **ListRow** / **ListButton**: `text-primary` ink; list density 26px, pick 32px, menu, and drawer. They own their sideways insets (decision 0149): `indent` picks the leading inset by reason, `flush` 8px (default), `toggle` 4px (the row leads with its own chevron), `nested` 24px (under a pane or file header), `match` 40px (a search match under its file), each a `--row-indent-*` token; every row ends at `--row-inset-end` (the scrollbar lane plus 4px) so trailing content clears the overlay scrollbar. Features set no sideways padding on rows; two-line rows set `padding-block` only. Hover adds the state layer; active and selected rows use the row selection fill (`--color-row-selected`) and ink, with no mark; disabled (`aria-disabled`) rows take no hover.
+  Hover, active, selection, and keyboard focus paint live on a noninteractive `::before` state layer behind content (`pointer-events: none`), edge to edge; overlay scrollbars draw opaque thumbs over it (decision 0204). Row width, click targets, leading/content insets, and the 4px trailing content clearance stay unchanged. A commit range is the selection fill across the run; a pending range anchor draws its dashed outline on this layer.
+- **SectionToggle** and **Chevron**: 26px disclosure rows (`--row-list`); the chevron rotates inside any `aria-expanded="true"` row.
 - **ViewHeader**: the 32px band naming a view or dialog: 12px 500 sans title (`--font-chrome`) in `text-secondary`, actions at the end.
 - **HoverCard**: details about a trigger on the overlay surface (Base UI Popover): a precise pointer resting 400 ms opens it and leaving closes it after 150 ms; a click or tap toggles it and moves focus to its first control or `initialFocus`; Escape closes it and returns focus. Square, the shared overlay surface (1px `border-strong`, overlay shadow). `tabbable={false}` keeps a trigger inside a one-stop composite (Source) out of the Tab order; it still needs `triggerLabel`.
 - **ChangeMark**: a line gutter's change marker filling the gutter's end inset: a 3px bar (`success` added, `accent` modified) or a `destructive` wedge between rows (deleted). It needs a label (title and accessible name), is no Tab stop, and keeps its presses out of the gutter.
@@ -428,7 +429,7 @@ A 2.5rem column on `workspace-chrome` with a 1px right border and 40px-square ro
 
 ### Explorer
 
-Pierre compact tree: complete built-in colored file icons, native folder expansion chevrons each followed by a two-tone folder icon (open or closed with the row, `text-muted` in every state, over its children's icons; `apps/web/src/lib/tree-icons.ts`, decision 0138; Source Control's trees share it), square rows, semantic token overrides, 13px Inter `text-primary` names (`--font-file`), 24px desktop / 32px narrow, both scaled by the Font Size setting. A name reads whole when it fits, else truncates once at the end with “…”; a compact folder chain reads as one “a/b/c” string and truncates the same way, with no tooltip (decision 0166; Source Control's trees share it). The header holds the project name (a trigger for the project picker), the branch, Search files (opens Quick Open; tooltip “Search files (⌘P)” / “Search files (Ctrl+P)”, `aria-haspopup` dialog), Filter files by name (funnel toggle), Collapse/Expand all, and Close (phones). Hover, selection, and focus use the shared state roles. Preserve editor keyboard selection, expansion, and Ctrl/Cmd-click semantics. The tree has no search of its own: file/path search is Quick Open (decision 0145). On phones Search files closes the drawer before the popup opens. Preserve expansion and the filter across the breakpoint.
+Pierre compact tree: complete built-in colored file icons, native folder expansion chevrons each followed by a two-tone folder icon (open or closed with the row, `text-muted` in every state, over its children's icons; `apps/web/src/lib/tree-icons.ts`, decision 0138; Source Control's trees share it), square rows running edge to edge (no sideways inset; the item padding keeps names in place, decision 0204), semantic token overrides, 14px Inter `text-primary` names (`--font-file`), 26px desktop / 32px narrow, both scaled by the Font Size setting. A name reads whole when it fits, else truncates once at the end with “…”; a compact folder chain reads as one “a/b/c” string and truncates the same way, with no tooltip (decision 0166; Source Control's trees share it). The header holds the project name (a trigger for the project picker), the branch, Search files (opens Quick Open; tooltip “Search files (⌘P)” / “Search files (Ctrl+P)”, `aria-haspopup` dialog), Filter files by name (funnel toggle), Collapse/Expand all, and Close (phones). Hover, selection, and focus use the shared state roles. Preserve editor keyboard selection, expansion, and Ctrl/Cmd-click semantics. The tree has no search of its own: file/path search is Quick Open (decision 0145). On phones Search files closes the drawer before the popup opens. Preserve expansion and the filter across the breakpoint.
 
 Below the header, a shelf on the same `workspace-chrome` band holds the explorer's
 filename filter (4px top, 8px bottom, 12px sides, 4px between fields) and ends in a
@@ -543,7 +544,7 @@ files to scan by default.” over a primary **Scan files** and an outline
 
 ### Tabs and view mode
 
-Filenames truncate at 12.5rem maximum tab width; titles expose paths. Tabs fill the strip's height without gaps or an active accent rule (decision 0056), in 13px Inter (`--text-tab`, decision 0167) with a 1px `border` divider after each (decision 0102). The active tab is a flat, square block that cuts through the strip's hairline and joins the document surface; inactive tabs stay on workspace chrome and alone receive the chrome hover layer. With a precise hovering pointer, inactive close actions appear on hover or focus within the tab; their space stays reserved. Other devices keep all close actions visible, and the active close action is always visible. The strip reveals the whole active tab, including its close action, when it narrows. Keyboard focus retains an inset accent outline. Keyboard focus on the document draws a 2px accent ring around the visible pane, above the sticky gutter (decision 0046). Closing active selects nearest neighbour. Back and Forward (decision 0131) lead the strip as Zed's pane does: two `bar` IconButtons (arrow left and right) on workspace chrome, closed by a tab's 1px divider. A button whose direction has no entry is `aria-disabled` with “No earlier location” or “No later location”; otherwise its tooltip names the destination and key (“Back to tsconfig.json (Ctrl+Alt+-)”, adding “in <project>” for another project). Right-click, a 500 ms hold, or Shift+F10 lists up to 12 destinations, nearest first, on the shared menu (native in the desktop app). Phones hide them. Right-click or Shift+F10 on a tab opens a themed context menu: Close, Close Others, Close to the Right, and Close All; working-tree document tabs add Show File History (and Reveal in File Manager in the desktop app) after a separator (decision 0114). Unavailable actions are disabled. Right-click preserves the active document; dismissal returns focus to the tab, and closing returns focus to a surviving tab or the document pane. The Document view group follows declared capabilities: Markdown and SVG show [Preview][Source]; formattable types (JSON, YAML) show [Source][Format]; everything else shows no toggle. The mode group is an `md` `SegmentedControl` filling the 32px toolbar. Image zoom controls share the same `SegmentedControl`; icon-only items are 28px wide, so SVG view and zoom controls fit at 320px. View labels/defaults come from file-type metadata. Open tabs and the active document are remembered per project in browser storage and restored against the fresh tree; mode is remembered per open tab and resets on reload; URL/history remain authoritative for the document. Preview failures explain the problem and preserve access to Source.
+Filenames truncate at 12.5rem maximum tab width; titles expose paths. Tabs fill the strip's height without gaps or an active accent rule (decision 0056), in 14px Inter (`--text-tab`, decisions 0167, 0204) with a 1px `border` divider after each (decision 0102). The active tab is a flat, square block that cuts through the strip's hairline and joins the document surface; inactive tabs stay on workspace chrome and alone receive the chrome hover layer. With a precise hovering pointer, inactive close actions appear on hover or focus within the tab; their space stays reserved. Other devices keep all close actions visible, and the active close action is always visible. The strip reveals the whole active tab, including its close action, when it narrows. Keyboard focus retains an inset accent outline. Keyboard focus on the document draws a 2px accent ring around the visible pane, above the sticky gutter (decision 0046). Closing active selects nearest neighbour. Back and Forward (decision 0131) lead the strip as Zed's pane does: two `bar` IconButtons (arrow left and right) on workspace chrome, closed by a tab's 1px divider. A button whose direction has no entry is `aria-disabled` with “No earlier location” or “No later location”; otherwise its tooltip names the destination and key (“Back to tsconfig.json (Ctrl+Alt+-)”, adding “in <project>” for another project). Right-click, a 500 ms hold, or Shift+F10 lists up to 12 destinations, nearest first, on the shared menu (native in the desktop app). Phones hide them. Right-click or Shift+F10 on a tab opens a themed context menu: Close, Close Others, Close to the Right, and Close All; working-tree document tabs add Show File History (and Reveal in File Manager in the desktop app) after a separator (decision 0114). Unavailable actions are disabled. Right-click preserves the active document; dismissal returns focus to the tab, and closing returns focus to a surviving tab or the document pane. The Document view group follows declared capabilities: Markdown and SVG show [Preview][Source]; formattable types (JSON, YAML) show [Source][Format]; everything else shows no toggle. The mode group is an `md` `SegmentedControl` filling the 32px toolbar. Image zoom controls share the same `SegmentedControl`; icon-only items are 28px wide, so SVG view and zoom controls fit at 320px. View labels/defaults come from file-type metadata. Open tabs and the active document are remembered per project in browser storage and restored against the fresh tree; mode is remembered per open tab and resets on reload; URL/history remain authoritative for the document. Preview failures explain the problem and preserve access to Source.
 
 Within the current project, opening a file selects its tab immediately, before its page response (decision 0154). The pane is busy, with “Loading file…” in quiet status text after 150ms; old file content and view controls disappear while the tree stays available. A failed read stays in its destination tab with Try again. Closing a loading tab or opening another file supersedes that navigation. Project switches still wait for their page before replacing the workspace.
 
@@ -620,7 +621,7 @@ Ctrl/Cmd+Shift+F or Find in files reveals the Search view and focuses its field,
 
 A 2px accent progress bar runs after 150ms while searching; previous results stay until new ones arrive. A polite 12px message reads “3 results in 2 files” (“2,000+ results” when truncated), then any notice: “No results found[ in '…' excluding '…'].”, unreadable-file warnings, the truncation advice, or “Search is unavailable.” with Retry search.
 
-Results are a `role="tree"` with 24px rows (32px narrow): file rows show a 12px chevron, the Pierre file icon, the name in `text-primary`, the muted 12px folder, and a right-aligned count badge on `border`; match rows indent 2.5rem and show a trimmed line preview whose match uses `warning-subtle`. Hover uses the state layer; keyboard focus a 1px inset accent outline; the opened match the selection fill and ink. Arrows, Home/End, Left/Right (collapse, parent, expand, first child), Space (open, keep focus), Enter (open, focus document), click (open, keep focus), double-click (open, focus document), F4/Shift+F4 (next/previous match). ArrowDown from the field enters the tree; ArrowUp from the first row returns. Escape leaves for the document (closes the drawer on mobile). Opening a match navigates to `#L<line>`, which selects that source line.
+Results are a `role="tree"` with 26px rows (32px narrow): file rows show a 12px chevron, the Pierre file icon, the name in `text-primary`, the muted 12px folder, and a right-aligned count badge on `border`; match rows indent 2.5rem and show a trimmed line preview whose match uses `warning-subtle`. Hover uses the state layer; keyboard focus a 1px inset accent outline; the opened match the selection fill and ink. Arrows, Home/End, Left/Right (collapse, parent, expand, first child), Space (open, keep focus), Enter (open, focus document), click (open, keep focus), double-click (open, focus document), F4/Shift+F4 (next/previous match). ArrowDown from the field enters the tree; ArrowUp from the first row returns. Escape leaves for the document (closes the drawer on mobile). Opening a match navigates to `#L<line>`, which selects that source line.
 
 ### Find in file
 
@@ -635,7 +636,7 @@ Ctrl/Cmd+Shift+G or the activity item reveals the view (decision 0040). The
 commits, the stack, and branch files; Close on mobile), ending on a 1px
 `border` line as the Explorer and Search shelves do. Three panes stack
 below, always in this order: Uncommitted, Commits, Branches. Each opens on a
-24px header (32px narrow) whose heading holds a section toggle (12px chevron,
+26px header (32px narrow) whose heading holds a section toggle (12px chevron,
 the name in 12px 600), then a note and right-aligned 20px icon actions; panes
 divide with a 1px `border-strong` line, drawn whether or not a sash sits
 between them. Empty panes start closed (no changes, no
@@ -655,7 +656,7 @@ Uncommitted carries the Search count badge (named “4 files”) and, at the end
 of its header band while open (decision 0130), actions View
 as Tree / View as List (persisted; list by default), Collapse/Expand All
 Folders in tree mode, and Open Changes. The list is a `role="listbox"` named
-“Uncommitted changes” of 24px rows (32px narrow) indented to the pane title:
+“Uncommitted changes” of 26px rows (32px narrow) indented to the pane title:
 the Pierre file icon, the name in `text-primary` (struck through when
 deleted), the folder in muted 12px, `+N −M` (or “binary”, “large”, or a
 muted “renamed” for a rename without line changes) in 12px tabular figures,
@@ -737,7 +738,7 @@ combined diff; Shift+Arrow extends without opening; arrows, Home/End move
 and select; Space selects; Enter opens the selection's review and focuses
 it; Escape narrows a range to its anchor; Ctrl/Cmd+C on a commit copies its
 full hash. Pages hold 50 commits; a
-Load more row ends the list and scrolls with it, as in VS Code: a 24px
+Load more row ends the list and scrolls with it, as in VS Code: a 26px
 `ListButton` with a chevrons-down icon and a secondary label (primary on
 hover), reading Loading… while it reads (`aria-disabled`, so focus stays) and
 Retry with a refresh icon under the error after a failure. States: “No
@@ -762,7 +763,7 @@ base diff; arrows and Home/End move. States: “On main.”, “Nothing ahead of
 main.”, “No base branch found to compare with.”, the read error with Retry,
 and “Some local branches weren't checked.” when the stack is truncated.
 
-The base picker's trigger is the base row (decision 0129), a 24px list
+The base picker's trigger is the base row (decision 0129), a 26px list
 button named “Change base branch, main”: a muted git-branch icon, the base
 name in secondary, a 12px muted chevron (primary on hover), the merge-base
 short-hash chip in `--color-commit-hash`, and a right-aligned muted
@@ -988,7 +989,7 @@ One prose system across documents. Tables: 14px, neutral headers, horizontal ove
 - Don't round a corner, or separate panes with gaps; panes meet on 1px hairlines.
 - Don't center preview prose or substitute generic heading/body tokens for the preview scale.
 - Don't introduce decorative gradients, pill containers, heavy shadows, or cards around document sections.
-- Don't rely on color alone for selection, focus, errors, or status.
+- Don't rely on color alone for focus, errors, or status, or for selection outside rows; selected rows are a fill alone (decision 0204).
 - Don't require a CDN, frontend sidecar, or system JavaScript runtime in production; build and embed assets, never edit the generated web dist directory under `apps/zero/internal/web` directly.
 
 ## Site: landing and docs chrome

@@ -60,8 +60,13 @@
   outline-offset: -1px;
 }
 
+/* Rows run edge to edge (decision 0204): no sideways inset on the host or
+   the list, so hover and selection fill the pane's width; the item padding
+   keeps names where the insets put them. */
 .file-tree-host {
-  --trees-padding-inline-override: 0.5rem;
+  --trees-padding-inline-override: 0px;
+  --trees-item-margin-x-override: 0px;
+  --trees-item-padding-x-override: calc(var(--space-3) + var(--space-1) / 2);
   --trees-bg-override: var(--color-surface-secondary);
   --trees-bg-muted-override: var(--color-hover);
   --trees-fg-override: var(--color-text-primary);
@@ -71,7 +76,7 @@
   --trees-border-radius-override: 0px;
   --trees-font-family-override: var(--font-file);
   --trees-font-size-override: var(--text-file);
-  --trees-selected-bg-override: var(--color-selected);
+  --trees-selected-bg-override: var(--color-row-selected);
   --trees-selected-fg-override: var(--color-selected-text);
   --trees-focus-ring-color-override: var(--color-focus);
   --trees-focus-ring-width-override: 1px;
@@ -91,7 +96,7 @@
   color-scheme: inherit;
   min-height: 0;
   flex: 1;
-  padding: var(--space-1);
+  padding-block: var(--space-1);
 }
 
 /* Overlay scrollbars replace the tree's own for fine pointers (decision 0140). */

@@ -81,9 +81,13 @@
   --color-hover: color-mix(in srgb, var(--color-text-primary) 8%, transparent);
   --color-active: color-mix(in srgb, var(--color-text-primary) 12%, transparent);
   --color-selected: color-mix(in srgb, var(--color-text-primary) 12%, transparent);
+  /* Selected rows (trees and ListRow) are a fill alone, twice the hover
+     layer, with no mark (decision 0204). */
+  --color-row-selected: color-mix(in srgb, var(--color-text-primary) 16%, transparent);
   --color-selected-text: var(--color-text-primary);
-  /* The selection tint is subtle, so selected, active, and pressed states also
-     draw this mark, which holds 3:1 (WCAG 1.4.11) on every surface. */
+  /* The selection tint is subtle, so active and pressed controls and selected
+     menu items also draw this mark, which holds 3:1 (WCAG 1.4.11) on every
+     surface. Rows do not (decision 0204). */
   --color-selected-border: var(--color-accent);
   --color-focus: var(--color-accent);
   --color-field-bg: var(--color-surface);
@@ -103,10 +107,16 @@
   --color-find-match: var(--color-warning-subtle);
   --color-find-current: color-mix(in srgb, var(--color-warning) 55%, var(--color-surface));
   --color-find-mark: color-mix(in srgb, var(--color-warning) 75%, transparent);
-  /* Scrollbar thumbs are translucent ink too (decision 0055). */
-  --color-scrollbar-thumb: color-mix(in srgb, var(--color-text-primary) 22%, transparent);
-  --color-scrollbar-thumb-hover: color-mix(in srgb, var(--color-text-primary) 35%, transparent);
-  --color-scrollbar-thumb-active: color-mix(in srgb, var(--color-text-primary) 45%, transparent);
+  /* Scrollbar thumbs are translucent ink too (decision 0055). Overlay
+     scrollbars mix the same ink over their scroll area's backdrop instead,
+     so their thumbs are opaque and row fills stay behind them (decision
+     0204). */
+  --scrollbar-thumb-ink: 22%;
+  --scrollbar-thumb-ink-hover: 35%;
+  --scrollbar-thumb-ink-active: 45%;
+  --color-scrollbar-thumb: color-mix(in srgb, var(--color-text-primary) var(--scrollbar-thumb-ink), transparent);
+  --color-scrollbar-thumb-hover: color-mix(in srgb, var(--color-text-primary) var(--scrollbar-thumb-ink-hover), transparent);
+  --color-scrollbar-thumb-active: color-mix(in srgb, var(--color-text-primary) var(--scrollbar-thumb-ink-active), transparent);
   /* Overlay scrollbars (decision 0140): VS Code's 10px lane over the edge,
      reserving no space; a 6px thumb inset 2px, the full lane under the
      pointer. */
@@ -133,29 +143,31 @@
   --text-badge: 0.625rem;
   --text-metadata: var(--text-xs);
   --text-label: 0.8125rem;
-  /* Sidebar rows (Explorer, Search, Source Control, Walkthroughs, Feedback):
-     Inter at 14px matches the optical size of 13px monospace source. */
+  /* Sidebar rows (Explorer, Search, Source Control, Walkthroughs, Feedback)
+     and tabs: Inter at 14px (decisions 0122, 0204). */
   --text-list: var(--text-sm);
   --text-supporting: var(--text-sm);
   /* Monospace inside the UI: review file paths, navigation snippets, branch
      names, walkthrough targets (decision 0122). */
   --text-code: 0.8125rem;
-  /* Code in tabs (Source, diffs, preview code) reads a half step over UI
-     monospace: 13.5px at the 13px default (decision 0165). A factor, not a
-     step, so the Font Size setting scales it with everything else. */
-  --code-content-scale: calc(27 / 26);
+  /* Code in tabs (Source, diffs, preview code) reads a step and a half over
+     UI monospace: 14.5px at the 13px default (decisions 0165, 0204). A
+     factor, not a step, so the Font Size setting scales it with everything
+     else. */
+  --code-content-scale: calc(29 / 26);
   --text-source: calc(var(--text-code) * var(--code-content-scale));
   /* File names in lists (Explorer, Source Control, review rail, search
-     results, palette): Inter at the label size, with its disambiguated
-     l (cv05) and I (cv08) so il1 and Il read apart (decision 0167). */
+     results, palette): Inter at the list size, with its disambiguated
+     l (cv05) and I (cv08) so il1 and Il read apart (decisions 0167, 0204). */
   --font-file: var(--font-sans);
   --font-file-features: "cv05" 1, "cv08" 1;
-  --text-file: var(--text-label);
+  --text-file: var(--text-list);
   /* Tabs, view and pane headers, and the review rail's header: sans
-     (decision 0167). Tabs take the label size; headers stay a step down. */
+     (decision 0167). Tabs take the list size, like the names they open
+     (decision 0204); headers stay at the metadata size. */
   --font-chrome: var(--font-sans);
   --text-chrome: var(--text-xs);
-  --text-tab: var(--text-label);
+  --text-tab: var(--text-list);
   --reading-width: 75ch;
   --preview-font-size: 0.875rem;
   --preview-h1: 1.625rem;
@@ -200,7 +212,7 @@
   --icon-lg: 1.125rem;
   /* IconButton's state dot (decision 0145). */
   --indicator-size: 0.375rem;
-  --row-list: 1.5rem;
+  --row-list: 1.625rem;
   --row-menu: 1.75rem;
   --row-pick: 2rem;
   --row-drawer: 2rem;
@@ -223,8 +235,8 @@
   --titlebar-height: var(--mygo-titlebar-height, 0px);
 
   /* Source rows and gutter geometry (Pierre and the copy control align to it).
-     22px rows are Zed's comfortable 1.618 ratio at 13.5px code (decision 0165). */
-  --source-line-height: 1.375rem;
+     24px rows at 14.5px code, about 1.66 (decision 0204). */
+  --source-line-height: 1.5rem;
   --source-gutter-start: 22px;
   --source-gutter-end: 14px;
   --source-line-end: 40px;

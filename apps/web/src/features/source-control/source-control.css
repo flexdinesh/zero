@@ -276,24 +276,6 @@
   color: var(--color-selected-text);
 }
 
-/* A range's commits share one fill and one mark around the whole run, so no
-   middle commit reads as the cursor. */
-.compare-row[data-range]::before {
-  box-shadow:
-    inset 1px 0 var(--color-selected-border),
-    inset -1px 0 var(--color-selected-border),
-    inset 0 var(--range-top, 1px) var(--color-selected-border),
-    inset 0 calc(-1 * var(--range-bottom, 1px)) var(--color-selected-border);
-}
-
-.compare-row[data-range-from-previous] {
-  --range-top: 0px;
-}
-
-.compare-row[data-range-to-next] {
-  --range-bottom: 0px;
-}
-
 .compare-row[data-pending]::before {
   outline: 1px dashed var(--color-accent);
   outline-offset: -1px;
