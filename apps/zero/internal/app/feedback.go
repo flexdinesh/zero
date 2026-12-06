@@ -219,7 +219,7 @@ func (f *Feedback) CreateThread(ctx context.Context, draft contract.FeedbackThre
 	defer cancel()
 	sides := f.sides(ctx, project.Root)
 	defer sides.close()
-	anchor, err := sides.anchor(model, f.config.Depth)
+	anchor, err := sides.anchor(model)
 	if err != nil {
 		return contract.FeedbackThread{}, err
 	}
@@ -786,7 +786,6 @@ type feedbackSides struct {
 	opened   bool
 	openErr  error
 	views    map[feedback.Compare]*compareView
-	index    *files.Index
 }
 
 // compareView is one compare's changes (for renames) and where its sides
@@ -1007,21 +1006,15 @@ func (s *feedbackSides) locate(anchor feedback.Anchor, compare *feedback.Compare
 
 // anchor checks a normalized draft's path and lines against its side and
 // records the anchor: a Source thread's path must be a file zero shows
-// (within depth); a compare thread's must be a file on its side.
-func (s *feedbackSides) anchor(draft feedback.ThreadDraft, depth int) (feedback.Anchor, error) {
+// (any file in scope, decision 0206); a compare thread's must be a file on
+// its side.
+func (s *feedbackSides) anchor(draft feedback.ThreadDraft) (feedback.Anchor, error) {
 	lines := draft.LinesRange()
 	var side feedback.Side
 	content := draft.Path
 	if draft.Compare == nil {
-		if s.index == nil {
-			index, err := files.Scan(s.root, depth, func(string) bool { return true })
-			if err != nil {
-				return feedback.Anchor{}, fail(contract.KindInternal, "Couldn't scan the project: "+err.Error())
-			}
-			s.index = index
-		}
-		if _, err := s.index.Resolve(draft.Path); err != nil {
-			return feedback.Anchor{}, rejectedAt("path", "is not a file zero shows in the project (missing, excluded, or too deep)")
+		if _, err := files.ResolveInRoot(s.root, draft.Path); err != nil {
+			return feedback.Anchor{}, rejectedAt("path", "is not a file zero shows in the project (missing or excluded)")
 		}
 		read, err := s.worktree(draft.Path)
 		if err != nil {
@@ -1052,7 +1045,7 @@ func (s *feedbackSides) anchor(draft feedback.ThreadDraft, depth int) (feedback.
 	}
 	if !side.Exists {
 		if draft.Compare == nil {
-			return feedback.Anchor{}, rejectedAt("path", "is not a file zero shows in the project (missing, excluded, or too deep)")
+			return feedback.Anchor{}, rejectedAt("path", "is not a file zero shows in the project (missing or excluded)")
 		}
 		return feedback.Anchor{}, rejectedAt("path", "is not a file on the %s side of this compare", draft.Side)
 	}

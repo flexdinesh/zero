@@ -24,11 +24,11 @@ func TestDirectoriesListsWhatScanReadsIncludingEmptyDirectories(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	dirs, entries, err := Directories(root, 2)
+	dirs, entries, err := Directories(root, ScanOptions{MaxDepth: 2})
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := []string{root, filepath.Join(root, "docs"), filepath.Join(root, "docs", "deep"), filepath.Join(root, "empty")}
+	want := []string{root, filepath.Join(root, "docs"), filepath.Join(root, "empty"), filepath.Join(root, "docs", "deep")}
 	if !reflect.DeepEqual(dirs, want) {
 		t.Fatalf("Directories() = %v, want %v", dirs, want)
 	}
@@ -39,7 +39,7 @@ func TestDirectoriesListsWhatScanReadsIncludingEmptyDirectories(t *testing.T) {
 }
 
 func TestDirectoriesRejectsMissingRoot(t *testing.T) {
-	if _, _, err := Directories(filepath.Join(t.TempDir(), "missing"), -1); err == nil {
+	if _, _, err := Directories(filepath.Join(t.TempDir(), "missing"), ScanOptions{MaxDepth: Unlimited}); err == nil {
 		t.Fatal("Directories() error = nil for a missing root")
 	}
 }

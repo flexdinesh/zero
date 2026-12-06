@@ -29,6 +29,8 @@ type daemonOptions struct {
 	socket    string
 	depth     int
 	scanDepth int
+	// treeBudget overrides app.DefaultTreeBudget (hidden; tests and dev).
+	treeBudget int
 	// scanDepthSet reports --scan-depth given, which then bounds discovery
 	// in broad roots too (decision 0194).
 	scanDepthSet bool
@@ -98,7 +100,9 @@ func newDaemonCommandWith(actions daemonActions) *cobra.Command {
 			},
 		}
 		if starts {
-			sub.Flags().IntVar(&opts.depth, "depth", defaultDepth, "maximum directory depth to scan within a project")
+			sub.Flags().IntVar(&opts.depth, "depth", defaultDepth, depthUsage)
+			sub.Flags().IntVar(&opts.treeBudget, "tree-budget", 0, treeBudgetUsage)
+			_ = sub.Flags().MarkHidden("tree-budget")
 			sub.Flags().IntVar(&opts.scanDepth, "scan-depth", defaultScanDepth, "maximum directory depth to search for git repositories")
 			sub.Flags().DurationVar(&opts.idleExit, "idle-exit", daemon.DefaultIdleExit, "stop after this long with no requests (0 never stops)")
 			sub.Flags().StringVar(&opts.rootsFile, "roots-file", "", "persisted roots file (default: the user config directory)")
@@ -119,11 +123,14 @@ func newDaemonCommandWith(actions daemonActions) *cobra.Command {
 }
 
 func validateDaemonOptions(opts daemonOptions) error {
-	if opts.depth < 0 {
-		return errors.New("--depth must be zero or greater")
+	if opts.depth < -1 {
+		return errors.New(depthRange)
 	}
 	if opts.scanDepth < 0 {
 		return errors.New("--scan-depth must be zero or greater")
+	}
+	if opts.treeBudget < 0 {
+		return errors.New("--tree-budget must be zero or greater")
 	}
 	if opts.idleExit < 0 {
 		return errors.New("--idle-exit must be zero or greater")
@@ -154,7 +161,7 @@ func serveDaemon(ctx context.Context, opts daemonOptions, lifetime daemon.Lifeti
 	}
 	logs := openDaemonLog(opts.socket, stderr)
 	defer logs.close()
-	err = daemon.Run(ctx, daemon.Config{Socket: opts.socket, RootsFile: rootsFile, Depth: opts.depth, ScanDepth: opts.scanDepth, ScanDepthExplicit: opts.scanDepthSet, Lifetime: lifetime,
+	err = daemon.Run(ctx, daemon.Config{Socket: opts.socket, RootsFile: rootsFile, Depth: opts.depth, TreeBudget: opts.treeBudget, ScanDepth: opts.scanDepth, ScanDepthExplicit: opts.scanDepthSet, Lifetime: lifetime,
 		Log: logs.logger, LogFile: logs.file, CrashFile: logs.crash, InstallMethod: installMethodName, IdentityFile: identityFile, Tailscale: &tailscale.Client{}})
 	if errors.Is(err, daemon.ErrRunning) {
 		return fmt.Errorf("%w at %s", err, opts.socket)
@@ -337,6 +344,9 @@ func daemonRunArgs(opts daemonOptions, defaultSocket string) []string {
 	}
 	if opts.depth != defaultDepth {
 		args = append(args, "--depth", strconv.Itoa(opts.depth))
+	}
+	if opts.treeBudget != 0 {
+		args = append(args, "--tree-budget", strconv.Itoa(opts.treeBudget))
 	}
 	if opts.scanDepthSet || opts.scanDepth != defaultScanDepth {
 		args = append(args, "--scan-depth", strconv.Itoa(opts.scanDepth))

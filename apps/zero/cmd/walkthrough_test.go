@@ -95,7 +95,6 @@ func testPublishOptions(t *testing.T, source string) (publishOptions, chan strin
 	opened := make(chan string, 4)
 	return publishOptions{
 		source:         source,
-		depth:          5,
 		walkthroughDir: filepath.Join(t.TempDir(), "walkthroughs"),
 		controlDir:     filepath.Join(t.TempDir(), "servers"),
 		socket:         filepath.Join(t.TempDir(), "daemon.sock"),
@@ -662,13 +661,15 @@ func TestWalkthroughCommandParsesArgumentsAndFlags(t *testing.T) {
 		}
 		return got
 	}
-	if got := parse("publish", "-", "--depth", "3", "--no-open", "--json"); got.source != "-" || got.depth != 3 || !got.noOpen || !got.json {
+	// --depth is accepted and ignored: every working-tree file is a target
+	// (decision 0206).
+	if got := parse("publish", "-", "--depth", "3", "--no-open", "--json"); got.source != "-" || !got.noOpen || !got.json {
 		t.Errorf("options = %+v", got)
 	}
-	if got := parse("publish", "walkthrough.json"); got.source != "walkthrough.json" || got.depth != 5 || got.noOpen || got.json {
+	if got := parse("publish", "walkthrough.json"); got.source != "walkthrough.json" || got.noOpen || got.json {
 		t.Errorf("default options = %+v", got)
 	}
-	for _, args := range [][]string{{"publish"}, {"publish", "a.json", "b.json"}, {"publish", "-", "--depth", "-1"}} {
+	for _, args := range [][]string{{"publish"}, {"publish", "a.json", "b.json"}} {
 		command := newWalkthroughCommand(func(context.Context, publishOptions, io.Reader, io.Writer, io.Writer) error {
 			t.Errorf("publish called for %v", args)
 			return nil

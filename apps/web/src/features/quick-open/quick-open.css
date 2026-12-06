@@ -85,3 +85,9 @@
     max-width: none;
   }
 }
+
+/* The status line keeps its live region mounted; an empty one hides the
+   line, as an empty .search-status does. */
+.quick-open-status:has(> [role="status"]:empty) {
+  display: none;
+}

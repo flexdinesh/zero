@@ -45,12 +45,15 @@ export function isFileType(value: unknown): value is FileType {
     && (value.previewKind === "" || value.previewLabel !== "")
 }
 
-// TreeNode is one entry of a project's file tree.
+// TreeNode is one entry of a project's file tree. Unread marks a folder
+// whose entries the scan did not read: past the scan budget or gitignored.
+// It has no children until read (decision 0206).
 export interface TreeNode {
   fileType: string
   name: string
   path: string
   isDir: boolean
+  unread: boolean
   open: boolean
   selected: boolean
   children: TreeNode[]
@@ -62,39 +65,53 @@ export function isTreeNode(value: unknown): value is TreeNode {
     && isString(value.name)
     && isString(value.path)
     && isBoolean(value.isDir)
+    && isBoolean(value.unread)
     && isBoolean(value.open)
     && isBoolean(value.selected)
     && isArrayOf(value.children, isTreeNode)
+    && (value.unread !== true || value.isDir === true)
 }
 
 // TreeData is GET /api/tree: a project's file tree, read apart from its
 // documents so a page shows before a large folder's scan (decision 0192). A
 // failed tree still carries its project and the failure in Error.
+//
+// A read of one folder (Path set) carries that folder's entries in Tree and
+// the project's counts after reading it. UnreadFolders lists the unread
+// folders gitignore keeps, in tree order, at most MaxUnreadFolders of
+// UnreadCount; Budget is the entries the scan reads before it stops, zero
+// when All lifted it (decision 0206).
 export interface TreeData {
   project: string
+  path: string
   tree: TreeNode[]
   fileCount: number
   empty: boolean
+  unreadFolders: string[]
+  unreadCount: number
+  budget: number
+  all: boolean
   error: string
   // errorCode classifies Error when it has a code, e.g. CodePrivacyBlocked
   // for a project folder zero cannot read (decision 0146).
   errorCode?: string
   warnings: string[]
-  // unscanned reports a broad folder's tree left unread: the request did
-  // not ask to scan it, so Tree is empty (decision 0194).
-  unscanned: boolean
 }
 
 export function isTreeData(value: unknown): value is TreeData {
   return isRecord(value)
     && isString(value.project)
+    && isString(value.path)
     && isArrayOf(value.tree, isTreeNode)
     && isNumber(value.fileCount)
     && isBoolean(value.empty)
+    && isArrayOf(value.unreadFolders, isString)
+    && isNumber(value.unreadCount)
+    && isNumber(value.budget)
+    && isBoolean(value.all)
     && isString(value.error)
     && (value.errorCode === undefined || isString(value.errorCode))
     && isArrayOf(value.warnings, isString)
-    && isBoolean(value.unscanned)
 }
 
 // PageData is GET /api/page: a project and, when one is selected, a

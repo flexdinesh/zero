@@ -168,28 +168,26 @@ func TestResolveInScope(t *testing.T) {
 	if err := os.Symlink("real", filepath.Join(root, "alias")); err != nil {
 		t.Fatal(err)
 	}
-	if got, err := ResolveInScope(root, "a/b/new.md", 5); err != nil || got != filepath.Join(root, "a", "b", "new.md") {
+	if got, err := ResolveInScope(root, "a/b/new.md"); err != nil || got != filepath.Join(root, "a", "b", "new.md") {
 		t.Errorf("ResolveInScope(a/b/new.md) = %q, %v", got, err)
 	}
 	for _, test := range []struct {
-		rel   string
-		depth int
-		want  error
+		rel  string
+		want error
 	}{
-		{"../x.md", 5, ErrPathEscape},
-		{"/etc/passwd", 5, ErrPathEscape},
-		{"a/../../x.md", 5, ErrPathEscape},
-		{"out/x.md", 5, ErrPathEscape},
-		{"alias/x.md", 5, ErrNotIndexed},
-		{"node_modules/x.js", 5, ErrNotIndexed},
-		{".git/config", 5, ErrNotIndexed},
-		{"a/b/new.md", 1, ErrNotIndexed},
+		{"../x.md", ErrPathEscape},
+		{"/etc/passwd", ErrPathEscape},
+		{"a/../../x.md", ErrPathEscape},
+		{"out/x.md", ErrPathEscape},
+		{"alias/x.md", ErrNotIndexed},
+		{"node_modules/x.js", ErrNotIndexed},
+		{".git/config", ErrNotIndexed},
 	} {
-		if _, err := ResolveInScope(root, test.rel, test.depth); !errors.Is(err, test.want) {
-			t.Errorf("ResolveInScope(%q, %d) = %v; want %v", test.rel, test.depth, err, test.want)
+		if _, err := ResolveInScope(root, test.rel); !errors.Is(err, test.want) {
+			t.Errorf("ResolveInScope(%q) = %v; want %v", test.rel, err, test.want)
 		}
 	}
-	if _, err := ResolveInScope(root, "missing/x.md", 5); !errors.Is(err, fs.ErrNotExist) {
+	if _, err := ResolveInScope(root, "missing/x.md"); !errors.Is(err, fs.ErrNotExist) {
 		t.Errorf("ResolveInScope(missing/x.md) = %v; want not exist", err)
 	}
 }

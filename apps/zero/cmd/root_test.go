@@ -69,7 +69,7 @@ func TestRootCommandDefaults(t *testing.T) {
 		t.Fatal(err)
 	}
 	// No path adds no folder, not even "." (decision 0191).
-	if len(got.paths) != 0 || got.depth != 5 || got.scanDepth != 10 || got.scanDepthSet || got.host != defaultHost || got.hostSet || got.port != 0 || got.portSet || got.noOpen {
+	if len(got.paths) != 0 || got.depth != -1 || got.scanDepth != 10 || got.scanDepthSet || got.host != defaultHost || got.hostSet || got.port != 0 || got.portSet || got.noOpen {
 		t.Fatalf("default options = %+v", got)
 	}
 }
@@ -222,7 +222,8 @@ func TestRootCommandMergesPaths(t *testing.T) {
 func TestRootCommandValidatesArguments(t *testing.T) {
 	tests := [][]string{
 		{"one", "two"},
-		{"--depth", "-1"},
+		{"--depth", "-2"},
+		{"--tree-budget", "-1"},
 		{"--scan-depth", "-1"},
 		{"--host", "example.com"},
 		{"--port", "65536"},
@@ -579,7 +580,7 @@ func TestBrowserCommandAddsNoDefaultPath(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(got.paths) != 0 || got.depth != 5 || got.scanDepth != 10 || got.host != defaultHost || got.port != 0 || got.portSet || got.noOpen {
+	if len(got.paths) != 0 || got.depth != -1 || got.scanDepth != 10 || got.host != defaultHost || got.port != 0 || got.portSet || got.noOpen {
 		t.Fatalf("browser options = %+v", got)
 	}
 }
@@ -607,7 +608,8 @@ func TestRootCommandServesPositionalDirectories(t *testing.T) {
 func TestBrowserCommandValidatesArgumentsLikeRoot(t *testing.T) {
 	for _, args := range [][]string{
 		{"one", "two"},
-		{"--depth", "-1"},
+		{"--depth", "-2"},
+		{"--tree-budget", "-1"},
 		{"--scan-depth", "-1"},
 		{"--host", "example.com"},
 		{"--port", "65536"},

@@ -1,12 +1,18 @@
 package contract
 
-// TreeRequest reads a project's file tree (decision 0192). Scan reads a
-// broad folder's tree too (HTTP: scan=1); without it a broad folder's tree
-// is Unscanned (decision 0194).
+// TreeRequest reads a project's file tree (decision 0192). Path, a folder
+// (HTTP: path=), reads that folder's entries instead, and the server keeps
+// reading it in later scans. All lifts the scan budget for the project
+// while the server runs (HTTP: all=1); without it nothing changes, so one
+// client cannot undo another's (decision 0206).
 type TreeRequest struct {
 	Project string
-	Scan    bool
+	Path    string
+	All     bool
 }
+
+// MaxUnreadFolders bounds TreeData.UnreadFolders (decision 0206).
+const MaxUnreadFolders = 500
 
 // PageRequest selects a project and, optionally, one document. Path
 // names the document; Required reports that one must be selected (HTTP: the

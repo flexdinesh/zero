@@ -50,6 +50,15 @@
   margin: 0;
 }
 
+/* What the search leaves out while folders wait to be opened (decision
+   0206), above the results on the message inset. */
+.search-unscanned {
+  flex: none;
+  padding: var(--space-1) var(--space-3) 0;
+  font-size: var(--text-xs);
+  line-height: var(--text-xs--line-height);
+}
+
 .search-tree {
   min-height: 0;
   flex: 1;

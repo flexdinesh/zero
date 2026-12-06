@@ -106,14 +106,36 @@ func finish(file *os.File, content []byte) error {
 	return err
 }
 
+// ResolveInRoot returns the absolute path of the regular file at the
+// slash-separated rel below root that a scan reading every directory would
+// index, whether or not a scan read its directory (decision 0206): every
+// directory on the way is a real directory below root, none .git or always
+// skipped, and the file itself is a regular file, not a symlink. Paths that
+// leave root are ErrPathEscape; paths a scan would never index are
+// ErrNotIndexed.
+func ResolveInRoot(root, rel string) (string, error) {
+	resolved, err := ResolveInScope(root, rel)
+	if err != nil {
+		return "", err
+	}
+	info, err := os.Lstat(resolved)
+	if err != nil {
+		return "", fmt.Errorf("inspect %q: %w", rel, err)
+	}
+	if !info.Mode().IsRegular() {
+		return "", ErrNotIndexed
+	}
+	return resolved, nil
+}
+
 // ResolveInScope returns the absolute path of the slash-separated rel below
-// root where a scan of maxDepth (negative: unlimited) would index it, for a
-// file that may not exist yet, such as one deleted on disk that a save
-// recreates (decision 0196). Every directory on the way must be a real
+// root where a scan reading every directory would index it, for a file that
+// may not exist yet, such as one deleted on disk that a save recreates
+// (decisions 0196, 0206). Every directory on the way must be a real
 // directory below root: no symlink, which scans never follow, and none .git
 // or always skipped. The file itself is not inspected. Paths that leave
 // root are ErrPathEscape; paths a scan would not index are ErrNotIndexed.
-func ResolveInScope(root, rel string, maxDepth int) (string, error) {
+func ResolveInScope(root, rel string) (string, error) {
 	if rel == "" || filepath.IsAbs(rel) || strings.HasPrefix(filepath.ToSlash(rel), "/") {
 		return "", ErrPathEscape
 	}
@@ -123,7 +145,7 @@ func ResolveInScope(root, rel string, maxDepth int) (string, error) {
 	}
 	parts := strings.Split(clean, "/")
 	dirs := parts[:len(parts)-1]
-	if parts[len(parts)-1] == ".git" || (maxDepth >= 0 && len(dirs) > maxDepth) {
+	if parts[len(parts)-1] == ".git" {
 		return "", ErrNotIndexed
 	}
 	for _, dir := range dirs {

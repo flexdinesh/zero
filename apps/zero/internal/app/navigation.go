@@ -6,6 +6,7 @@ import (
 	"errors"
 	"io"
 	"os"
+	"path"
 	"path/filepath"
 	"sort"
 	"strings"
@@ -38,6 +39,9 @@ type navigationSource struct {
 	once  sync.Once
 	index *files.Index
 	err   error
+	// ignore answers gitignore for files a scan may not have read.
+	ignoreMu sync.Mutex
+	ignore   *files.IgnoreRules
 }
 
 func (n *Navigation) source(root string) *navigationSource {
@@ -49,21 +53,36 @@ func (s *navigationSource) scan() (*files.Index, error) {
 	return s.index, s.err
 }
 
+// resolve resolves the root-relative file name in scope, read by a scan or
+// not, and reports whether gitignore excludes it (decision 0206).
+func (s *navigationSource) resolve(name string) (string, bool, error) {
+	resolved, err := files.ResolveInRoot(s.root, name)
+	if err != nil {
+		return "", false, err
+	}
+	s.ignoreMu.Lock()
+	defer s.ignoreMu.Unlock()
+	if s.ignore == nil {
+		canonical, err := filepath.EvalSymlinks(s.root)
+		if err != nil {
+			return "", false, err
+		}
+		s.ignore = files.NewIgnoreRules(canonical)
+	}
+	return resolved, s.ignore.Ignored(path.Clean(filepath.ToSlash(name)), false), nil
+}
+
 // Passive status and capped results inspect only metadata and the binary prefix.
 func (s *navigationSource) readFile(name string, source bool) ([]byte, string) {
 	if source {
 		text, _, reason := s.snapshot(name)
 		return text, reason
 	}
-	index, err := s.scan()
-	if err != nil {
-		return nil, "Could not scan the project."
-	}
-	resolved, err := index.Resolve(name)
+	resolved, ignored, err := s.resolve(name)
 	if err != nil {
 		return nil, "That file is unavailable."
 	}
-	if index.Ignored(name) {
+	if ignored {
 		return nil, "Gitignored files do not support code navigation."
 	}
 	family := s.nav.config.Types.Lookup(name).Type()
@@ -96,17 +115,13 @@ func (s *navigationSource) readFile(name string, source bool) ([]byte, string) {
 // replaced while being read is retried, so its overlay never receives newer
 // metadata alongside older bytes.
 func (s *navigationSource) snapshot(name string) ([]byte, lsp.File, string) {
-	index, err := s.scan()
-	if err != nil {
-		return nil, lsp.File{}, "Could not scan the project."
-	}
-	if index.Ignored(name) {
-		return nil, lsp.File{}, "Gitignored files do not support code navigation."
-	}
 	for attempt := 0; attempt < 2; attempt++ {
-		resolved, err := index.Resolve(name)
+		resolved, ignored, err := s.resolve(name)
 		if err != nil {
 			return nil, lsp.File{}, "That file is unavailable."
+		}
+		if ignored {
+			return nil, lsp.File{}, "Gitignored files do not support code navigation."
 		}
 		text, stamp, reason, changed := s.readSnapshot(resolved, s.nav.config.Types.Lookup(name).Type())
 		if !changed {
@@ -254,7 +269,7 @@ func (n *Navigation) navigate(ctx context.Context, navigation contract.Navigatio
 		if err != nil {
 			return contract.NavigationResult{}, navigationFailure(contract.KindInternal, contract.CodeNavigationUnavailable, "Invalid language server workspace configuration.")
 		}
-		contextFiles, err := files.Scan(project.Root, n.config.Depth, contextFilter.Match)
+		contextFiles, err := files.Scan(project.Root, n.scanOptions(project.Root), contextFilter.Match)
 		if err != nil {
 			return contract.NavigationResult{}, navigationFailure(contract.KindInternal, contract.CodeNavigationUnavailable, "Could not scan workspace configuration.")
 		}
@@ -323,16 +338,12 @@ func (s *navigationSource) relative(absolute string) (string, bool) {
 	if !filepath.IsAbs(absolute) {
 		return "", false
 	}
-	index, err := s.scan()
-	if err != nil {
-		return "", false
-	}
 	relative, err := filepath.Rel(s.root, absolute)
 	if err != nil || relative == ".." || strings.HasPrefix(relative, ".."+string(filepath.Separator)) || filepath.IsAbs(relative) {
 		return "", false
 	}
 	relative = filepath.ToSlash(relative)
-	if _, err := index.Resolve(relative); err != nil || index.Ignored(relative) {
+	if _, ignored, err := s.resolve(relative); err != nil || ignored {
 		return "", false
 	}
 	return relative, true

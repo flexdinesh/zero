@@ -165,6 +165,12 @@ aside .muted {
   min-width: 0;
 }
 
+/* The filter sees only scanned folders (decision 0206): a quiet note under it. */
+.explorer-unscanned {
+  font-size: var(--text-xs);
+  line-height: var(--text-xs--line-height);
+}
+
 .file-search[hidden],
 .file-tree-host[hidden] {
   display: none;

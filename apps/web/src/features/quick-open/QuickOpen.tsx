@@ -1,7 +1,7 @@
 import { CornerDownRightIcon, SearchIcon } from "lucide-react"
 import { useEffect, useMemo, useState, type KeyboardEvent } from "react"
 
-import { indexFiles, matchFiles, parseQuickOpenQuery, recentFiles, splitPath, type FileIndex } from "./quick-open.ts"
+import { idleStatus, indexFiles, matchFiles, noMatchStatus, parseQuickOpenQuery, recentFiles, splitPath, type FileIndex } from "./quick-open.ts"
 
 import { FileIcon } from "../../components/FileIcon.tsx"
 import { DialogShell } from "../../components/ui/dialog-shell.tsx"
@@ -12,7 +12,8 @@ import type { HighlightRange } from "../search/search-engine.ts"
 import { highlightedParts } from "../search/search-highlights.ts"
 import type { HistoryLog } from "../../workspace/navigation-history.ts"
 import { useNativePicker, usePickerScroll, type PickerBodyProps } from "../../workspace/use-native-picker.ts"
-import { BroadFolderPrompt, type UnscannedFolder } from "../../workspace/BroadFolderPrompt.tsx"
+import { Button } from "../../components/ui/button.tsx"
+import type { Unscanned } from "../../workspace/unscanned-model.ts"
 
 // Rows shown at once; the status line counts the rest.
 const resultLimit = 100
@@ -27,8 +28,9 @@ export interface QuickOpenOptions {
 interface QuickOpenProps {
   // files is every file in the project's tree, or null while it loads.
   files: readonly string[] | null
-  // unscanned is set while the project's broad folder is unscanned.
-  unscanned: UnscannedFolder | null
+  // unscanned is set while the scan left folders unread (decision 0206):
+  // Quick Open finds files in the folders it read.
+  unscanned: Unscanned | null
   log: HistoryLog
   project: string
   // current is the working-tree file on screen; recents leave it out.
@@ -53,8 +55,6 @@ function Highlighted({ text, ranges }: { text: string; ranges: readonly Highligh
     part.highlighted ? <mark key={index}>{part.text}</mark> : part.text
   ))
 }
-
-const fileWord = (count: number) => `${count.toLocaleString()} ${count === 1 ? "file" : "files"}`
 
 // QuickOpen finds a file by name, as VS Code's and Zed's Cmd/Ctrl+P do:
 // recent files first, fuzzy matches as you type, `path:42` and `:42` for a
@@ -114,11 +114,10 @@ function QuickOpenBody({ initialQuery, dialog, input, close, index, fileSet, fil
   let options: Option[] = []
   let status = ""
   let group = ""
-  // An unscanned folder has no files to find; a line still goes.
-  const prompt = unscanned !== null && parsed.kind === "files" ? unscanned : null
-  if (prompt) {
-    options = []
-  } else if (parsed.kind === "line") {
+  // offerScan follows a status that counts files with Scan all.
+  let offerScan = false
+  const unread = unscanned?.count ?? 0
+  if (parsed.kind === "line") {
     if (lineTarget) options = [{ key: "line", kind: "line", line: parsed.line }]
     else status = "Open a text document to go to a line"
   } else if (parsed.kind === "files" && result) {
@@ -126,12 +125,17 @@ function QuickOpenBody({ initialQuery, dialog, input, close, index, fileSet, fil
       key: match.path, kind: "file", path: match.path, line: parsed.line, name: match.name, directory: match.directory,
     }))
     if (fileCount === null) status = "Loading files…"
-    else if (result.total === 0) status = "No matching files"
-    else if (result.total > result.matches.length) status = `Showing ${result.matches.length} of ${result.total.toLocaleString()} matches`
+    else if (result.total === 0) {
+      status = noMatchStatus(unread)
+      offerScan = unread > 0
+    } else if (result.total > result.matches.length) status = `Showing ${result.matches.length} of ${result.total.toLocaleString()} matches`
   } else if (parsed.kind === "files") {
     options = recents.map((path) => ({ key: path, kind: "file", path, line: parsed.line, name: [], directory: [] }))
     if (options.length) group = "recently opened"
-    else status = fileCount === null ? "Loading files…" : fileCount ? `Type to search ${fileWord(fileCount)}` : "No files in this project"
+    else {
+      status = idleStatus(fileCount, unread)
+      offerScan = fileCount !== null && unread > 0
+    }
   }
   const active = options[Math.min(activeIndex, options.length - 1)]
   const list = usePickerScroll(dialog, "data-quick-open", active?.key, query)
@@ -195,16 +199,16 @@ function QuickOpenBody({ initialQuery, dialog, input, close, index, fileSet, fil
         onChange={(event) => change(event.target.value)}
         onKeyDown={onKeyDown}
       />
-      <div className="search-status" role="status">{status}</div>
-      {prompt && <BroadFolderPrompt rootName={prompt.rootName}
-        onScan={() => {
-          prompt.scan()
-          input.current?.focus()
-        }}
-        onOpenProjects={() => {
-          close(false)
-          prompt.openProjects()
-        }} />}
+      <div className="search-status quick-open-status">
+        <span role="status">{status}</span>
+        {offerScan && unscanned && <>
+          {" "}
+          <Button variant="link" size="inline" onClick={() => {
+            unscanned.scanAll()
+            input.current?.focus()
+          }}>Scan all</Button>
+        </>}
+      </div>
       <div ref={list} id="quick-open-results" className="search-results quick-open-results" role="listbox" aria-label="Files">
         {group && <p className="search-group-title quick-open-group" aria-hidden="true">{group}</p>}
         {options.map((option, position) => {

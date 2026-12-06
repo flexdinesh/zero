@@ -33,12 +33,17 @@ type FileType struct {
 	Formattable  bool                `json:"formattable"`
 }
 
-// TreeNode is one entry of a project's file tree.
+// TreeNode is one entry of a project's file tree. Unread marks a folder
+// whose entries the scan did not read: past the scan budget or gitignored.
+// It has no children until read (decision 0206).
+//
+//contract:rule unread == true => isDir == true
 type TreeNode struct {
 	FileType string     `json:"fileType"`
 	Name     string     `json:"name"`
 	Path     string     `json:"path"`
 	IsDir    bool       `json:"isDir"`
+	Unread   bool       `json:"unread"`
 	Open     bool       `json:"open"`
 	Selected bool       `json:"selected"`
 	Children []TreeNode `json:"children"`
@@ -47,19 +52,27 @@ type TreeNode struct {
 // TreeData is GET /api/tree: a project's file tree, read apart from its
 // documents so a page shows before a large folder's scan (decision 0192). A
 // failed tree still carries its project and the failure in Error.
+//
+// A read of one folder (Path set) carries that folder's entries in Tree and
+// the project's counts after reading it. UnreadFolders lists the unread
+// folders gitignore keeps, in tree order, at most MaxUnreadFolders of
+// UnreadCount; Budget is the entries the scan reads before it stops, zero
+// when All lifted it (decision 0206).
 type TreeData struct {
-	Project   string     `json:"project"`
-	Tree      []TreeNode `json:"tree"`
-	FileCount int        `json:"fileCount"`
-	Empty     bool       `json:"empty"`
-	Error     string     `json:"error"`
+	Project       string     `json:"project"`
+	Path          string     `json:"path"`
+	Tree          []TreeNode `json:"tree"`
+	FileCount     int        `json:"fileCount"`
+	Empty         bool       `json:"empty"`
+	UnreadFolders []string   `json:"unreadFolders"`
+	UnreadCount   int        `json:"unreadCount"`
+	Budget        int        `json:"budget"`
+	All           bool       `json:"all"`
+	Error         string     `json:"error"`
 	// ErrorCode classifies Error when it has a code, e.g. CodePrivacyBlocked
 	// for a project folder zero cannot read (decision 0146).
 	ErrorCode string   `json:"errorCode,omitempty"`
 	Warnings  []string `json:"warnings"`
-	// Unscanned reports a broad folder's tree left unread: the request did
-	// not ask to scan it, so Tree is empty (decision 0194).
-	Unscanned bool `json:"unscanned"`
 }
 
 // PageData is GET /api/page: a project and, when one is selected, a

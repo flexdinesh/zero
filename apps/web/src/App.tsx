@@ -121,7 +121,9 @@ import type { LiveChange } from "./api/events-contract.ts"
 import { liveTargets } from "./features/live-updates/live-updates.ts"
 import { useLiveUpdates } from "./features/live-updates/use-live-updates.ts"
 import { useProjectTree } from "./workspace/use-project-tree.ts"
-import type { UnscannedFolder } from "./workspace/BroadFolderPrompt.tsx"
+import type { Unscanned } from "./workspace/unscanned-model.ts"
+import { awaitsRead } from "./workspace/tree-graft.ts"
+import type { FileLookup } from "./workspace/workspace-memory.ts"
 import { usePresence } from "./features/live-updates/use-presence.ts"
 import { useNotificationSync } from "./features/notifications/use-notification-sync.ts"
 import { useSidebar } from "./workspace/use-sidebar.ts"
@@ -285,10 +287,20 @@ export function App({ project }: AppProps) {
   // The tree loads apart from documents, so the workspace shows before a
   // large folder's scan (decision 0192); the route starts it beside the page
   // (decision 0193).
-  const projectTree = useProjectTree(project)
-  // A broad folder's tree waits to be asked for (decision 0194).
-  const unscannedTree = projectTree.tree?.unscanned === true
-  const treeFileList = useMemo(() => projectTree.tree && !projectTree.tree.unscanned ? filePaths(projectTree.tree.tree) : null, [projectTree.tree])
+  // A tree that took in unread folders' files makes search reread: it
+  // covers what the scan read (decision 0206).
+  const searchVisible = useRef(false)
+  const treeGrew = useCallback(() => searchCommands.current?.markStale(searchVisible.current), [])
+  const projectTree = useProjectTree(project, { onGrow: treeGrew })
+  const treeFileList = useMemo(() => projectTree.tree ? filePaths(projectTree.tree.tree) : null, [projectTree.tree])
+  // treeLookup holds the tree's files and, as held, files in folders the
+  // scan has not read yet: a tab or link to one stays (decision 0206).
+  const treeLookup = useMemo((): FileLookup | null => {
+    const tree = projectTree.tree
+    if (!tree || treeFileList === null) return null
+    const files = new Set(treeFileList)
+    return { has: (path) => files.has(path) || awaitsRead(tree.tree, path) }
+  }, [projectTree.tree, treeFileList])
 
   const registerSearch = useCallback((commands: SearchCommands | null) => {
     searchCommands.current = commands
@@ -459,7 +471,7 @@ export function App({ project }: AppProps) {
   useProjectMemory({
     project,
     page: routedPage,
-    files: treeFileList,
+    files: treeLookup,
     active: routedTab,
     tabs: workspace.tabs,
     welcome: settings.showWelcome === "on",
@@ -649,7 +661,7 @@ export function App({ project }: AppProps) {
   const [reviewStatus, setReviewStatus] = useState<ReviewStatus | null>(null)
   const [expandRequest, setExpandRequest] = useState<CollapseRequest | null>(null)
   const [anyFileExpanded, setAnyFileExpanded] = useState(true)
-  const treeFiles = useMemo(() => new Set(treeFileList), [treeFileList])
+  const treeFiles = useMemo((): FileLookup => treeLookup ?? new Set<string>(), [treeLookup])
 
   // openReview opens a compare's review tab; focusDocument moves focus to it.
   // lines selects lines in path, as a change marker does (decision 0115).
@@ -902,10 +914,16 @@ export function App({ project }: AppProps) {
   // gitVersion counts git state changes (HEAD may have moved); Source's
   // change markers reread with it.
   const [gitVersion, setGitVersion] = useState(0)
-  const { refresh: refreshTree, scan: scanTree } = projectTree
-  const unscannedFolder = useMemo((): UnscannedFolder | null => unscannedTree
-    ? { rootName: page.rootName, scan: scanTree, openProjects: chooseProject }
-    : null, [chooseProject, page.rootName, scanTree, unscannedTree])
+  const { refresh: refreshTree, scanAll: scanAllTree } = projectTree
+  useEffect(() => { searchVisible.current = searchShown }, [searchShown])
+  // Views that cover files say what the scan left unread (decision 0206);
+  // gitignored folders never count.
+  const unreadCount = projectTree.tree?.unreadCount ?? 0
+  const unreadFolders = projectTree.tree?.unreadFolders
+  const treeBudget = projectTree.tree?.budget ?? 0
+  const unscanned = useMemo((): Unscanned | null => unreadCount > 0
+    ? { count: unreadCount, folders: unreadFolders ?? [], budget: treeBudget, scanAll: scanAllTree }
+    : null, [scanAllTree, treeBudget, unreadCount, unreadFolders])
   const applyLiveChange = useCallback((change: LiveChange) => {
     const targets = liveTargets(change, liveDocument)
     if (targets.page) reread()
@@ -921,10 +939,7 @@ export function App({ project }: AppProps) {
     }
     if (targets.search) searchCommands.current?.markStale(searchShown)
   }, [liveDocument, refreshChanges, refreshCommits, refreshStack, refreshTree, reread, rereadFeedback, searchShown])
-  // A broad folder not yet scanned is followed for its git state only, so
-  // the server never walks it (decision 0194).
-  const liveLease = page.broad && !projectTree.scanConfirmed ? "watched" : "open"
-  const liveStatus = useLiveUpdates(project, applyLiveChange, rereadFeedback, liveLease)
+  const liveStatus = useLiveUpdates(project, applyLiveChange, rereadFeedback)
   usePresence()
   const notificationStatus = useNotificationSync(project, settings)
   const languageServers = settings.languageServers === "on"
@@ -1122,7 +1137,7 @@ export function App({ project }: AppProps) {
       languageServers={languageServers} source={showSource && documentMode === "source"} supported={page.navigationSupported}
       mode={documentMode} isLoading={isLoading} caret={caret} openLocation={openLocation} registerCommand={registerNavigation}>
     <SearchProvider documentPane={main} openMatch={openSearchMatch} project={project} registerCommands={registerSearch} reveal={revealSearch}
-      unscanned={page.broad && !projectTree.scanConfirmed} visible={searchShown}>
+      visible={searchShown}>
     <FindProvider scope={activeTab ? tabKey(activeTab) : ""} pane={main} registerCommands={registerFind}>
       <div className={`navigation-progress${isLoading ? " active" : ""}`} aria-hidden="true" />
       <div className="visually-hidden" role="status" aria-live="polite">
@@ -1138,7 +1153,9 @@ export function App({ project }: AppProps) {
             tree={projectTree.tree}
             treeFailure={projectTree.failure}
             treeWaited={projectTree.waited}
-            onScanFiles={scanTree}
+            folders={projectTree.folders}
+            onOpenFolder={projectTree.openFolder}
+            onScanAll={scanAllTree}
             mobile={mobileSidebar}
             visible={visibleSidebarView === "explorer"}
             onDismiss={sidebar.dismiss}
@@ -1151,7 +1168,7 @@ export function App({ project }: AppProps) {
             page={page}
             registerOpen={registerFiles}
           />}
-          search={<SearchSidebarView mobile={mobileSidebar} onDismiss={sidebar.dismiss} onLeave={leaveSearch} unscanned={unscannedFolder}
+          search={<SearchSidebarView mobile={mobileSidebar} onDismiss={sidebar.dismiss} onLeave={leaveSearch} unscanned={unscanned}
             visible={searchShown} />}
           unseenWalkthroughs={walkthroughs.unseen}
           openFeedbackThreads={feedbackView.openThreadCount}
@@ -1281,7 +1298,7 @@ export function App({ project }: AppProps) {
         </section>
       </div>
       <StatusBar isLoading={isLoading || formatSlow} error={loadError || (page.project ? page.error : "")} page={page} live={liveStatus}
-        fileCount={projectTree.tree && !unscannedTree ? projectTree.tree.fileCount : null}
+        fileCount={projectTree.tree ? projectTree.tree.fileCount : null} unscanned={unscanned}
         diff={reviewCompare ? reviewStatusBar(reviewStatus, currentFile, reviewData) : undefined}
         detail={showImage && image.status === "ready" && image.width > 0
           ? `${image.width} × ${image.height} · ${image.percent}%`
@@ -1295,7 +1312,7 @@ export function App({ project }: AppProps) {
       <ProjectPicker project={project} registerOpen={registerProjects} onOpen={switchProject} />
       <SettingsDialog registerOpen={registerSettings} notificationStatus={notificationStatus} />
       <CommandPalette registerOpen={registerCommands} onRun={runCommand} onExitToFiles={showFilesFrom} wordWrap={wordWrap} />
-      <QuickOpen files={treeFileList} unscanned={unscannedFolder} log={historyLog} project={project} current={liveDocument} lineTarget={lineTarget}
+      <QuickOpen files={treeFileList} unscanned={unscanned} log={historyLog} project={project} current={liveDocument} lineTarget={lineTarget}
         registerOpen={registerQuickOpen} beforeShow={sidebar.dismiss} onOpen={openQuickOpenFile} onGoToLine={goToLine}
         onCommands={showCommandsFrom} />
       <ColorThemePicker registerOpen={registerColorTheme} />

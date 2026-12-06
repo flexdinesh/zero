@@ -143,24 +143,13 @@ type editTarget struct {
 	missing bool
 }
 
-// target resolves a document path within root as reads do: indexed, or in
-// a scan's scope (files.ResolveInScope) when the index does not have it.
+// target resolves a document path within root as reads do: any file in
+// scope (files.ResolveInScope), read by a scan or not (decision 0206).
 func (d *Documents) target(root, name string) (editTarget, error) {
 	if name == "" {
 		return editTarget{}, fail(contract.KindInvalid, NoFileMessage)
 	}
-	index, err := d.scan(root)
-	if err != nil {
-		return editTarget{}, scanError(root, err)
-	}
-	resolved, err := index.Resolve(name)
-	if err == nil {
-		return editTarget{name: resolved}, nil
-	}
-	if errors.Is(err, files.ErrPathEscape) {
-		return editTarget{}, fail(contract.KindInvalid, FileUnavailableMessage)
-	}
-	resolved, err = files.ResolveInScope(root, name, d.config.Depth)
+	resolved, err := files.ResolveInScope(root, name)
 	switch {
 	case errors.Is(err, files.ErrPathEscape):
 		return editTarget{}, fail(contract.KindInvalid, FileUnavailableMessage)

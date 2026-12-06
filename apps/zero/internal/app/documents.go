@@ -238,19 +238,16 @@ func (d *Documents) ReadImage(request contract.ImageRequest) (contract.Image, er
 	return contract.Image{MediaType: image.MediaType, Content: content}, nil
 }
 
-// OpenRaw opens an indexed image-preview file. A missing project or file is
-// not found; a type with no media type is unsupported.
+// OpenRaw opens an image-preview file in scope, read by a scan or not
+// (decision 0206). A missing project or file is not found; a type with no
+// media type is unsupported.
 func (d *Documents) OpenRaw(projectID, name string) (RawFile, error) {
 	notFound := fail(contract.KindNotFound, "That file is unavailable.")
 	project, err := d.projectWorkspace(projectID)
 	if err != nil {
 		return RawFile{}, notFound
 	}
-	index, err := d.scan(project.Root)
-	if err != nil {
-		return RawFile{}, fail(contract.KindInternal, "could not scan files")
-	}
-	resolved, err := index.Resolve(name)
+	resolved, err := files.ResolveInRoot(project.Root, name)
 	if err != nil {
 		return RawFile{}, notFound
 	}
@@ -328,11 +325,7 @@ func (d *Documents) Format(request contract.FormatRequest) (contract.FormatResul
 			return contract.FormatResult{}, err
 		}
 	} else {
-		index, err := d.scan(project.Root)
-		if err != nil {
-			return contract.FormatResult{}, fail(contract.KindInternal, err.Error())
-		}
-		resolved, err := index.Resolve(request.Path)
+		resolved, err := files.ResolveInRoot(project.Root, request.Path)
 		if err != nil {
 			return contract.FormatResult{}, fail(contract.KindNotFound, "That file is unavailable.")
 		}
@@ -360,29 +353,78 @@ func (d *Documents) Format(request contract.FormatRequest) (contract.FormatResul
 // Tree reads a project's file tree (GET /api/tree). It always returns a
 // tree; a failure also returns the *Error whose message the tree carries.
 // Nodes carry no selection: the tree is read once per project, apart from
-// its documents (decision 0192). A broad project's tree is read only when
-// request.Scan asks; else it is Unscanned (decision 0194).
+// its documents (decision 0192). The scan stops at the tree budget, and a
+// broad project's at its top level; request.All lifts both for the project
+// while the server runs. request.Path reads one folder, which later scans
+// keep reading (decision 0206).
 func (d *Documents) Tree(request contract.TreeRequest) (contract.TreeData, error) {
 	project, err := ResolveProject(d.config.Roots.List(), request.Project)
 	if err != nil {
 		failure := AsError(err)
-		return contract.TreeData{Project: request.Project, Tree: []contract.TreeNode{}, Error: failure.Message, ErrorCode: failure.Code, Warnings: []string{}}, failure
+		return contract.TreeData{Project: request.Project, Path: request.Path, Tree: []contract.TreeNode{}, UnreadFolders: []string{}, Error: failure.Message, ErrorCode: failure.Code, Warnings: []string{}}, failure
 	}
-	if !request.Scan && projects.Broad(project.Root) {
-		return contract.TreeData{Project: project.ID, Tree: []contract.TreeNode{}, Warnings: []string{}, Unscanned: true}, nil
+	failed := func(err error) (contract.TreeData, error) {
+		var failure *Error
+		if !errors.As(err, &failure) {
+			failure = scanError(project.Root, err)
+		}
+		return contract.TreeData{Project: project.ID, Path: request.Path, Tree: []contract.TreeNode{}, UnreadFolders: []string{}, Error: failure.Message, ErrorCode: failure.Code, Warnings: []string{}}, failure
+	}
+	if request.All && d.scopes.liftBudget(project.Root) {
+		d.relist(project.Root)
 	}
 	index, err := d.scan(project.Root)
 	if err != nil {
-		failure := scanError(project.Root, err)
-		return contract.TreeData{Project: project.ID, Tree: []contract.TreeNode{}, Error: failure.Message, ErrorCode: failure.Code, Warnings: []string{}}, failure
+		return failed(err)
 	}
+	entries := index.Tree.Children
+	if request.Path != "" {
+		name := path.Clean(filepath.ToSlash(request.Path))
+		if name == "." || name == ".." || strings.HasPrefix(name, "../") || strings.HasPrefix(name, "/") {
+			return failed(fail(contract.KindInvalid, "That folder is not in this project."))
+		}
+		index = d.readFolder(project.Root, index, name)
+		folder, ok := index.Folder(name)
+		if !ok {
+			return failed(fail(contract.KindNotFound, "That folder is unavailable."))
+		}
+		entries = folder.Children
+	}
+	unread := index.Unread()
+	shown := unread[:min(len(unread), contract.MaxUnreadFolders)]
+	options := d.scanOptions(project.Root)
 	return contract.TreeData{
-		Project:   project.ID,
-		Tree:      d.makeTree(index.Tree.Children, ""),
-		FileCount: len(index.Files),
-		Empty:     len(index.Files) == 0,
-		Warnings:  warningStrings(index.Warnings),
+		Project:       project.ID,
+		Path:          request.Path,
+		Tree:          d.makeTree(entries, ""),
+		FileCount:     len(index.Files),
+		Empty:         len(index.Files) == 0,
+		UnreadFolders: append([]string{}, shown...),
+		UnreadCount:   len(unread),
+		Budget:        max(options.Budget, 0),
+		All:           d.scopes.all(project.Root),
+		Warnings:      warningStrings(index.Warnings),
 	}, nil
+}
+
+// readFolder reads the folder name into a copy of root's index, keeps
+// reading it in root's later scans, keeps the copy in place of a kept
+// index, and follows what the folder adds to live updates (decision 0206).
+func (d *Documents) readFolder(root string, index *files.Index, name string) *files.Index {
+	read := index.WithFolder(name, OpenFolderBudget)
+	before, after := d.scopes.open(root, name)
+	if before != after {
+		d.scans.replace(root, before, after, read)
+		d.relist(root)
+	}
+	return read
+}
+
+// relist tells live updates that what root's scan reads changed.
+func (s *state) relist(root string) {
+	if s.config.Watches != nil {
+		s.config.Watches.Relist(root)
+	}
 }
 
 // Page reads a project and, when request.Path is set, that document: from
@@ -449,20 +491,14 @@ func (d *Documents) Page(request contract.PageRequest) (contract.PageData, error
 			return data, failure
 		}
 	} else {
-		// Only an indexed path opens; a followed project's index is kept.
-		index, err := d.scan(project.Root)
-		if err != nil {
-			failure := scanError(project.Root, err)
-			data.Error, data.ErrorCode = failure.Message, failure.Code
-			return data, failure
-		}
-		resolved, err = index.Resolve(selected)
+		// Any file in scope opens, read by a scan or not (decision 0206).
+		resolved, err = files.ResolveInRoot(project.Root, selected)
 		if err != nil {
 			kind := contract.KindNotFound
 			if errors.Is(err, files.ErrPathEscape) {
 				kind = contract.KindInvalid
 			}
-			data.Error = "That file is unavailable. Refresh the index and choose another file."
+			data.Error = "That file is unavailable. Choose another file."
 			return data, fail(kind, data.Error)
 		}
 		file, err = d.readIndexed(resolved, fileType, document.DisplayReadLimit(fileType))
@@ -505,7 +541,7 @@ func (d *Documents) projectWorkspace(id string) (Workspace, error) {
 func (d *Documents) makeTree(entries []files.Entry, selected string) []contract.TreeNode {
 	nodes := make([]contract.TreeNode, 0, len(entries))
 	for _, entry := range entries {
-		node := contract.TreeNode{Name: entry.Name, Path: entry.Path, IsDir: entry.IsDir, Selected: entry.Path == selected}
+		node := contract.TreeNode{Name: entry.Name, Path: entry.Path, IsDir: entry.IsDir, Unread: entry.Unread, Selected: entry.Path == selected}
 		node.Children = d.makeTree(entry.Children, selected)
 		if !entry.IsDir {
 			node.FileType = d.config.Types.Lookup(entry.Path).Type().ID

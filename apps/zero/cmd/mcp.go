@@ -41,7 +41,7 @@ type mcpOptions struct {
 	controlDir     string
 	socket         string
 	getwd          func() (string, error)
-	publish        publishOptions // its seams; depth and name are set here
+	publish        publishOptions // its seams; name is set here
 }
 
 func newMCPCommand() *cobra.Command {
@@ -109,7 +109,6 @@ type mcpBackend struct {
 
 func newMCPBackend(opts mcpOptions, stderr io.Writer) mcpBackend {
 	opts.publish.cliName = opts.name
-	opts.publish.depth = feedbackDepth
 	if opts.walkthroughDir != "" {
 		opts.publish.walkthroughDir = opts.walkthroughDir
 	}

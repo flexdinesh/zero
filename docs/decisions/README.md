@@ -64,7 +64,7 @@ rewriting history; update `Status` on the old record.
 | [0057](0057-quiet-check-runner.md) | Quiet check runner and targeted agent checks | Accepted |
 | [0058](0058-local-dagger-validation.md) | Explicit local Dagger validation before PR work | Boundaries, certification, and PR wrappers superseded by 0059; engine ownership superseded by 0110 |
 | [0059](0059-validation-execution-boundaries.md) | Test isolation and safe host checks before PR work | Accepted; groups revised by 0095; suites and inputs by 0096; execution by 0110 |
-| [0060](0060-scope-flags-removed.md) | Scope flags removed; `srcz browser` alias | Accepted; bare `srcz` clause superseded by 0068 |
+| [0060](0060-scope-flags-removed.md) | Scope flags removed; `srcz browser` alias | Accepted; bare `srcz` clause superseded by 0068; depth scope by 0206 |
 | [0061](0061-daemon-roots-and-leases.md) | Daemon, runtime roots, and project leases | Accepted (leases via 0066; optional TCP listener via 0098); root removal and missing roots by 0146 |
 | [0062](0062-desktop-app.md) | Desktop app | Electron shell superseded by 0095 |
 | [0063](0063-cli-commands-and-url-scheme.md) | CLI commands and the `srcz://` URL scheme | Accepted (0065, 0068, 0071); revised by 0076 |
@@ -193,7 +193,7 @@ rewriting history; update `Status` on the old record.
 | [0191](0191-open-nothing-implicitly.md) | Open nothing implicitly: no default path, `/` always asks | Accepted; supersedes 0153's only-project landing and the default `.`; extends 0068, 0098, 0146 |
 | [0192](0192-fast-first-paint.md) | Paint first, read the tree apart, keep followed scans | Accepted; extends 0050, 0080, 0191 |
 | [0193](0193-load-in-parallel-paint-once.md) | Load in parallel, paint once when fast | Accepted; supersedes 0192's stream-gated tree and delayed Explorer skeleton; extends 0153, 0191 |
-| [0194](0194-broad-folders.md) | Broad folders are not loaded by default | Accepted; extends 0066, 0146, 0191, 0192 |
+| [0194](0194-broad-folders.md) | Broad folders are not loaded by default | Accepted; extends 0066, 0146, 0191, 0192; "Asked before scanning" superseded by 0206 |
 | [0195](0195-browser-tabs-and-page-history.md) | Browser tabs, page history, and https by default | Accepted; extends 0184 |
 | [0197](0197-agent-reply-screenshots.md) | Agent reply screenshots | Accepted; supersedes 0176's U7; extends 0120, 0176, 0178, 0179, 0182, 0184, 0189 |
 | [0198](0198-feedback-wait.md) | Agents wait for feedback | Accepted; supersedes 0187's deferred `wait`; extends 0120, 0189 |
@@ -204,3 +204,4 @@ rewriting history; update `Status` on the old record.
 | [0203](0203-teach-agent-prompts.md) | Teach agent prompts to new users | Accepted; supersedes 0202's empty-state shape; extends 0052, 0184, 0187 |
 | [0204](0204-reading-sizes-and-borderless-edge-to-edge-rows.md) | Reading sizes and borderless edge-to-edge rows | Accepted; revises 0122, 0165, 0167; supersedes 0154's trailing paint inset and range outline, the row selection mark of 0109; extends 0140, 0149 |
 | [0205](0205-launch-link-is-the-first-window.md) | A launch link is the first window | Accepted; extends 0098, 0128, 0152 |
+| [0206](0206-scan-budget-and-unread-folders.md) | Scan to a budget; show every folder, read the rest on demand | Accepted; supersedes 0060's depth scope and 0194's Scan files prompt; extends 0050, 0145, 0192, 0196 |

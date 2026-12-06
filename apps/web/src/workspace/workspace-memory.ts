@@ -20,9 +20,9 @@ export interface ProjectMemory {
   active: StoredTab
   // Absent uses the server's initial expansion; [] remembers all collapsed.
   expanded?: string[]
-  // scan records that this browser asked to scan the project's broad
-  // folder (home and the like), so its tree loads (decision 0194).
-  scan?: true
+  // scanAll records that this browser asked to scan all of the project,
+  // past the scan budget, so its tree reads whole (decision 0206).
+  scanAll?: true
 }
 
 export interface WorkspaceMemory {
@@ -52,7 +52,8 @@ function parseProject(value: unknown): ProjectMemory | null {
     tabs: storedTabs(value.tabs),
     active: active ? storedTab(active) : "",
     ...(Array.isArray(value.expanded) ? { expanded: stringArray(value.expanded) } : {}),
-    ...(value.scan === true ? { scan: true } : {}),
+    // A broad folder's remembered scan (decision 0194) becomes Scan all.
+    ...(value.scanAll === true || value.scan === true ? { scanAll: true } : {}),
   }
 }
 
@@ -114,23 +115,22 @@ export function rememberExpanded(memory: WorkspaceMemory, project: string, expan
   }
 }
 
-// rememberScan records that the project's broad folder may be scanned.
-export function rememberScan(memory: WorkspaceMemory, project: string): WorkspaceMemory {
+// rememberScanAll records that the project is scanned past its budget.
+export function rememberScanAll(memory: WorkspaceMemory, project: string): WorkspaceMemory {
   return {
     ...memory,
     projects: withEntry(memory.projects, project, {
       tabs: [],
       active: "",
       ...projectMemory(memory, project),
-      scan: true,
+      scanAll: true,
     }, maxProjects),
   }
 }
 
-// scanConfirmed reports whether this browser asked to scan the project's
-// broad folder.
-export function scanConfirmed(memory: WorkspaceMemory, project: string): boolean {
-  return projectMemory(memory, project)?.scan === true
+// scanAllAsked reports whether this browser asked to scan all of the project.
+export function scanAllAsked(memory: WorkspaceMemory, project: string): boolean {
+  return projectMemory(memory, project)?.scanAll === true
 }
 
 // forgetProject drops a project's workspace; a forgotten last project
@@ -146,6 +146,12 @@ export function rememberedProjects(memory: WorkspaceMemory): string[] {
   return Object.keys(memory.projects).reverse()
 }
 
+// FileLookup answers whether the project's tree holds a file, or may once
+// the folder holding it is scanned (decision 0206).
+export interface FileLookup {
+  has(path: string): boolean
+}
+
 export interface RestoredTabs {
   tabs: WorkspaceTab[]
   active: WorkspaceTab | null
@@ -157,7 +163,7 @@ export interface RestoredTabs {
 // them (decision 0184).
 // files is the project's tree, or null before it loads: documents are then
 // kept unchecked until missingTabs drops the removed ones (decision 0192).
-export function restoreTabs(memory: ProjectMemory | undefined, files: ReadonlySet<string> | null, features: TabFeatures): RestoredTabs {
+export function restoreTabs(memory: ProjectMemory | undefined, files: FileLookup | null, features: TabFeatures): RestoredTabs {
   const tabs: WorkspaceTab[] = []
   for (const entry of memory?.tabs ?? []) {
     const tab = parseStoredTab(entry)
@@ -171,7 +177,7 @@ export function restoreTabs(memory: ProjectMemory | undefined, files: ReadonlySe
 
 // missingTabs are the working-tree documents among tabs that the tree no
 // longer holds, but active, which stays to say its file is gone.
-export function missingTabs(tabs: readonly WorkspaceTab[], files: ReadonlySet<string>, active: WorkspaceTab | null): WorkspaceTab[] {
+export function missingTabs(tabs: readonly WorkspaceTab[], files: FileLookup, active: WorkspaceTab | null): WorkspaceTab[] {
   return tabs.filter((tab) => tab.kind === "document" && !tab.at && !files.has(tab.path) && !sameTab(tab, active))
 }
 

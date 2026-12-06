@@ -30,9 +30,11 @@ import (
 
 const defaultHost = "localhost"
 
-// Default scan limits; `zero serve-stdio` uses them as is.
+// Default scan limits; `zero serve-stdio` uses them as is. A project's scan
+// has no depth limit: it stops at its entry budget and lists the folders
+// left unread (decision 0206).
 const (
-	defaultDepth     = 5
+	defaultDepth     = -1
 	defaultScanDepth = 10
 )
 
@@ -41,6 +43,8 @@ type options struct {
 	paths     []string
 	depth     int
 	scanDepth int
+	// treeBudget overrides app.DefaultTreeBudget (hidden; tests and dev).
+	treeBudget int
 	// scanDepthSet reports --scan-depth given, which then bounds discovery
 	// in broad roots too (decision 0194).
 	scanDepthSet bool
@@ -148,11 +152,14 @@ func newServeCommand(use string, runCommand runner, addFlags func(*cobra.Command
 			}
 			// Without a path nothing is added: bare zero opens the app on the
 			// daemon's folders, and browser mode asks for one (decision 0191).
-			if opts.depth < 0 {
-				return errors.New("--depth must be zero or greater")
+			if opts.depth < -1 {
+				return errors.New(depthRange)
 			}
 			if opts.scanDepth < 0 {
 				return errors.New("--scan-depth must be zero or greater")
+			}
+			if opts.treeBudget < 0 {
+				return errors.New("--tree-budget must be zero or greater")
 			}
 			if opts.port < 0 || opts.port > 65535 {
 				return errors.New("--port must be between 0 and 65535")
@@ -192,10 +199,19 @@ func newServeCommand(use string, runCommand runner, addFlags func(*cobra.Command
 	return command
 }
 
+// Usage and range of --depth and the hidden --tree-budget (decision 0206).
+const (
+	depthUsage      = "deepest folder level a project's scan reads; deeper folders load when opened (-1: no limit)"
+	depthRange      = "--depth must be zero or greater, or -1 for no limit"
+	treeBudgetUsage = "entries a project's scan reads before the rest wait to be opened (0: the default)"
+)
+
 func addBrowserFlags(command *cobra.Command, opts *options) {
 	flags := command.Flags()
 	flags.StringArrayVar(&opts.paths, "path", nil, "add a directory to serve (repeatable); a positional path is shorthand for one")
-	flags.IntVar(&opts.depth, "depth", defaultDepth, "maximum directory depth to scan within a project")
+	flags.IntVar(&opts.depth, "depth", defaultDepth, depthUsage)
+	flags.IntVar(&opts.treeBudget, "tree-budget", 0, treeBudgetUsage)
+	_ = flags.MarkHidden("tree-budget")
 	flags.IntVar(&opts.scanDepth, "scan-depth", defaultScanDepth, "maximum directory depth to search for git repositories")
 	flags.StringVar(&opts.host, "host", defaultHost, "IP address to bind")
 	flags.IntVar(&opts.port, "port", 0, "port (0 asks the OS); defaults to the first free port from 7971 to 7980")
@@ -247,7 +263,7 @@ func run(ctx context.Context, opts options, stdin io.Reader, stdout, stderr io.W
 	}
 	// Plain HTTP beyond loopback has no authentication: it saves nothing
 	// (decision 0196).
-	rt, err := runtime.New(runtime.Config{Roots: rootSet, ScanDepth: opts.scanDepth, ScanDepthExplicit: opts.scanDepthSet, Depth: opts.depth, OpenBrowser: openBrowser,
+	rt, err := runtime.New(runtime.Config{Roots: rootSet, ScanDepth: opts.scanDepth, ScanDepthExplicit: opts.scanDepthSet, Depth: opts.depth, TreeBudget: opts.treeBudget, OpenBrowser: openBrowser,
 		Server: app.ServerInfo{Mode: contract.DiagnosticsBrowser, InstallMethod: installMethodName}, Unauthenticated: !loopbackHost(host)})
 	if err != nil {
 		return err

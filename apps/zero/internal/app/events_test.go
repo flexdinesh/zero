@@ -48,7 +48,7 @@ func newFollowedApp(t *testing.T) *followedApp {
 	}
 	f := &followedApp{app: application, root: root, scanned: make(chan struct{}, 8)}
 	application.Documents.scans.scan = func(root string) (*files.Index, error) {
-		index, err := files.Scan(root, 5, func(string) bool { return true })
+		index, err := files.Scan(root, application.Documents.scanOptions(root), func(string) bool { return true })
 		f.scans.Add(1)
 		f.scanned <- struct{}{}
 		return index, err

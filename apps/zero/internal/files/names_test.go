@@ -56,7 +56,7 @@ func TestScanUsesNameFilterForEveryFileFormat(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	index, err := Scan(root, -1, filter.Match)
+	index, err := Scan(root, ScanOptions{MaxDepth: Unlimited}, filter.Match)
 	if err != nil {
 		t.Fatal(err)
 	}

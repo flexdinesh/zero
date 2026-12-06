@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import test from "node:test"
 
-import { indexFiles, matchFiles, parseQuickOpenQuery, recentFiles, splitPath } from "./quick-open.ts"
+import { idleStatus, indexFiles, matchFiles, noMatchStatus, parseQuickOpenQuery, recentFiles, splitPath } from "./quick-open.ts"
 import { emptyLog, visit, type HistoryLog, type HistoryMove } from "../../workspace/navigation-history.ts"
 
 const paths = [
@@ -157,4 +157,17 @@ test("matching 50,000 paths stays fast enough for every keystroke", () => {
   const median = runs.toSorted((a, b) => a - b)[Math.floor(runs.length / 2)] ?? 0
   console.log(`quick open: median ${median.toFixed(1)}ms over 50,000 paths`)
   assert.ok(median < 60, `median ${median.toFixed(1)}ms`)
+})
+
+// Decision 0206: Quick Open searches the folders the scan read and says how
+// many it left out.
+test("the status line counts files, and the folders not scanned", () => {
+  assert.equal(idleStatus(null, 3), "Loading files…")
+  assert.equal(idleStatus(1204, 0), "Type to search 1,204 files")
+  assert.equal(idleStatus(1, 0), "Type to search 1 file")
+  assert.equal(idleStatus(0, 0), "No files in this project")
+  assert.equal(idleStatus(1204, 3), "Type to search 1,204 files · 3 folders not scanned")
+  assert.equal(idleStatus(0, 1), "No scanned files · 1 folder not scanned")
+  assert.equal(noMatchStatus(0), "No matching files")
+  assert.equal(noMatchStatus(2), "No matching files in scanned folders")
 })

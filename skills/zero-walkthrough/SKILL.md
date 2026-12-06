@@ -132,8 +132,8 @@ For example:
 - Exit 1 lists every problem as `field: message`, for example
   `steps[3].diff.path: is not changed in this compare`. Fix them all and
   publish again; zero checks every path, line, and commit against the
-  repository. `--depth` (default 5) bounds how deep working-tree files may
-  be.
+  repository. Any working-tree file in the project may be a target, however
+  deep.
 - Fallback: if `zero walkthrough` is an unknown command (an older zero)
   and you know a running server's URL, post the same JSON:
 

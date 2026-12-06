@@ -132,7 +132,7 @@ func (e *Events) watchTarget(root string) watch.Target {
 	return watch.Target{
 		Root: root,
 		Directories: func() ([]string, int, error) {
-			return files.Directories(root, e.config.Depth)
+			return files.Directories(root, e.scanOptions(root))
 		},
 		Git: func() ([]string, func(string) bool) {
 			state, ok := projects.ReadGitState(root)

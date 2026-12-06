@@ -1,6 +1,8 @@
 # 0194: Broad folders are not loaded by default
 
-- Status: Accepted
+- Status: Accepted; "Asked before scanning" superseded by
+  [0206](0206-scan-budget-and-unread-folders.md): a broad folder reads its
+  top level and each folder when opened
 - Date: 2026-11-23
 - Extends: [0066](0066-lease-levels-and-desktop-events.md),
   [0146](0146-in-app-open-folder-and-stop-serving.md),
