@@ -2,7 +2,9 @@ import { expect, test } from "@playwright/test"
 
 import { endsWith, fixtureRoot, projectParam, rootParam } from "./fixture-root.ts"
 
-test("folder expansion survives reloads and stays independent per project", async ({ context, page: firstPage }) => {
+test("folder expansion survives reloads and stays independent per project", async ({ browser, baseURL, context, page: firstPage }) => {
+  // Six Vite dev loads, each over 300 modules, can pass 30 s on a cold server.
+  test.slow()
   let tree = firstPage.getByRole("complementary", { name: "Files" })
   await firstPage.goto(`/?project=${rootParam}`)
   await tree.getByRole("treeitem", { name: "config", exact: true }).click()
@@ -15,20 +17,27 @@ test("folder expansion survives reloads and stays independent per project", asyn
   await tree.getByRole("treeitem", { name: "topics", exact: true }).click()
   await expect(tree.getByRole("treeitem", { name: "search.md" })).toBeVisible()
 
-  // Each Vite dev load fetches about 200 modules, and Chromium fails a page's
-  // requests with ERR_INSUFFICIENT_RESOURCES after about 1,000. Continue in a
-  // new tab; it shares localStorage, where the expansion is remembered.
-  const page = await context.newPage()
+  // Each Vite dev load fetches over 300 modules, and Chromium stalls a
+  // renderer's requests after a few such loads; a new tab can share the
+  // renderer. Continue in a new context, with its own renderer, seeded with
+  // this one's localStorage, where the expansion is remembered.
+  const storageState = await context.storageState()
   await firstPage.close()
-  tree = page.getByRole("complementary", { name: "Files" })
-  await page.goto(`/?project=${rootParam}`)
-  await expect(tree.getByRole("treeitem", { name: "config", exact: true })).toHaveAttribute("aria-expanded", "true")
-  await tree.getByRole("button", { name: "Collapse all folders" }).click()
-  await page.reload()
-  await expect(tree.getByRole("button", { name: "Expand all folders" })).toBeVisible()
-  await expect(tree.getByRole("treeitem", { name: "config", exact: true })).toHaveAttribute("aria-expanded", "false")
-  await page.goto(`/?project=${projectParam("reference")}`)
-  await expect(tree.getByRole("treeitem", { name: "topics", exact: true })).toHaveAttribute("aria-expanded", "true")
+  const fresh = await browser.newContext({ baseURL, storageState })
+  try {
+    const page = await fresh.newPage()
+    tree = page.getByRole("complementary", { name: "Files" })
+    await page.goto(`/?project=${rootParam}`)
+    await expect(tree.getByRole("treeitem", { name: "config", exact: true })).toHaveAttribute("aria-expanded", "true")
+    await tree.getByRole("button", { name: "Collapse all folders" }).click()
+    await page.reload()
+    await expect(tree.getByRole("button", { name: "Expand all folders" })).toBeVisible()
+    await expect(tree.getByRole("treeitem", { name: "config", exact: true })).toHaveAttribute("aria-expanded", "false")
+    await page.goto(`/?project=${projectParam("reference")}`)
+    await expect(tree.getByRole("treeitem", { name: "topics", exact: true })).toHaveAttribute("aria-expanded", "true")
+  } finally {
+    await fresh.close()
+  }
 })
 
 test("restoring tabs never writes an empty workspace before navigation finishes", async ({ page }) => {

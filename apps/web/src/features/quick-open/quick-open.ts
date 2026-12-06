@@ -1,5 +1,6 @@
 import type { HighlightRange } from "../search/search-engine.ts"
 import { documentPathOf, recentLocations, type HistoryLog } from "../../workspace/navigation-history.ts"
+import { foldersNotScanned } from "../../workspace/unscanned-model.ts"
 
 // QuickOpenQuery is what the Quick Open field asks for: files by name,
 // optionally at a line (`app.tsx:42`), a line in the current document
@@ -243,4 +244,20 @@ export function recentFiles(log: HistoryLog, project: string, files: ReadonlySet
 export function splitPath(path: string): { directory: string; name: string } {
   const slash = path.lastIndexOf("/")
   return slash < 0 ? { directory: "", name: path } : { directory: path.slice(0, slash), name: path.slice(slash + 1) }
+}
+
+const fileWord = (count: number) => `${count.toLocaleString()} ${count === 1 ? "file" : "files"}`
+
+// idleStatus is the status line before typing, with no recent files to
+// list. fileCount is null while the tree loads; unscanned counts the folders
+// the scan left unread, which Quick Open cannot search (decision 0206).
+export function idleStatus(fileCount: number | null, unscanned: number): string {
+  if (fileCount === null) return "Loading files…"
+  if (unscanned === 0) return fileCount ? `Type to search ${fileWord(fileCount)}` : "No files in this project"
+  return `${fileCount ? `Type to search ${fileWord(fileCount)}` : "No scanned files"} · ${foldersNotScanned(unscanned)}`
+}
+
+// noMatchStatus is the status line when nothing matches.
+export function noMatchStatus(unscanned: number): string {
+  return unscanned > 0 ? "No matching files in scanned folders" : "No matching files"
 }

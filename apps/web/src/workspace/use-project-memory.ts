@@ -1,5 +1,5 @@
 import type { PageData } from "@zero/contracts"
-import { useEffect, useMemo, useRef, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 
 import {
   missingTabs,
@@ -9,6 +9,7 @@ import {
   restoreTabs,
   startupTab,
   updateMemory,
+  type FileLookup,
 } from "./workspace-memory.ts"
 import { includesTab, type TabFeatures, type WorkspaceTab } from "./workspace-tabs.ts"
 
@@ -16,8 +17,9 @@ interface ProjectMemoryOptions {
   project: string
   // page is the loaded page for project, or null while loading or failed.
   page: PageData | null
-  // files is the project's tree, or null until it loads (decision 0192).
-  files: readonly string[] | null
+  // files looks up the project's tree, or is null until it loads (decision
+  // 0192); files in folders not scanned yet count as held (decision 0206).
+  files: FileLookup | null
   // active is the routed tab, or null on the project's home.
   active: WorkspaceTab | null
   tabs: readonly WorkspaceTab[]
@@ -36,11 +38,10 @@ interface ProjectMemoryOptions {
 // loads, then remembers tabs as they change. Restoring waits for no tree: it
 // navigates, which would close a dialog opened meanwhile. Documents restored
 // before the tree are checked once it loads (decision 0192).
-export function useProjectMemory({ project, page, files: list, active, tabs, welcome, features, restore, drop, openRemembered }: ProjectMemoryOptions) {
+export function useProjectMemory({ project, page, files, active, tabs, welcome, features, restore, drop, openRemembered }: ProjectMemoryOptions) {
   const [restored, setRestored] = useState<{ opening: boolean } | null>(null)
   const ready = page !== null && !page.error && page.project === project
   const sessionKey = page?.sessionKey ?? ""
-  const files = useMemo(() => list === null ? null : new Set(list), [list])
   // unchecked holds tabs restored before the tree loaded.
   const unchecked = useRef<readonly WorkspaceTab[]>([])
 

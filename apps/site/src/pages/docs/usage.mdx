@@ -51,16 +51,17 @@ stops descending at a repository and skips hidden, `node_modules`, and
 `vendor` folders. Only
 one project is read at a time, and every switch reads it from disk. Each switch
 restores that project's tabs and expanded folders, including after reloads.
-`--depth` limits the file tree within a project.
+A project's file tree reads up to 50,000 files and folders, nearest first;
+see [Files](#files).
 
 Broad folders are not loaded by default: `/`, your home folder and its
 `Library`, `/home`, `/Users`, `/root`, `/Volumes`, `/mnt`, `/media`,
 `/run/media`, `/usr`, `/opt`, `/var`, `/etc`, `/System`, `/Library`, and
 `/Applications`. Opening one serves it until the daemon stops but never saves
 it, and a saved one is not served again. Zero looks for repositories only one
-folder deep inside it unless you pass `--scan-depth`. Opened as a project, its
-Explorer offers **Scan files** instead of listing every file; the choice is
-remembered in this browser.
+folder deep inside it unless you pass `--scan-depth`. Opened as a project, it
+lists only its top level; each folder is scanned when you open it, and **Scan
+all** scans everything.
 
 A repository opens whole: its own folders cannot be opened as projects, and
 Open folder never descends into a repository. A repository with
@@ -162,9 +163,20 @@ If the range is full, Zero can stop all verified instances after confirmation.
 
 ## Files
 
-Every file within `--depth` is served, whatever its type. `.git`,
+Every file in a project is served, whatever its type. `.git`,
 `node_modules`, and `vendor` folders are always skipped, and `.git` files are
 always hidden.
+
+The Explorer shows every folder, even empty ones. To stay fast, Zero scans a
+project nearest folders first and stops after 50,000 files and folders; the
+folders it did not reach show a `…` and are scanned when you open them.
+Gitignored folders are always scanned only when opened. When folders are not
+scanned, Search, Go to File, the filename filter, and the status bar say so
+and offer **Scan all**, which scans the rest of the project (gitignored
+folders still wait to be opened) and is remembered in this browser. A file in
+a folder that was not scanned still opens from a link, a walkthrough, or a
+feedback thread. `--depth N` caps how many folders deep the scan reads
+(default: no limit); deeper folders are scanned when opened.
 
 The explorer's filename filter (the funnel in its header) accepts
 comma-separated glob patterns in Go `path.Match` syntax (`*`, `?`, `[...]`),
@@ -173,7 +185,7 @@ visibility, preserving open documents. Go to File (Cmd/Ctrl+P) covers every
 file in the tree, and global content search every served text file, regardless
 of the tree filter. Markdown image dependencies remain available within the
 served root. Source Control lists and diffs every change and commit in the
-repository checkout, regardless of `--depth` and skipped folders.
+repository checkout, regardless of what the tree scanned and skipped folders.
 
 Any served text file can be edited and saved unless the folder was opened with
 `--read-only`; see [Editing](/docs/editing).

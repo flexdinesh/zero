@@ -28,6 +28,7 @@ import { shortHash } from "../../lib/commit-hash.ts"
 import { lineReference } from "../../lib/line-selection.ts"
 import { MAIN_THREAD_MAX_CHARACTERS } from "../../highlighting/highlight-thread.ts"
 import { useSettings } from "../../settings/SettingsProvider.tsx"
+import type { FileLookup } from "../../workspace/workspace-memory.ts"
 import { useTheme } from "../../settings/ThemeProvider.tsx"
 import { uiScale } from "../../settings/settings.ts"
 import { LineCopyButton } from "../documents/SourceDocument.tsx"
@@ -149,7 +150,7 @@ interface ReviewDocumentProps {
   // expandRequest opens or closes every file's diff; id repeats a request.
   expandRequest: CollapseRequest | null
   // treeFiles are the project's files; Open File needs a working copy.
-  treeFiles: ReadonlySet<string>
+  treeFiles: FileLookup
   // viewedState reads a file's Viewed mark against its blob (decision 0117).
   viewedState(path: string, blob: string): ViewedState
   onViewedChange(path: string, blob: string, viewed: boolean): void

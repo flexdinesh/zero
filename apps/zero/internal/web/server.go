@@ -23,7 +23,7 @@ import (
 
 // Config controls project discovery and the live file scan performed for each
 // request. Roots confine every project; ScanDepth bounds repository discovery;
-// Depth bounds the file scan within a project.
+// Depth and TreeBudget bound the file scan within a project (decision 0206).
 type Config struct {
 	// Roots is required; requests read it once each, so it may grow while
 	// serving.
@@ -32,7 +32,10 @@ type Config struct {
 	// ScanDepthExplicit reports that the user set ScanDepth (decision 0194).
 	ScanDepthExplicit bool
 	Depth             int
-	// Types decides presentation; every file within Depth is in scope.
+	// TreeBudget is app.Config.TreeBudget; zero or less is the default.
+	TreeBudget int
+	// Types decides presentation; every file below a root, outside the
+	// always-skipped folders, is in scope.
 	Types *document.Registry
 	// LanguageServers runs language servers for requests that opt in; nil
 	// uses the built-in servers for Types' text families. The App
@@ -139,6 +142,7 @@ func New(config Config) (*App, error) {
 		ScanDepth:         config.ScanDepth,
 		ScanDepthExplicit: config.ScanDepthExplicit,
 		Depth:             config.Depth,
+		TreeBudget:        config.TreeBudget,
 		Types:             config.Types,
 		LanguageServers:   config.LanguageServers,
 		SessionKey:        config.SessionKey,

@@ -36,9 +36,9 @@ import (
 // application layer over the project as its own root, then tells a running
 // daemon so open windows update.
 
-// feedbackDepth bounds the working-tree files a comment may name, as a
-// served project's default depth does.
-const feedbackDepth = 5
+// standaloneDepth is the scan depth of the application the CLI runs in
+// process: none, as a served project's default (decision 0206).
+const standaloneDepth = defaultDepth
 
 // errFeedbackRejected is returned after a rejected request's problems are
 // printed.
@@ -798,7 +798,7 @@ func openFeedback(opts feedbackOptions, id string) (feedbackSession, error) {
 	if err != nil {
 		return feedbackSession{}, err
 	}
-	application, err := app.New(app.Config{Roots: roots, Depth: feedbackDepth, Types: document.Builtins(), FeedbackDirectory: directory})
+	application, err := app.New(app.Config{Roots: roots, Depth: standaloneDepth, Types: document.Builtins(), FeedbackDirectory: directory})
 	if err != nil {
 		return feedbackSession{}, err
 	}

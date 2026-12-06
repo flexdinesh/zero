@@ -66,10 +66,20 @@ export async function loadPage({ pathname, project, selected, at = "", signal }:
 // workspace shows before a large folder's scan (decision 0192).
 export type TreeLoadResult = { kind: "tree"; tree: TreeData } | { kind: "failure"; message: string }
 
-// scan asks for a broad folder's tree too; without it a broad folder's tree
-// comes back unscanned (decision 0194).
-export async function loadTree(project: string, signal: AbortSignal, scan = false): Promise<TreeLoadResult> {
-  const endpoint = projectUrl("/api/tree", project) + (scan ? "&scan=1" : "")
+// all lifts the project's scan budget while the server runs ("Scan all");
+// without it the scan stops at its budget and lists the folders it left
+// unread (decision 0206).
+export async function loadTree(project: string, signal: AbortSignal, all = false): Promise<TreeLoadResult> {
+  return readTree(projectUrl("/api/tree", project) + (all ? "&all=1" : ""), signal)
+}
+
+// loadFolder reads one folder of the project: its tree holds the folder's
+// entries, its counts the whole project's after the read (decision 0206).
+export async function loadFolder(project: string, path: string, signal: AbortSignal): Promise<TreeLoadResult> {
+  return readTree(projectUrl("/api/tree", project, path), signal)
+}
+
+async function readTree(endpoint: string, signal: AbortSignal): Promise<TreeLoadResult> {
   try {
     // Trees carry their own error, so any status with a tree is a tree.
     return { kind: "tree", tree: await fetchJSON(endpoint, { signal, anyStatus: true }, isTreeData, treeError) }

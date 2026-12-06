@@ -269,7 +269,7 @@ func TestFeedbackRejections(t *testing.T) {
 			`author: must be "user" or "agent"`,
 		}},
 		"past the end":    {contract.FeedbackThreadDraft{Path: "main.go", Lines: []int{9, 9}, Body: "b"}, []string{"lines: end 9 is past the file's last line, 5"}},
-		"not shown":       {contract.FeedbackThreadDraft{Path: ".git/config", Body: "b"}, []string{"path: is not a file zero shows in the project (missing, excluded, or too deep)"}},
+		"not shown":       {contract.FeedbackThreadDraft{Path: ".git/config", Body: "b"}, []string{"path: is not a file zero shows in the project (missing or excluded)"}},
 		"not on the side": {contract.FeedbackThreadDraft{Compare: &contract.FeedbackCompare{Kind: contract.FeedbackCompareWorking}, Path: "gone.txt", Side: contract.FeedbackSideOld, Body: "b"}, []string{"path: is not a file on the old side of this compare"}},
 		"unknown base":    {contract.FeedbackThreadDraft{Compare: &contract.FeedbackCompare{Kind: contract.FeedbackCompareBranch, Base: "nope"}, Path: "main.go", Body: "b"}, []string{"compare.base: is not a branch zero lists"}},
 		"unknown commit":  {contract.FeedbackThreadDraft{Compare: &contract.FeedbackCompare{Kind: contract.FeedbackCompareCommit, Commit: strings.Repeat("0", 40)}, Path: "main.go", Body: "b"}, []string{"compare: names an unavailable commit"}},

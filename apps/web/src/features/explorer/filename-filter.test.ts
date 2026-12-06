@@ -80,13 +80,13 @@ test("case folding matches Go strings.ToLower rune by rune", () => {
 })
 
 function file(path: string, fileType = "text"): TreeNode {
-  return { name: path.split("/").at(-1) ?? path, path, fileType, children: [], isDir: false, open: false, selected: false }
+  return { name: path.split("/").at(-1) ?? path, path, fileType, children: [], isDir: false, unread: false, open: false, selected: false }
 }
 
 const tree: TreeNode[] = [
-  { name: "config", path: "config", fileType: "", isDir: true, open: true, selected: false,
+  { name: "config", path: "config", fileType: "", isDir: true, unread: false, open: true, selected: false,
     children: [file("config/settings.json", "json"), file("config/settings.yaml", "yaml")] },
-  { name: "docs.md", path: "docs.md", fileType: "", isDir: true, open: false, selected: false,
+  { name: "docs.md", path: "docs.md", fileType: "", isDir: true, unread: false, open: false, selected: false,
     children: [file("docs.md/main.go", "go")] },
   file("README.md", "markdown"),
 ]

@@ -278,6 +278,30 @@ func (h *Hub) Generation(root string) (generation uint64, ok bool) {
 	return p.generation, true
 }
 
+// Relist follows the directories root's target lists now, without reporting
+// a change: what a scan reads changed (a folder was opened, decision 0206),
+// not the tree. A watching project rewatches; a polling one walks the new
+// list from its next poll. Projects not followed at open level are left as
+// they are.
+func (h *Hub) Relist(root string) {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	p, found := h.projects[root]
+	if !found || p.stopped || p.level != LevelOpen {
+		return
+	}
+	switch {
+	case p.watchingTree():
+		p.rewatch()
+	case p.status.Mode == ModePolling && p.pollTree:
+		dirs, _, err := p.target.Directories()
+		if err != nil {
+			return
+		}
+		p.startPolling(dirs, true, p.status.Reason)
+	}
+}
+
 // watchedOff is the status of a watched subscription past MaxWatched.
 func watchedOff(limit int) Status {
 	return Status{Mode: ModeOff, Reason: fmt.Sprintf("Live updates already watch the git state of %d projects.", limit)}

@@ -532,16 +532,19 @@ listed (decision 0193): heading first, the list's “Scanning for projects…”
 after 150 ms. Serving no folder, the summary reads “No folder is open.” and
 an outline “Open folder…” replaces the list where roots can be managed.
 
-### Loading and broad folders
+### Loading and folders not scanned
 
 One loading state at a time (decision 0193): a fast first load paints the
 workspace whole; a slow one shows the first-load frame after
 `--delay-progress`, then the workspace with the Explorer's `SkeletonRows`
 already at full opacity where the frame's rows were (`delayed={false}`).
-A broad folder (decision 0194) shows, in place of its tree, Search form, and
-Quick Open results, a 13px `text-secondary` line “<folder> holds too many
-files to scan by default.” over a primary **Scan files** and an outline
-**Open Project…**, inset by the row gutters; no icon, card, or tint.
+Folders the scan did not read (decision 0206; a broad folder's subfolders,
+decision 0194) are ordinary collapsed Explorer rows whose decoration lane
+reads `…` (“Not scanned yet. Open to scan.”), then “Scanning…” while opening,
+or “Couldn't scan”. Search, Quick Open, and the filename filter say so in one
+quiet `StatusMessage` line (“Search covers scanned folders only. N folders not
+scanned.”) with a link-style **Scan all**; the status bar's file count grows
+“· M not scanned” and opens the shared status popover. No icon, card, or tint.
 
 ### Tabs and view mode
 
@@ -606,7 +609,7 @@ The Color Theme quick pick reuses the frame with the placeholder “Select Color
 
 ### Quick Open
 
-Ctrl/Cmd+P (Ctrl/Cmd+K alias), Search files, Find a file, or “Navigation › Go to File…” opens a VS Code/Zed-style file popup on the content-palette frame (decision 0145). The palette `TextField` shows a 16px search icon, “Search files by name (append : to go to line)”, and an Esc `Kbd`. Opening never changes the sidebar; on phones the drawer closes first. Scope is every file in the page tree (within `--depth`, gitignored included); the explorer filename filter does not apply.
+Ctrl/Cmd+P (Ctrl/Cmd+K alias), Search files, Find a file, or “Navigation › Go to File…” opens a VS Code/Zed-style file popup on the content-palette frame (decision 0145). The palette `TextField` shows a 16px search icon, “Search files by name (append : to go to line)”, and an Esc `Kbd`. Opening never changes the sidebar; on phones the drawer closes first. Scope is every file in the page tree (the scanned folders, gitignored included once opened; decision 0206); the explorer filename filter does not apply.
 
 Rows are 32px pick rows (44px mobile): the Pierre file icon, the base name at `--font-file` and `--text-file`, then the folder path in muted 12px; phones put the folder on a second line. Matched characters render in accent, 600 weight (selection ink on the active row). Each option is named “name, folder”, adding “, line N” for a line.
 

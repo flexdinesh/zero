@@ -16,6 +16,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/flexdinesh/zero/internal/app"
 	"github.com/flexdinesh/zero/internal/daemon"
 	"github.com/flexdinesh/zero/internal/lsp"
 	"github.com/flexdinesh/zero/internal/projects"
@@ -372,32 +373,52 @@ func TestDataAPIParityAcrossTransports(t *testing.T) {
 
 // TestMetricsOnEveryTransport samples the process on each transport; the
 // values move between samples, so only their shape is compared.
-// A broad folder's tree is read only when asked; its page says it is broad
-// (decision 0194).
+// A broad folder's tree reads only its top level, its folders when opened,
+// and everything once a client lifts the budget; its page says it is broad
+// (decisions 0194, 0206).
 func TestBroadTreeParityAcrossTransports(t *testing.T) {
 	home, err := filepath.EvalSymlinks(t.TempDir())
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(home, "notes.md"), []byte("notes\n"), 0o644); err != nil {
-		t.Fatal(err)
+	for name, content := range map[string]string{"notes.md": "notes\n", "docs/guide.md": "guide\n", "work/deep/x.md": "x\n"} {
+		if err := os.MkdirAll(filepath.Dir(filepath.Join(home, name)), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(home, name), []byte(content), 0o644); err != nil {
+			t.Fatal(err)
+		}
 	}
 	t.Setenv("HOME", home)
 	f := serveFixture(t, home)
 	ctx := context.Background()
 
-	unscanned := f.same(t, "Tree of a broad folder", func(c client.Client) outcome {
+	top := f.same(t, "Tree of a broad folder", func(c client.Client) outcome {
 		return result(c.Tree(ctx, contract.TreeRequest{Project: f.root}))
 	})
-	want := contract.TreeData{Project: f.root, Tree: []contract.TreeNode{}, Warnings: []string{}, Unscanned: true}
-	if data, ok := unscanned.Value.(contract.TreeData); !ok || unscanned.Err != nil || !reflect.DeepEqual(data, want) {
-		t.Errorf("Tree of a broad folder = %+v, want %+v", unscanned, want)
+	want := contract.TreeData{
+		Project: f.root,
+		Tree: []contract.TreeNode{
+			{Name: "docs", Path: "docs", IsDir: true, Unread: true, Children: []contract.TreeNode{}},
+			{Name: "work", Path: "work", IsDir: true, Unread: true, Children: []contract.TreeNode{}},
+			{FileType: "markdown", Name: "notes.md", Path: "notes.md", Children: []contract.TreeNode{}},
+		},
+		FileCount: 1, UnreadFolders: []string{"docs", "work"}, UnreadCount: 2, Budget: app.DefaultTreeBudget, Warnings: []string{},
 	}
-	scanned := f.same(t, "Tree of a broad folder asked to scan", func(c client.Client) outcome {
-		return result(c.Tree(ctx, contract.TreeRequest{Project: f.root, Scan: true}))
+	if data, ok := top.Value.(contract.TreeData); !ok || top.Err != nil || !reflect.DeepEqual(data, want) {
+		t.Errorf("Tree of a broad folder = %+v, want %+v", top, want)
+	}
+	folder := f.same(t, "Tree of a broad folder's folder", func(c client.Client) outcome {
+		return result(c.Tree(ctx, contract.TreeRequest{Project: f.root, Path: "docs"}))
 	})
-	if data, ok := scanned.Value.(contract.TreeData); !ok || scanned.Err != nil || data.Unscanned || data.FileCount != 1 {
-		t.Errorf("Tree asked to scan = %+v, want its one file", scanned)
+	if data, ok := folder.Value.(contract.TreeData); !ok || folder.Err != nil || data.Path != "docs" || len(data.Tree) != 1 || data.Tree[0].Path != "docs/guide.md" || data.FileCount != 2 || !reflect.DeepEqual(data.UnreadFolders, []string{"work"}) {
+		t.Errorf("Tree of docs = %+v, want guide.md and the project's two files", folder)
+	}
+	scanned := f.same(t, "Tree of a broad folder with the budget lifted", func(c client.Client) outcome {
+		return result(c.Tree(ctx, contract.TreeRequest{Project: f.root, All: true}))
+	})
+	if data, ok := scanned.Value.(contract.TreeData); !ok || scanned.Err != nil || !data.All || data.FileCount != 3 || data.UnreadCount != 0 {
+		t.Errorf("Tree with the budget lifted = %+v, want all three files", scanned)
 	}
 	page := f.same(t, "Page of a broad folder", func(c client.Client) outcome {
 		return result(c.Page(ctx, contract.PageRequest{Project: f.root}))

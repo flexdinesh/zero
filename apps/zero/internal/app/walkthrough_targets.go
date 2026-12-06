@@ -20,22 +20,22 @@ import (
 // walkthroughTargets checks walkthrough steps against projects within roots.
 type walkthroughTargets struct {
 	roots    *projects.RootSet
-	depth    int
 	types    *document.Registry
 	openFile func(string) (fs.File, error)
 }
 
 // NewWalkthroughTargets returns the checks POST /api/walkthroughs applies:
-// projects resolve within roots; working-tree files through a scan within
-// depth; commit files and diffs through git. zero walkthrough publish
-// shares them without a server (decision 0065).
-func NewWalkthroughTargets(roots *projects.RootSet, depth int, types *document.Registry) walkthrough.Targets {
-	return walkthroughTargets{roots: roots, depth: depth, types: types, openFile: func(name string) (fs.File, error) { return os.Open(name) }}
+// projects resolve within roots; working-tree files are any file in scope,
+// read by a scan or not (decision 0206); commit files and diffs through
+// git. zero walkthrough publish shares them without a server (decision
+// 0065).
+func NewWalkthroughTargets(roots *projects.RootSet, types *document.Registry) walkthrough.Targets {
+	return walkthroughTargets{roots: roots, types: types, openFile: func(name string) (fs.File, error) { return os.Open(name) }}
 }
 
 // Check resolves the project, then checks every step's target as the
-// browser will open it: working-tree files through the scanned index
-// (within Depth), commit files and diffs through git. Abbreviated hashes become
+// browser will open it: working-tree files in scope (decision 0206),
+// commit files and diffs through git. Abbreviated hashes become
 // full; missing Expect prefixes are recorded for targets that can drift
 // (the working tree and branches).
 func (t walkthroughTargets) Check(ctx context.Context, projectID string, steps []walkthrough.Step) (string, []walkthrough.Step, error) {
@@ -83,7 +83,6 @@ type stepChecker struct {
 	targets  walkthroughTargets
 	ctx      context.Context
 	root     string
-	index    *files.Index
 	repo     *git.Repository
 	opened   bool
 	compares map[walkthrough.Compare]compareResult
@@ -160,16 +159,9 @@ func (c *stepChecker) file(field string, file *walkthrough.FileTarget) error {
 		return c.lines(field, file.Lines, fileType, blob.Size, document.DisplayLimit, blob.Open, nil)
 	}
 
-	if c.index == nil {
-		index, err := files.Scan(c.root, c.targets.depth, func(string) bool { return true })
-		if err != nil {
-			return err
-		}
-		c.index = index
-	}
-	resolved, err := c.index.Resolve(file.Path)
+	resolved, err := files.ResolveInRoot(c.root, file.Path)
 	if err != nil {
-		c.problem(field+".path", "is not a file zero shows in the project (missing, excluded, or too deep)")
+		c.problem(field+".path", "is not a file zero shows in the project (missing or excluded)")
 		return nil
 	}
 	if file.Lines == nil {

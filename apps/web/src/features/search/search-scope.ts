@@ -18,7 +18,7 @@ function escapeRegExp(char: string): string {
 }
 
 // splitTopLevel splits on commas outside braces so "*.{ts,tsx}" stays whole.
-function splitTopLevel(input: string): string[] {
+export function splitTopLevel(input: string): string[] {
   const parts: string[] = []
   let depth = 0
   let current = ""

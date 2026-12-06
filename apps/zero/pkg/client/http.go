@@ -94,8 +94,11 @@ func (c *HTTP) RemoveRoot(ctx context.Context, root string) (contract.RemovedRoo
 
 func (c *HTTP) Tree(ctx context.Context, request contract.TreeRequest) (contract.TreeData, error) {
 	query := url.Values{"project": {request.Project}}
-	if request.Scan {
-		query.Set("scan", "1")
+	if request.Path != "" {
+		query.Set("path", request.Path)
+	}
+	if request.All {
+		query.Set("all", "1")
 	}
 	response, err := c.do(ctx, http.MethodGet, "/api/tree", query, nil)
 	if err != nil {

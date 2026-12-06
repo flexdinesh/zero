@@ -1,16 +1,16 @@
 import { loadTree, type TreeLoadResult } from "../api/page-data.ts"
 import { firstPaintBudget, remainingWait, settleWithin } from "./first-load.ts"
-import { readMemory, scanConfirmed } from "./workspace-memory.ts"
+import { readMemory, scanAllAsked } from "./workspace-memory.ts"
 
 // The tree store holds one project's tree read at a time, so the route
 // loader can start it beside the page and the workspace take it up when it
 // mounts (decision 0193).
 
 export interface TreeStoreDeps {
-  load(project: string, scan: boolean, signal: AbortSignal): Promise<TreeLoadResult>
-  // scan reports whether this browser asked to scan the project's broad
-  // folder; non-broad folders ignore the flag.
-  scan(project: string): boolean
+  load(project: string, all: boolean, signal: AbortSignal): Promise<TreeLoadResult>
+  // all reports whether this browser asked to scan all of the project,
+  // past its scan budget (decision 0206).
+  all(project: string): boolean
 }
 
 export interface TreeStore {
@@ -35,7 +35,7 @@ export interface TreeStore {
 
 interface Entry {
   project: string
-  scan: boolean
+  all: boolean
   controller: AbortController
   promise: Promise<TreeLoadResult>
   result: TreeLoadResult | null
@@ -46,11 +46,11 @@ export function createTreeStore(deps: TreeStoreDeps): TreeStore {
   let entry: Entry | null = null
   let mountedProject: string | null = null
 
-  const begin = (project: string, scan: boolean): Entry => {
+  const begin = (project: string, all: boolean): Entry => {
     if (entry && entry.result === null) entry.controller.abort()
     const controller = new AbortController()
-    const promise = deps.load(project, scan, controller.signal)
-    const started: Entry = { project, scan, controller, promise, result: null, waitedOut: false }
+    const promise = deps.load(project, all, controller.signal)
+    const started: Entry = { project, all, controller, promise, result: null, waitedOut: false }
     promise.then((result) => {
       started.result = result
     }, () => {
@@ -65,13 +65,13 @@ export function createTreeStore(deps: TreeStoreDeps): TreeStore {
 
   return {
     start(project) {
-      const scan = deps.scan(project)
+      const all = deps.all(project)
       const held = current(project)
-      if (held && held.scan === scan) return held.promise
-      return begin(project, scan).promise
+      if (held && held.all === all) return held.promise
+      return begin(project, all).promise
     },
     reread(project) {
-      return begin(project, deps.scan(project)).promise
+      return begin(project, deps.all(project)).promise
     },
     settled(project) {
       return current(project)?.result ?? null
@@ -97,11 +97,11 @@ export function createTreeStore(deps: TreeStoreDeps): TreeStore {
   }
 }
 
-// treeStore is the page's one store: reads ask for a broad folder's tree
-// once this browser confirmed scanning it.
+// treeStore is the page's one store: reads lift the scan budget once this
+// browser asked to scan all of the project.
 export const treeStore: TreeStore = createTreeStore({
-  load: (project, scan, signal) => loadTree(project, signal, scan),
-  scan: (project) => scanConfirmed(readMemory(), project),
+  load: (project, all, signal) => loadTree(project, signal, all),
+  all: (project) => scanAllAsked(readMemory(), project),
 })
 
 export interface RouteTree {

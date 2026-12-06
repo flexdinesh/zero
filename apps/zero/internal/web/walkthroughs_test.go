@@ -356,7 +356,7 @@ func TestWalkthroughShellPageAndSchema(t *testing.T) {
 
 func TestWalkthroughTargetsWithoutApp(t *testing.T) {
 	root, initial, change := historyRepo(t)
-	targets := app.NewWalkthroughTargets(testRoots(t, root), 5, document.Builtins())
+	targets := app.NewWalkthroughTargets(testRoots(t, root), document.Builtins())
 	lines := func(start, end int) *walkthrough.Lines { return &walkthrough.Lines{start, end} }
 	project, steps, err := targets.Check(context.Background(), root, []walkthrough.Step{
 		{Title: "Working file", File: &walkthrough.FileTarget{Path: "doc.md", Lines: lines(1, 1)}},
@@ -419,7 +419,7 @@ func TestWalkthroughTargetsAgreeWithPost(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	_, checked, err := app.NewWalkthroughTargets(testRoots(t, root), 5, document.Builtins()).Check(context.Background(), root, normalized.Steps)
+	_, checked, err := app.NewWalkthroughTargets(testRoots(t, root), document.Builtins()).Check(context.Background(), root, normalized.Steps)
 	if err != nil {
 		t.Fatal(err)
 	}

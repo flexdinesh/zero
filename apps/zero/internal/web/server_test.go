@@ -174,10 +174,8 @@ func TestAppListsAndRendersMarkdown(t *testing.T) {
 	}
 	treeResponse, tree := requestTreeData(t, app, "/api/tree?project=.")
 	assertContains(t, treeResponse.Body.String(), "docs", "Guide.MD")
-	if strings.Contains(treeResponse.Body.String(), ">empty<") {
-		t.Fatal("tree includes a directory with no Markdown descendants")
-	}
-	if tree.Empty || landingData.HasFile || len(tree.Tree) != 1 {
+	// An empty folder stays in the tree: it hides nothing on disk (0206).
+	if tree.Empty || landingData.HasFile || len(tree.Tree) != 2 || tree.Tree[1].Name != "empty" || tree.Tree[1].Unread {
 		t.Fatalf("landing data = %#v, tree = %#v", landingData, tree)
 	}
 

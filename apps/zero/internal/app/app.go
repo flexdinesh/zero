@@ -20,7 +20,8 @@ import (
 )
 
 // Config composes the application. Roots confine every project; ScanDepth
-// bounds repository discovery; Depth bounds the file scan within a project.
+// bounds repository discovery; TreeBudget and Depth bound the file scan
+// within a project (decision 0206).
 type Config struct {
 	// Roots is required; each operation reads one snapshot, so it may grow
 	// while serving.
@@ -30,9 +31,14 @@ type Config struct {
 	// bounds discovery in broad roots too; else they use
 	// projects.BroadScanDepth (decision 0194).
 	ScanDepthExplicit bool
-	Depth             int
-	// Types decides presentation and is required; every file within Depth is
-	// in scope.
+	// Depth is the deepest folder a project's scan reads (negative:
+	// unlimited); deeper folders are listed unread (decision 0206).
+	Depth int
+	// TreeBudget is the entries a project's scan reads before it lists the
+	// folders left unread; zero or less uses DefaultTreeBudget.
+	TreeBudget int
+	// Types decides presentation and is required; every file below a root,
+	// outside the always-skipped folders, is in scope.
 	Types *document.Registry
 	// LanguageServers answers code navigation; nil serves none. Its owner
 	// closes it.
@@ -84,6 +90,9 @@ type state struct {
 	config Config
 	// scans keeps followed projects' indexes (decision 0192).
 	scans *scanCache
+	// scopes are what each project's scan reads past its budget (decision
+	// 0206).
+	scopes *treeScopes
 	// saves serializes saves per file (decision 0196).
 	saves *pathLocks
 }
@@ -116,15 +125,19 @@ func New(config Config) (*App, error) {
 		}
 		config.FeedbackDirectory = directory
 	}
-	shared := &state{config: config, saves: &pathLocks{}}
+	if config.TreeBudget <= 0 {
+		config.TreeBudget = DefaultTreeBudget
+	}
+	shared := &state{config: config, scopes: newTreeScopes(), saves: &pathLocks{}}
 	generation := func(string) (uint64, bool) { return 0, false }
 	if config.Watches != nil {
 		generation = config.Watches.Generation
 	}
 	shared.scans = newScanCache(scanCacheLimit, generation, func(root string) (*files.Index, error) {
-		return files.Scan(root, config.Depth, func(string) bool { return true })
+		return files.Scan(root, shared.scanOptions(root), func(string) bool { return true })
 	})
-	targets := walkthroughTargets{roots: config.Roots, depth: config.Depth, types: config.Types, openFile: config.OpenFile}
+	shared.scans.version = shared.scopes.version
+	targets := walkthroughTargets{roots: config.Roots, types: config.Types, openFile: config.OpenFile}
 	walkthroughs := &Walkthroughs{state: shared, service: walkthrough.NewService(walkthrough.NewStore(config.WalkthroughDirectory), targets)}
 	reviews := &Feedback{state: shared, service: feedback.NewService(feedback.NewStore(config.FeedbackDirectory))}
 	return &App{
@@ -160,6 +173,12 @@ func (s *state) sessionKey(roots []string) string {
 // Callers treat the index as read-only: it may be shared.
 func (s *state) scan(root string) (*files.Index, error) {
 	return s.scans.get(root)
+}
+
+// scanOptions is what root's scan reads now (decision 0206).
+func (s *state) scanOptions(root string) files.ScanOptions {
+	options, _ := s.scopes.options(root, s.config)
+	return options
 }
 
 func warningStrings(warnings []files.Warning) []string {

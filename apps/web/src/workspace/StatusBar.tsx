@@ -20,6 +20,7 @@ import { liveIndicator } from "../features/live-updates/live-updates.ts"
 import { useServerPlace } from "../features/projects/ServerPlaceProvider.tsx"
 import { machineLabel, zeroCommand } from "../lib/agent-place.ts"
 import { editBlockReason, lockedRoot } from "../features/editing/edit-model.ts"
+import { fileCountLabel, stoppedScanning, type Unscanned } from "./unscanned-model.ts"
 
 // DiffStatus describes the active diff tab, which replaces document status.
 export interface DiffStatus {
@@ -43,6 +44,8 @@ interface StatusBarProps {
   page: PageData
   // fileCount counts the project's files; null while its tree loads.
   fileCount: number | null
+  // unscanned is set while the scan left folders unread (decision 0206).
+  unscanned?: Unscanned | null
   error: string
   onSearch(): void
   onSettings(): void
@@ -80,7 +83,30 @@ function PlaceIndicator() {
   )
 }
 
-export function StatusBar({ detail, diff, fileCount, isLoading, error, lines, live, navigation, onSearch, onSettings, onHome, onReport, page }: StatusBarProps) {
+// FileCount counts the project's files; while the scan left folders unread
+// it adds how many, with why and Scan all in a popover (decision 0206).
+function FileCount({ fileCount, unscanned }: { fileCount: number; unscanned: Unscanned | null }) {
+  const layer = useDisclosureLayer()
+  if (!unscanned) return <span className="status-file-count">{fileCountLabel(fileCount, 0)}</span>
+  return (
+    <details className="status-process status-file-count status-unscanned" onToggle={layer} onKeyDown={(event) => {
+      if (event.key === "Escape") event.currentTarget.open = false
+    }}>
+      <summary title="Folders not scanned">{fileCountLabel(fileCount, unscanned.count)}</summary>
+      <div className="ui-popover status-process-panel status-unscanned-panel">
+        <strong>Not scanned</strong>
+        <p>{stoppedScanning(unscanned.budget)}</p>
+        {unscanned.budget > 0 && <Button variant="outline" size="sm" className="status-scan-all" onClick={(event) => {
+          const details = event.currentTarget.closest("details")
+          if (details) details.open = false
+          unscanned.scanAll()
+        }}>Scan all</Button>}
+      </div>
+    </details>
+  )
+}
+
+export function StatusBar({ detail, diff, fileCount, unscanned = null, isLoading, error, lines, live, navigation, onSearch, onSettings, onHome, onReport, page }: StatusBarProps) {
   const metrics = useProcessMetrics()
   const liveState = live ? liveIndicator(live) : null
   const pathCopy = useClipboardCopy()
@@ -133,7 +159,7 @@ export function StatusBar({ detail, diff, fileCount, isLoading, error, lines, li
           </span>
         )}
         <span className="status-grow" />
-        {fileCount !== null && <span className="status-file-count">{fileCount.toLocaleString()} files</span>}
+        {fileCount !== null && <FileCount fileCount={fileCount} unscanned={unscanned} />}
       </div>
       <div className="status-document" role="group" aria-label="Document status">
         <span className="status-path" title={diff?.path || page.selected || page.rootName}>

@@ -21,7 +21,8 @@ import { highlightedParts } from "./search-highlights.ts"
 import { fileRowKey, matchRowKey, parentResultKey, resultRows, resultSummary, type ResultRow } from "./search-results.ts"
 import { useSearchSessionState } from "./SearchProvider.tsx"
 import type { SearchSession } from "./use-search-session.ts"
-import { BroadFolderPrompt, type UnscannedFolder } from "../../workspace/BroadFolderPrompt.tsx"
+import { UnscannedNotice } from "../../workspace/UnscannedNotice.tsx"
+import { searchNotice, type Unscanned } from "../../workspace/unscanned-model.ts"
 
 type Toggle = "matchCase" | "wholeWord" | "regex"
 
@@ -49,9 +50,9 @@ interface SearchViewProps {
   onDismiss(): void
   // onLeave moves focus out of the view, to the document.
   onLeave(): void
-  // unscanned is set while the project's broad folder is unscanned: the
-  // view offers to scan it instead of searching (decision 0194).
-  unscanned?: UnscannedFolder | null
+  // unscanned is set while the scan left folders unread: search covers the
+  // folders it read, and says so (decision 0206).
+  unscanned?: Unscanned | null
 }
 
 export function SearchSidebarView({ visible, ...props }: SearchViewProps & { visible: boolean }) {
@@ -76,6 +77,7 @@ export function SearchView({ mobile, onDismiss, onLeave, unscanned = null, sessi
   }, [reveal, stepped, visible])
   const anyExpanded = results ? results.files.some((file) => !collapsed.has(file.path)) : false
   const invalidField = status.kind === "invalid" ? status.field : undefined
+  const notice = useMemo(() => unscanned ? searchNotice(unscanned.count, unscanned.folders, query.include) : null, [query.include, unscanned])
 
   function openRow(row: ResultRow, focusDocument: boolean) {
     if (row.kind === "file") {
@@ -161,7 +163,6 @@ export function SearchView({ mobile, onDismiss, onLeave, unscanned = null, sessi
           disabled={!results?.files.length} onClick={() => session.setAllCollapsed(anyExpanded)} />
         {mobile && <IconButton label="Close search" icon={<XIcon aria-hidden="true" />} onClick={onDismiss} />}
       </>} />
-      {unscanned ? <BroadFolderPrompt rootName={unscanned.rootName} onScan={unscanned.scan} onOpenProjects={unscanned.openProjects} /> : <>
       <div className="search-form">
         <TextField className="search-box" inputRef={session.input} id="search-input" inputClassName="search-box-input" type="text"
           autoComplete="off" spellCheck={false} placeholder="Search" aria-label="Search" value={query.pattern}
@@ -186,6 +187,7 @@ export function SearchView({ mobile, onDismiss, onLeave, unscanned = null, sessi
         {invalidField && <StatusMessage id="search-invalid" tone="error">{status.message}</StatusMessage>}
       </div>
       <ProgressBar active={status.kind === "searching" || status.kind === "loading"} label="Searching" />
+      {unscanned && notice && <UnscannedNotice className="search-unscanned" parts={notice} onScanAll={unscanned.scanAll} />}
       <div className="search-message" role="status" aria-live="polite">
         {results && results.files.length > 0 && (
           <StatusMessage tone="info">{resultSummary(results.matchCount, results.files.length, results.truncated)}</StatusMessage>
@@ -237,7 +239,6 @@ export function SearchView({ mobile, onDismiss, onLeave, unscanned = null, sessi
           </div>
         </div>
       )}
-      </>}
     </section>
   )
 }

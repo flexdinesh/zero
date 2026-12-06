@@ -8,11 +8,14 @@ import { serverPort, startProcess, stopProcess, type ManagedProcess } from "../.
 import { createLiveFixture } from "./live-fixture.ts"
 
 // servedAsHome serves the fixture as the server's home folder, which zero
-// treats as too broad to scan by default (decision 0194).
-export const test = base.extend<{ seed: string | undefined; servedAsHome: boolean; live: { root: string; origin: string } }>({
+// treats as too broad to scan past its top level (decisions 0194, 0206).
+// treeBudget sets the entries a project's scan reads before it leaves the
+// rest of its folders unread (hidden --tree-budget, decision 0206).
+export const test = base.extend<{ seed: string | undefined; servedAsHome: boolean; treeBudget: number | undefined; live: { root: string; origin: string } }>({
   seed: [undefined, { option: true }],
   servedAsHome: [false, { option: true }],
-  live: async ({ seed, servedAsHome }, use, info) => {
+  treeBudget: [undefined, { option: true }],
+  live: async ({ seed, servedAsHome, treeBudget }, use, info) => {
     const binary = process.env.ZERO_BROWSER_BINARY
     if (!binary) throw new Error("Run live-update tests through scripts/test-browser.ts")
     const parent = process.env.ZERO_BROWSER_LIVE_ROOT ?? tmpdir()
@@ -27,7 +30,8 @@ export const test = base.extend<{ seed: string | undefined; servedAsHome: boolea
       else createLiveFixture(root)
       // Stay in Playwright's process group so runner cancellation also stops
       // this server if its worker exits before fixture teardown.
-      proc = startProcess(binary, [root, "--host", "127.0.0.1", "--port", "0", "--no-open"], {
+      const budget = treeBudget === undefined ? [] : ["--tree-budget", String(treeBudget)]
+      proc = startProcess(binary, [root, "--host", "127.0.0.1", "--port", "0", "--no-open", ...budget], {
         ...process.env, XDG_CACHE_HOME: path.join(directory, "cache"),
         // Keep zero's own config, state, and data out of the served folder.
         ...(servedAsHome ? {

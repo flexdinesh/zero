@@ -260,6 +260,18 @@
   margin-top: var(--space-2);
 }
 
+/* The file count's popover (decision 0206) opens from the explorer group's
+   end, so it grows back over the group. */
+.status-unscanned-panel {
+  right: 0;
+  left: auto;
+  width: min(20rem, calc(100vw - var(--space-4)));
+}
+
+.status-unscanned-panel .status-scan-all {
+  margin-top: var(--space-2);
+}
+
 .status-navigation summary {
   color: var(--color-text-muted);
 }

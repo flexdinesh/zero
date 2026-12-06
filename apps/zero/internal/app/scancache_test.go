@@ -176,3 +176,29 @@ func TestScanCacheEvictsTheLeastRecentlyUsed(t *testing.T) {
 		t.Fatal("the least recently used index was kept past the limit")
 	}
 }
+
+func TestScanCacheRescansWhenTheScopeChangesAndKeepsAReplacement(t *testing.T) {
+	scans := newFakeScans()
+	cache := scans.cache(4)
+	var version atomic.Uint64
+	cache.version = func(string) uint64 { return version.Load() }
+	scans.follow("/a", 1)
+	first := mustGet(t, cache, "/a")
+	version.Store(1)
+	if mustGet(t, cache, "/a") == first || scans.scans.Load() != 2 {
+		t.Fatalf("scans = %d, want a rescan under a new scope", scans.scans.Load())
+	}
+	replacement := &files.Index{Files: []string{"replaced"}}
+	version.Store(2)
+	cache.replace("/a", 1, 2, replacement)
+	if got := mustGet(t, cache, "/a"); got != replacement || scans.scans.Load() != 2 {
+		t.Fatalf("get after replace = %v (scans %d), want the replacement kept", got.Files, scans.scans.Load())
+	}
+	// A replacement read under a stale scope is not kept.
+	version.Store(4)
+	cache.replace("/a", 2, 3, &files.Index{})
+	mustGet(t, cache, "/a")
+	if got := scans.scans.Load(); got != 3 {
+		t.Fatalf("scans = %d, want a rescan once the scope moved past the replacement", got)
+	}
+}

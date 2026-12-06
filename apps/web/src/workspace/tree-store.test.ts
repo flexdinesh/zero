@@ -6,26 +6,29 @@ import type { TreeLoadResult } from "../api/page-data.ts"
 import { isAbort } from "../api/http.ts"
 import { createTreeStore, withRouteTree } from "./tree-store.ts"
 
-function tree(fileCount: number, unscanned = false): TreeData {
-  return { project: "/work", tree: [], fileCount, empty: fileCount === 0, error: "", warnings: [], unscanned }
+function tree(fileCount: number): TreeData {
+  return {
+    project: "/work", path: "", tree: [], fileCount, empty: fileCount === 0,
+    unreadFolders: [], unreadCount: 0, budget: 50_000, all: false, error: "", warnings: [],
+  }
 }
 
 interface Read {
   project: string
-  scan: boolean
+  all: boolean
   signal: AbortSignal
   settle(result: TreeLoadResult): void
 }
 
 // harness records every read the store starts; the test settles them.
-function harness(confirmed: ReadonlySet<string> = new Set()) {
+function harness(scanAll: ReadonlySet<string> = new Set()) {
   const reads: Read[] = []
   const store = createTreeStore({
-    load: (project, scan, signal) => new Promise<TreeLoadResult>((resolve, reject) => {
+    load: (project, all, signal) => new Promise<TreeLoadResult>((resolve, reject) => {
       signal.addEventListener("abort", () => reject(new DOMException("aborted", "AbortError")))
-      reads.push({ project, scan, signal, settle: resolve })
+      reads.push({ project, all, signal, settle: resolve })
     }),
-    scan: (project) => confirmed.has(project),
+    all: (project) => scanAll.has(project),
   })
   return { reads, store }
 }
@@ -79,11 +82,11 @@ test("a reread replaces the read, keeping nothing of the old one", async () => {
   assert.deepEqual(store.settled("/work/zero"), { kind: "tree", tree: tree(2) })
 })
 
-test("a confirmed broad folder is read with scan", () => {
+test("a project this browser scans whole is read with all", () => {
   const { reads, store } = harness(new Set(["/home/me"]))
   void store.start("/home/me")
   void store.start("/work/zero")
-  assert.deepEqual(reads.map((read) => [read.project, read.scan]), [["/home/me", true], ["/work/zero", false]])
+  assert.deepEqual(reads.map((read) => [read.project, read.all]), [["/home/me", true], ["/work/zero", false]])
 })
 
 test("an unmounted workspace's settled tree is dropped, so the next reads afresh", async () => {

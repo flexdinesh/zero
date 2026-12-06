@@ -45,7 +45,6 @@ var errNotPublished = errors.New("walkthrough not published")
 type publishOptions struct {
 	cliName cliName
 	source  string // file path or "-" for stdin
-	depth   int
 	noOpen  bool
 	json    bool
 	// Test seams, not flags.
@@ -81,16 +80,16 @@ func newWalkthroughCommand(publish publishRunner) *cobra.Command {
 		SilenceUsage:  true,
 		SilenceErrors: true,
 		RunE: func(command *cobra.Command, args []string) error {
-			if opts.depth < 0 {
-				return errors.New("--depth must be zero or greater")
-			}
 			opts.source = args[0]
 			opts.cliName = cliName(command.Root().Name())
 			return publish(command.Context(), opts, command.InOrStdin(), command.OutOrStdout(), command.ErrOrStderr())
 		},
 	}
 	flags := publishCommand.Flags()
-	flags.IntVar(&opts.depth, "depth", 5, "maximum directory depth of working-tree files within the project")
+	// Any working-tree file in scope is a target now (decision 0206); the
+	// flag stays so existing scripts keep working, and does nothing.
+	flags.Int("depth", 0, "ignored: every working-tree file in the project is a target")
+	_ = flags.MarkHidden("depth")
 	flags.BoolVar(&opts.noOpen, "no-open", false, "do not open the desktop app or browser, even when the walkthrough asks to")
 	flags.BoolVar(&opts.json, "json", false, "print the result as one JSON object")
 	schemaCommand := &cobra.Command{
@@ -171,7 +170,7 @@ func openWalkthroughs(opts walkthroughsOptions) (string, *app.App, error) {
 	if err != nil {
 		return "", nil, err
 	}
-	application, err := app.New(app.Config{Roots: roots, Depth: feedbackDepth, Types: document.Builtins(), WalkthroughDirectory: opts.walkthroughDir})
+	application, err := app.New(app.Config{Roots: roots, Depth: standaloneDepth, Types: document.Builtins(), WalkthroughDirectory: opts.walkthroughDir})
 	if err != nil {
 		return "", nil, err
 	}
@@ -294,7 +293,7 @@ func storeWalkthrough(ctx context.Context, opts publishOptions, draft walkthroug
 	}
 	publishCtx, cancel := context.WithTimeout(ctx, publishTimeout)
 	defer cancel()
-	service := walkthrough.NewService(walkthrough.NewStore(directory), standaloneTargets{depth: opts.depth, types: document.Builtins()})
+	service := walkthrough.NewService(walkthrough.NewStore(directory), standaloneTargets{types: document.Builtins()})
 	published, err := service.Publish(publishCtx, draft)
 	var problems walkthrough.Problems
 	if errors.As(err, &problems) {
@@ -470,7 +469,6 @@ func readDraft(source string, stdin io.Reader) (walkthrough.Draft, error) {
 // standaloneTargets resolves the draft's project as its own root, then runs
 // the application layer's shared checks.
 type standaloneTargets struct {
-	depth int
 	types *document.Registry
 }
 
@@ -486,7 +484,7 @@ func (t standaloneTargets) Check(ctx context.Context, project string, steps []wa
 	if err != nil {
 		return "", nil, err
 	}
-	return app.NewWalkthroughTargets(roots, t.depth, t.types).Check(ctx, root, steps)
+	return app.NewWalkthroughTargets(roots, t.types).Check(ctx, root, steps)
 }
 
 // findViewer asks each running registered server whether it shows the

@@ -22,8 +22,12 @@ import { treeRowHeight } from "../../components/ui/tree-rows.ts"
 import { useSettings } from "../../settings/SettingsProvider.tsx"
 import { uiScale } from "../../settings/settings.ts"
 import { SidebarBody } from "../../workspace/SidebarBody.tsx"
-import { BroadFolderPrompt } from "../../workspace/BroadFolderPrompt.tsx"
-import { projectMemory, readMemory, rememberExpanded, restoreExpanded, updateMemory } from "../../workspace/workspace-memory.ts"
+import { awaitsRead, folderPath, readChain, unreadFolderPaths } from "../../workspace/tree-graft.ts"
+import type { FolderState } from "../../workspace/use-project-tree.ts"
+import { UnscannedNotice } from "../../workspace/UnscannedNotice.tsx"
+import type { NoticePart } from "../../workspace/unscanned-model.ts"
+import { projectMemory, readMemory, rememberExpanded, updateMemory } from "../../workspace/workspace-memory.ts"
+import { folderDecoration } from "./folder-decoration.ts"
 
 const mac = typeof navigator !== "undefined" && navigator.platform.includes("Mac")
 
@@ -41,6 +45,9 @@ function ancestorDirectories(path: string): string[] {
 
 const noNodes: readonly TreeNode[] = []
 const noWarnings: readonly string[] = []
+const noFolders: ReadonlyMap<string, FolderState> = new Map()
+// The filename filter sees only what the scan read (decision 0206).
+const filterNotice: readonly NoticePart[] = [{ text: "Filter covers scanned folders only." }]
 
 interface FileTreeProps {
   // gitStatus decorates changed files; entries outside the tree are ignored.
@@ -52,8 +59,12 @@ interface FileTreeProps {
   // treeWaited shows the loading rows at once: the route waited out its
   // budget for the tree, so the frame's rows are on screen (decision 0193).
   treeWaited: boolean
-  // onScanFiles confirms scanning a broad folder the tree left unscanned.
-  onScanFiles(): void
+  // folders are the unread folders being read or whose read failed.
+  folders?: ReadonlyMap<string, FolderState>
+  // onOpenFolder reads a folder the scan left unread (decision 0206).
+  onOpenFolder(path: string): void
+  // onScanAll scans the rest of the project.
+  onScanAll(): void
   mobile: boolean
   visible: boolean
   onNavigate(path: string): void
@@ -118,15 +129,16 @@ export function FileTree({ onReveal, registerOpen, mobile, ...props }: FileTreeP
   </SidebarBody>
 }
 
-function Explorer({ gitStatus, tree, treeFailure, treeWaited, onScanFiles, onFindFile, onNavigate, onOpenProjects, onOpenWorktrees, onDismiss, onShowHistory, page, mobile, visible, itemHeight, state, filter }: Omit<FileTreeProps, "onReveal" | "registerOpen"> & {
+function Explorer({ gitStatus, tree, treeFailure, treeWaited, folders = noFolders, onOpenFolder, onScanAll, onFindFile, onNavigate, onOpenProjects, onOpenWorktrees, onDismiss, onShowHistory, page, mobile, visible, itemHeight, state, filter }: Omit<FileTreeProps, "onReveal" | "registerOpen"> & {
   itemHeight: number
   filter: FilenameFilterState
   state: RefObject<ExplorerState>
 }) {
   const hasData = tree !== null
-  // A broad folder's tree waits to be asked for (decision 0194).
-  const unscanned = tree?.unscanned === true
   const treeNodes = tree?.tree ?? noNodes
+  // Folders the scan left unread load when opened (decision 0206); their
+  // tree paths end in "/".
+  const unreadDirectories = useMemo(() => new Set([...unreadFolderPaths(treeNodes)].map((path) => `${path}/`)), [treeNodes])
   const warnings = tree?.warnings ?? noWarnings
   const visibleTree = useMemo(() => filterTreeByFilename(treeNodes, filter.matcher), [treeNodes, filter.matcher])
   const totalCount = useMemo(() => countFiles(treeNodes), [treeNodes])
@@ -136,21 +148,33 @@ function Explorer({ gitStatus, tree, treeFailure, treeWaited, onScanFiles, onFin
   const directories = useMemo(() => new Set(directoryPaths), [directoryPaths])
   // The tree marks no selection (decision 0192): the selected file's folders
   // open first.
-  const [initialExpanded] = useState(() => state.current.expanded
-    ?? restoreExpanded(projectMemory(readMemory(), page.project), directories)
+  const [remembered] = useState(() => state.current.expanded ?? projectMemory(readMemory(), page.project)?.expanded)
+  const [initialExpanded] = useState(() => remembered?.filter((path, index, all) => directories.has(path) && all.indexOf(path) === index)
     ?? ancestorDirectories(page.at ? "" : page.selected).filter((path) => directories.has(path)))
   const expandedPaths = useRef(new Set(initialExpanded))
+  // pendingExpanded are remembered expanded folders inside folders not read
+  // yet: they stay remembered, and expand once their folder reads.
+  const pendingExpanded = useRef(new Set(remembered?.filter((path) => !directories.has(path) && awaitsRead(treeNodes, path))))
   const rememberedExpanded = useRef<readonly string[] | null>(null)
   const [hasExpanded, setHasExpanded] = useState(expandedPaths.current.size > 0)
   const previousPaths = useRef(paths)
+  const previousUnread = useRef(unreadDirectories)
   // A snapshot (page.at) selects no working-tree file.
   const selectedFile = page.at ? "" : page.selected
   const previousSelected = useRef(selectedFile)
+  // A selected file inside folders the scan left unread reads them, nearest
+  // first, then shows (decision 0206): revealing is that file, and
+  // revealAsked the file and folder last asked for, so a failed read is not
+  // asked again.
+  const revealing = useRef("")
+  const revealAsked = useRef("")
   const filterShelfId = useId()
   const filterInput = useRef<HTMLInputElement>(null)
   const filterButton = useRef<HTMLButtonElement>(null)
   const syncing = useRef(false)
-  const current = useRef({ onNavigate, onDismiss, onShowHistory, page })
+  const current = useRef({ onNavigate, onDismiss, onShowHistory, onOpenFolder, page })
+  // Pierre fixes its row decoration renderer at creation: it reads these.
+  const decorations = useRef({ unread: unreadDirectories, folders })
   // runMenuAction runs a row menu's action on a project-relative path.
   const runMenuAction = useCallback((action: TreeMenuAction, path: string, reveal?: (project: string, path: string) => void) => {
     const { page: shown, onShowHistory: showHistory } = current.current
@@ -191,6 +215,12 @@ function Explorer({ gitStatus, tree, treeFailure, treeWaited, onScanFiles, onFin
     search: false,
     unsafeCSS: treeCSS,
     icons: treeIcons,
+    renderRowDecoration({ item }) {
+      if (item.kind !== "directory") return null
+      const path = treeRowPath(item.path)
+      const { unread, folders: states } = decorations.current
+      return folderDecoration(unread.has(`${path}/`), states.get(path))
+    },
     onSelectionChange(selected) {
       if (syncing.current) return
       const focused = model.getFocusedPath()
@@ -203,14 +233,21 @@ function Explorer({ gitStatus, tree, treeFailure, treeWaited, onScanFiles, onFin
   const syncExpandedPaths = useCallback(() => {
     // A loading tree has no folders: it must not clear the kept expansion.
     if (!hasData) return
+    // A folder just opened that the scan left unread reads now.
+    const opened: string[] = []
     for (const path of directoryPaths) {
       const item = model.getItem(path)
       if (item && "isExpanded" in item) {
-        if (item.isExpanded()) expandedPaths.current.add(path)
-        else expandedPaths.current.delete(path)
+        if (item.isExpanded()) {
+          if (!expandedPaths.current.has(path) && unreadDirectories.has(path)) opened.push(folderPath(path))
+          expandedPaths.current.add(path)
+        } else {
+          expandedPaths.current.delete(path)
+        }
       }
     }
-    const expanded = [...expandedPaths.current].filter((path) => directories.has(path))
+    for (const path of opened) current.current.onOpenFolder(path)
+    const expanded = [...[...expandedPaths.current].filter((path) => directories.has(path)), ...pendingExpanded.current]
     const previous = rememberedExpanded.current
     state.current.expanded = expanded
     if (hasData && !tree.error && page.project && (previous === null
@@ -219,17 +256,30 @@ function Explorer({ gitStatus, tree, treeFailure, treeWaited, onScanFiles, onFin
       rememberedExpanded.current = expanded
     }
     setHasExpanded(directoryPaths.some((path) => expandedPaths.current.has(path)))
-  }, [directories, directoryPaths, hasData, model, page.project, state, tree?.error])
+  }, [directories, directoryPaths, hasData, model, page.project, state, tree?.error, unreadDirectories])
 
-  useLayoutEffect(() => { current.current = { onNavigate, onDismiss, onShowHistory, page } }, [onDismiss, onNavigate, onShowHistory, page])
+  useLayoutEffect(() => { current.current = { onNavigate, onDismiss, onShowHistory, onOpenFolder, page } }, [onDismiss, onNavigate, onOpenFolder, onShowHistory, page])
 
   useLayoutEffect(() => { state.current.model = model }, [model, state])
 
   // Only paths the tree shows carry a decoration; Source Control lists the rest.
   const shownPaths = useMemo(() => new Set(paths), [paths])
+  const shownStatus = useMemo(() => gitStatus.filter((entry) => shownPaths.has(entry.path)), [gitStatus, shownPaths])
   useLayoutEffect(() => {
-    if (visible) model.setGitStatus(gitStatus.filter((entry) => shownPaths.has(entry.path)))
-  }, [gitStatus, model, shownPaths, visible])
+    if (visible) model.setGitStatus(shownStatus)
+  }, [model, shownStatus, visible])
+  // Folder notes follow unread folders and their reads: redraw the rows.
+  // Pierre skips an unchanged status, so clear it first.
+  const drawn = useRef<typeof decorations.current | null>(null)
+  useLayoutEffect(() => {
+    if (decorations.current.unread !== unreadDirectories || decorations.current.folders !== folders) {
+      decorations.current = { unread: unreadDirectories, folders }
+    }
+    if (!visible || drawn.current === decorations.current) return
+    drawn.current = decorations.current
+    model.setGitStatus(undefined)
+    model.setGitStatus(shownStatus)
+  }, [folders, model, shownStatus, unreadDirectories, visible])
 
   useLayoutEffect(() => {
     if (!visible) return
@@ -244,6 +294,19 @@ function Explorer({ gitStatus, tree, treeFailure, treeWaited, onScanFiles, onFin
           else expandedPaths.current.delete(path)
         }
       }
+      // Remembered folders inside a folder just read expand with it; those
+      // that can no longer appear are forgotten.
+      for (const path of pendingExpanded.current) {
+        if (directories.has(path)) expandedPaths.current.add(path)
+        if (directories.has(path) || !awaitsRead(treeNodes, path)) pendingExpanded.current.delete(path)
+      }
+      // An open folder just read opens the read folders Pierre shows in its
+      // row, so its entries show.
+      for (const path of previousUnread.current) {
+        if (unreadDirectories.has(path) || !expandedPaths.current.has(path)) continue
+        for (const chained of readChain(treeNodes, folderPath(path))) expandedPaths.current.add(`${chained}/`)
+      }
+      previousUnread.current = unreadDirectories
       state.current.expanded = [...expandedPaths.current]
       model.resetPaths(paths, { initialExpandedPaths: state.current.expanded })
       previousPaths.current = paths
@@ -251,8 +314,18 @@ function Explorer({ gitStatus, tree, treeFailure, treeWaited, onScanFiles, onFin
     for (const path of model.getSelectedPaths()) {
       if (path !== selectedFile) model.getItem(path)?.deselect()
     }
+    if (selectedFile && !model.getItem(selectedFile) && awaitsRead(treeNodes, selectedFile)) {
+      const unread = ancestorDirectories(selectedFile).find((path) => unreadDirectories.has(path))
+      const ask = `${selectedFile}\n${unread ?? ""}`
+      if (unread && revealAsked.current !== ask) {
+        revealAsked.current = ask
+        revealing.current = selectedFile
+        current.current.onOpenFolder(folderPath(unread))
+      }
+    }
     if (selectedFile && model.getItem(selectedFile)) {
-      if (selectedFile !== previousSelected.current) {
+      if (selectedFile !== previousSelected.current || revealing.current === selectedFile) {
+        revealing.current = ""
         const segments = selectedFile.split("/")
         for (let index = 1; index < segments.length; index++) {
           const item = model.getItem(segments.slice(0, index).join("/"))
@@ -265,7 +338,7 @@ function Explorer({ gitStatus, tree, treeFailure, treeWaited, onScanFiles, onFin
     previousSelected.current = selectedFile
     syncing.current = false
     syncExpandedPaths()
-  }, [model, selectedFile, paths, state, syncExpandedPaths, visible])
+  }, [directories, model, selectedFile, paths, state, syncExpandedPaths, treeNodes, unreadDirectories, visible])
 
   useLayoutEffect(() => model.subscribe(() => {
     if (syncing.current) return
@@ -276,6 +349,8 @@ function Explorer({ gitStatus, tree, treeFailure, treeWaited, onScanFiles, onFin
     const expand = !hasExpanded
     syncing.current = true
     for (const path of directoryPaths) {
+      // Expand all leaves folders the scan left unread closed.
+      if (expand && unreadDirectories.has(path)) continue
       if (expand) expandedPaths.current.add(path)
       else expandedPaths.current.delete(path)
       const item = model.getItem(path)
@@ -347,7 +422,7 @@ function Explorer({ gitStatus, tree, treeFailure, treeWaited, onScanFiles, onFin
         <IconButton ref={filterButton} label="Filter files by name" aria-pressed={filter.shown} aria-controls={filterShelfId}
           indicator={filterActive && !filter.shown}
           title={filterActive && !filter.shown ? `Filter files by name (filtering: ${filter.applied})` : "Filter files by name"}
-          disabled={!hasData || unscanned || page.projectUnavailable}
+          disabled={!hasData || page.projectUnavailable}
           icon={<FunnelIcon aria-hidden="true" />} onClick={toggleFilter} />
         <IconButton label={hasExpanded ? "Collapse all folders" : "Expand all folders"}
           disabled={!hasData || directoryPaths.length === 0}
@@ -355,15 +430,17 @@ function Explorer({ gitStatus, tree, treeFailure, treeWaited, onScanFiles, onFin
           onClick={toggleDirectories} />
         {mobile && <IconButton label="Close files" icon={<XIcon aria-hidden="true" />} onClick={onDismiss} />}
       </div>
-      <div className="explorer-shelf" id={filterShelfId} hidden={!filter.shown || !hasData || unscanned || page.projectUnavailable}>
+      <div className="explorer-shelf" id={filterShelfId} hidden={!filter.shown || !hasData || page.projectUnavailable}>
         <FilenameFilter filter={filter} inputRef={filterInput}
           totalCount={totalCount} visibleCount={visibleCount} onFocusTree={focusFirstRow} onHide={hideFilter} />
+        {filterActive && (tree?.unreadCount ?? 0) > 0 && (
+          <UnscannedNotice className="explorer-unscanned" parts={filterNotice} onScanAll={onScanAll} />
+        )}
       </div>
       {page.projectUnavailable ? <p className="muted">{page.project ? "Project unavailable." : "No folder is open."}</p>
         : !hasData ? treeFailure ? <p className="muted">Files unavailable.</p> : <SkeletonRows label="Loading files" delayed={!treeWaited} />
-        : tree.unscanned ? <BroadFolderPrompt rootName={page.rootName} onScan={onScanFiles} onOpenProjects={onOpenProjects} />
         : tree.error ? <p className="muted">{tree.errorCode === "privacyBlocked" || tree.errorCode === "folderUnreadable" ? "Can't read this folder." : "Files unavailable."}</p>
-        : tree.empty ? <p className="muted">No files found.</p>
+        : tree.empty && treeNodes.length === 0 ? <p className="muted">No files found.</p>
         : paths.length === 0 ? <p className="muted explorer-empty">
           No files match <code>{filter.applied}</code>
           <Button variant="outline" className="explorer-empty-action" onClick={filter.clear}>Clear filter</Button>

@@ -31,7 +31,7 @@ func isolateGitConfig(t *testing.T) string {
 
 func ignoredFiles(t *testing.T, root string) []string {
 	t.Helper()
-	index, err := Scan(root, -1, func(string) bool { return true })
+	index, err := Scan(root, ScanOptions{MaxDepth: Unlimited}, func(string) bool { return true })
 	if err != nil {
 		t.Fatalf("Scan() error = %v", err)
 	}
@@ -58,7 +58,8 @@ func TestScanMarksGitignoredFilesButKeepsThemBrowsable(t *testing.T) {
 		writeFile(t, filepath.Join(root, name))
 	}
 
-	index, err := Scan(root, -1, markdownFile)
+	// dist/ is gitignored, so it reads only when opened (decision 0206).
+	index, err := Scan(root, ScanOptions{MaxDepth: Unlimited, Open: []string{"dist"}}, markdownFile)
 	if err != nil {
 		t.Fatalf("Scan() error = %v", err)
 	}
@@ -84,7 +85,7 @@ func TestScanSkipsExcludeFileOutsideRepository(t *testing.T) {
 	writeContent(t, filepath.Join(root, ".git"), "gitdir: /elsewhere\n")
 	writeFile(t, filepath.Join(root, "notes.md"))
 
-	index, err := Scan(root, -1, markdownFile)
+	index, err := Scan(root, ScanOptions{MaxDepth: Unlimited}, markdownFile)
 	if err != nil {
 		t.Fatalf("Scan() error = %v", err)
 	}
@@ -174,7 +175,7 @@ func TestScanOmitsLinkedWorktreeGitFile(t *testing.T) {
 	writeContent(t, filepath.Join(root, "docs", ".git"), "gitdir: /elsewhere\n")
 	writeFile(t, filepath.Join(root, "docs", "notes.md"))
 
-	index, err := Scan(root, -1, func(string) bool { return true })
+	index, err := Scan(root, ScanOptions{MaxDepth: Unlimited}, func(string) bool { return true })
 	if err != nil {
 		t.Fatalf("Scan() error = %v", err)
 	}

@@ -1,6 +1,6 @@
 # 0060: Scope flags removed; `srcz browser` alias
 
-- Status: Accepted; the bare `srcz [path]` clause is superseded by [0068](0068-cli-opens-desktop-app-and-desktop-releases.md)
+- Status: Accepted; the bare `srcz [path]` clause is superseded by [0068](0068-cli-opens-desktop-app-and-desktop-releases.md); `--depth` scope by [0206](0206-scan-budget-and-unread-folders.md)
 - Date: 2026-11-01
 - Supersedes: [0001](0001-filename-glob-scope.md); the exclusion parts
   (`--exclude`) of [0007](0007-projects-and-project-picker.md) and

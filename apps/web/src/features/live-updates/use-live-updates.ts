@@ -126,9 +126,8 @@ function eventData(event: Event): unknown {
 // useLiveUpdates runs followLiveUpdates for project and calls onChange with
 // each batch. Feedback rereads on announcements and initial subscription:
 // its initial read can precede an announcement the stream cannot replay
-// (decision 0120). A broad folder not yet scanned holds the watched lease,
-// so the server never walks it (decision 0194); a new lease reopens the
-// stream. Mount it once per project.
+// (decision 0120). The workspace holds the open lease, broad folders too
+// (decision 0206); a new lease reopens the stream. Mount it once per project.
 export function useLiveUpdates(project: string, onChange: (change: LiveChange) => void,
   refreshFeedback?: () => void, lease: LiveLease = "open"): LiveStatus | null {
   const [status, setStatus] = useState<LiveStatus | null>(null)
