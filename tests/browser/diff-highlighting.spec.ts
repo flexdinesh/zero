@@ -30,8 +30,8 @@ test("diffs highlight mapped families with zero syntax colors", async ({ page })
   })).toBe(true)
 })
 
-// Bold syntax tokens in the bundled mono face keep Pierre's 22px rows
-// (decisions 0130, 0138), so the review's reveal pin never fights a resize.
+// Bold syntax tokens in the bundled mono face keep Pierre's 24px rows
+// (decisions 0130, 0138, 0204), so the review's reveal pin never fights a resize.
 test("diff rows with bold tokens keep their row height", async ({ page }) => {
   await page.goto(`${gitApiOrigin}/view?project=${project}&review=working#f=added.md`)
   const diff = page.getByRole("main").getByRole("region", { name: "added.md", exact: true }).locator(".diff-view")
@@ -45,5 +45,5 @@ test("diff rows with bold tokens keep their row height", async ({ page }) => {
       font: lines.length > 0 ? getComputedStyle(lines[0]).fontFamily.split(",")[0]?.trim().replace(/^"(.*)"$/, "$1") : "",
       ligatures: lines.length > 0 ? getComputedStyle(lines[0]).fontVariantLigatures : "",
     }
-  })).toEqual({ bold: true, heights: [22], font: "JetBrains Mono Variable", ligatures: "none" })
+  })).toEqual({ bold: true, heights: [24], font: "JetBrains Mono Variable", ligatures: "none" })
 })

@@ -124,7 +124,7 @@ rewriting history; update `Status` on the old record.
 | [0119](0119-desktop-title-band-on-macos.md) | Themed desktop shell on macOS | Accepted; revises 0081, 0095; revised by 0185 |
 | [0120](0120-review-feedback-threads.md) | Review feedback threads | Accepted; extends 0028, 0035, 0047, 0050, 0066, 0080, 0099; "without MCP" superseded by 0189 |
 | [0121](0121-final-tab-close-keeps-window.md) | Closing the final tab keeps the desktop window | Accepted; supersedes 0097 final-tab close |
-| [0122](0122-type-roles-and-list-size.md) | Type roles and the list size | Accepted; revises 0033; file rows revised by 0130 |
+| [0122](0122-type-roles-and-list-size.md) | Type roles and the list size | Accepted; revises 0033; file rows revised by 0130; row height revised by 0204 |
 | [0123](0123-pane-headers-and-two-line-commit-rows.md) | Pane headers toggle across their width; two-line commit rows | Accepted; supersedes 0040 pane header, extends 0042, 0112; Commits and Branches action rows superseded by 0129; Uncommitted action row by 0130 |
 | [0124](0124-change-steps.md) | Change steps land on changes, answer anywhere in the review, and show their place | Accepted; supersedes 0034 step unit and F7 scope, extends 0117 |
 | [0125](0125-docker-image-and-foreground-remote.md) | Docker image and foreground remote | Accepted; extends 0061, 0079, 0098; `edge` image removed by 0134 |
@@ -166,7 +166,7 @@ rewriting history; update `Status` on the old record.
 | [0163](0163-review-placement-uses-live-geometry.md) | Review placement uses live geometry | Accepted; extends 0034, 0135, 0140 |
 | [0164](0164-readme-cover-recorded-from-a-scene.md) | README cover recorded from a Stageshow scene | Accepted; extends 0141 |
 | [0166](0166-tree-names-truncate-at-the-end.md) | Tree names truncate at the end | Accepted; amends 0035 |
-| [0167](0167-sans-file-names-and-chrome.md) | Sans file names and chrome | Accepted; supersedes parts of 0102, 0130; amends 0138, 0165 |
+| [0167](0167-sans-file-names-and-chrome.md) | Sans file names and chrome | Accepted; supersedes parts of 0102, 0130; amends 0138, 0165; sizes revised by 0204 |
 | [0168](0168-sidebar-and-picker-visibility.md) | Sidebar and picker visibility | Accepted; extends 0020, 0145, 0160, 0162 |
 | [0169](0169-deferred-review-and-dialogs.md) | Deferred review and dialog assets | Accepted; extends 0048, 0157, 0168 |
 | [0170](0170-window-sidebar-result-lists.md) | Window sidebar result lists | Accepted; extends 0020, 0040, 0168 |
@@ -202,3 +202,4 @@ rewriting history; update `Status` on the old record.
 | [0201](0201-wrapped-blame-overlay.md) | Wrapped lines keep their blame on the line | Accepted; supersedes 0173's wrapped blame placement; extends 0139 |
 | [0202](0202-one-vocabulary-for-agent-prompts.md) | One vocabulary for agent prompts | Accepted; revises 0049; extends 0052, 0120, 0187 |
 | [0203](0203-teach-agent-prompts.md) | Teach agent prompts to new users | Accepted; supersedes 0202's empty-state shape; extends 0052, 0184, 0187 |
+| [0204](0204-reading-sizes-and-borderless-edge-to-edge-rows.md) | Reading sizes and borderless edge-to-edge rows | Accepted; revises 0122, 0165, 0167; supersedes 0154's trailing paint inset and range outline, the row selection mark of 0109; extends 0140, 0149 |

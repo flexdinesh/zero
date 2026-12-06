@@ -1,5 +1,6 @@
 import { useEffect } from "react"
 
+import { opaqueBackdrop } from "../../lib/scrollbar-backdrop.ts"
 import { intersect, overflows, scrollForDrag, scrollForPage, thumbFor, type Box, type ScrollMetrics } from "../../lib/scrollbar-geometry.ts"
 
 // Overlay scrollbars (decision 0140): native bars are hidden for fine
@@ -33,6 +34,8 @@ interface Bar {
   // lane is where the track was last drawn, in viewport pixels.
   lane: Box | null
   length: number
+  // backdropOf is the target the thumb's backdrop was last read for.
+  backdropOf: Element | null
 }
 
 function parentOf(element: Element): Element | null {
@@ -71,6 +74,14 @@ function clippersOf(element: Element): Element[] {
   return clippers
 }
 
+// backdropOf is the first opaque background behind an area, through shadow
+// roots: the thumb mixes its ink over it (decision 0204).
+function backdropOf(element: Element): string | null {
+  const colors: string[] = []
+  for (let node: Element | null = element; node; node = parentOf(node)) colors.push(getComputedStyle(node).backgroundColor)
+  return opaqueBackdrop(colors)
+}
+
 function box(rect: DOMRect): Box {
   return { left: rect.left, top: rect.top, right: rect.right, bottom: rect.bottom }
 }
@@ -88,7 +99,7 @@ function createBar(layer: HTMLElement, axis: Axis): Bar {
   thumb.className = "ui-scrollbar-thumb"
   track.append(thumb)
   layer.append(track)
-  return { axis, track, thumb, target: null, clippers: [], hovered: false, overTrack: false, scrolledAt: 0, drag: null, lane: null, length: 0 }
+  return { axis, track, thumb, target: null, clippers: [], hovered: false, overTrack: false, scrolledAt: 0, drag: null, lane: null, length: 0, backdropOf: null }
 }
 
 // mountOverlayScrollbars starts the layer and returns its cleanup.
@@ -192,7 +203,10 @@ function mountOverlayScrollbars(): () => void {
         : { left, top: region.bottom - size, right: left + length, bottom: region.bottom }
       const visible = intersect(lane, region)
       if (!visible) return null
-      return { bar, lane, visible, length, thumb: thumbFor(current, length) }
+      // The backdrop is read when a bar shows or changes area, so a theme
+      // change reaches it on the next show.
+      const backdrop = bar.lane === null || bar.backdropOf !== target ? { color: backdropOf(target) } : null
+      return { bar, lane, visible, length, thumb: thumbFor(current, length), backdrop }
     })
     for (const [index, bar] of bars.entries()) {
       const plan = plans[index]
@@ -201,10 +215,15 @@ function mountOverlayScrollbars(): () => void {
         bar.lane = null
         continue
       }
-      const { lane, visible, length, thumb } = plan
+      const { lane, visible, length, thumb, backdrop } = plan
       bar.lane = lane
       bar.length = length
       const { track } = bar
+      if (backdrop) {
+        bar.backdropOf = bar.target
+        if (backdrop.color) track.style.setProperty("--scrollbar-backdrop", backdrop.color)
+        else track.style.removeProperty("--scrollbar-backdrop")
+      }
       track.dataset.visible = ""
       track.style.transform = `translate(${lane.left}px, ${lane.top}px)`
       if (bar.axis === "y") track.style.height = `${length}px`

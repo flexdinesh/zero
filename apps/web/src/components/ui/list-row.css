@@ -47,17 +47,19 @@
   --row-indent: var(--row-indent-match);
 }
 
-/* Paint states behind the content, ending before the scrollbar lane. The
-   row's layout and click target still span the full width. */
+/* Paint states behind the content, edge to edge (decision 0204); overlay
+   scrollbars draw opaque thumbs over them. */
 .ui-row::before {
   position: absolute;
-  inset: 0 var(--scrollbar-size) 0 0;
+  inset: 0;
   z-index: var(--z-behind);
   content: "";
   pointer-events: none;
 }
 
-.ui-row:hover:not(:disabled, [aria-disabled="true"])::before {
+/* A selected row keeps its fill under the pointer: the fill is its only
+   mark (decision 0204). */
+.ui-row:hover:not(:disabled, [aria-disabled="true"], [data-active], [data-selected], [aria-selected="true"], [aria-current="page"])::before {
   background: var(--color-hover);
 }
 
@@ -70,8 +72,7 @@
 }
 
 .ui-row:is([data-active], [data-selected], [aria-selected="true"], [aria-current="page"])::before {
-  background: var(--color-selected);
-  box-shadow: inset 0 0 0 1px var(--color-selected-border);
+  background: var(--color-row-selected);
 }
 
 .ui-row:focus-visible {

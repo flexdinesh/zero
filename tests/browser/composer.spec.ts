@@ -181,7 +181,9 @@ test("the composer keeps desktop sizes in its 360 px view, laid out as the revie
   const comment = page.getByRole("button", { name: "Comment", exact: true })
   const cancel = page.getByRole("button", { name: "Cancel" })
   const sent = page.getByRole("button", { name: "What's sent" })
-  for (const control of [comment, cancel, sent]) expect((await control.boundingBox())?.height).toBe(24)
+  for (const control of [comment, cancel]) expect((await control.boundingBox())?.height).toBe(24)
+  // What's sent is a disclosure row at the list row height (decision 0204).
+  expect((await sent.boundingBox())?.height).toBe(26)
   const fieldHeight = (await field(page).boundingBox())?.height ?? 0
   expect(fieldHeight).toBeGreaterThanOrEqual(3 * 28)
 

@@ -1,7 +1,9 @@
 import { expect, test } from "@playwright/test"
 import { rootParam } from "./fixture-root.ts"
 
-test("shared list buttons keep selection and focus inside the scrollbar lane", async ({ page }) => {
+// Selection and focus paint edge to edge; selection is a fill with no ring,
+// and trailing content keeps 4px clear of the lane (decisions 0149, 0204).
+test("shared list buttons paint selection and focus edge to edge", async ({ page }) => {
   await page.goto(`/?project=${rootParam}`)
   await page.getByRole("button", { name: "Settings", exact: true }).click()
   const categories = page.getByRole("navigation", { name: "Settings categories" })
@@ -21,10 +23,14 @@ test("shared list buttons keep selection and focus inside the scrollbar lane", a
       rowOutline: row.outlineStyle,
     }
   })
-  expect(paint.inset).toBeGreaterThan(0)
-  expect(paint.contentInset - paint.inset).toBe(4)
+  const lane = await page.evaluate(() => {
+    const root = getComputedStyle(document.documentElement)
+    return Number.parseFloat(root.getPropertyValue("--scrollbar-size")) * Number.parseFloat(root.fontSize)
+  })
+  expect(paint.inset).toBe(0)
+  expect(paint.contentInset - lane).toBeCloseTo(4, 1)
   expect(paint.background).not.toBe("rgba(0, 0, 0, 0)")
-  expect(paint.shadow).not.toBe("none")
+  expect(paint.shadow).toBe("none")
   expect(paint.outline).toBe("solid")
   expect(paint.rowShadow).toBe("none")
   expect(paint.rowOutline).toBe("none")

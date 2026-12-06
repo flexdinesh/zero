@@ -32,11 +32,14 @@
   transition-duration: var(--duration-fast);
 }
 
+/* Thumbs mix the scrollbar ink over the area's backdrop, which the layer
+   reads from the scroll area, so they are opaque and row fills stay behind
+   them (decision 0204). Without a backdrop they stay translucent. */
 .ui-scrollbar-thumb {
   position: absolute;
   top: 0;
   left: 0;
-  background: var(--color-scrollbar-thumb);
+  background: color-mix(in srgb, var(--color-text-primary) var(--scrollbar-thumb-ink), var(--scrollbar-backdrop, transparent));
   transition:
     width var(--duration-base) var(--ease-out-expo),
     height var(--duration-base) var(--ease-out-expo),
@@ -66,9 +69,9 @@
 }
 
 .ui-scrollbar-thumb:hover {
-  background: var(--color-scrollbar-thumb-hover);
+  background: color-mix(in srgb, var(--color-text-primary) var(--scrollbar-thumb-ink-hover), var(--scrollbar-backdrop, transparent));
 }
 
 .ui-scrollbar[data-dragging] .ui-scrollbar-thumb {
-  background: var(--color-scrollbar-thumb-active);
+  background: color-mix(in srgb, var(--color-text-primary) var(--scrollbar-thumb-ink-active), var(--scrollbar-backdrop, transparent));
 }

@@ -622,7 +622,9 @@ test("trailing row content stays clear of the scrollbar lane", async ({ page }) 
 })
 
 for (const theme of ["light", "dark"]) {
-  test(`row highlights end before the scrollbar lane in ${theme}`, async ({ page }, info) => {
+  // Row paint runs edge to edge under the lane; the opaque thumb stays over
+  // it, and selection is a fill with no ring (decision 0204).
+  test(`row highlights run under an opaque scrollbar thumb in ${theme}`, async ({ page }, info) => {
     await page.addInitScript((value) => window.localStorage.setItem("zero-theme", value), theme)
     await page.setViewportSize({ width: 1100, height: 360 })
     await openSourceControl(page)
@@ -648,15 +650,24 @@ for (const theme of ["light", "dark"]) {
     const lane = await verticalBar(page).boundingBox()
     if (!lane) throw new Error("the scrollbar lane is not laid out")
     const hover = await paintedState()
-    expect(hover.right).toBeCloseTo(lane.x)
-    expect(hover.width).toBeCloseTo(hover.rowWidth - lane.width)
+    expect(hover.right).toBeCloseTo(lane.x + lane.width)
+    expect(hover.width).toBeCloseTo(hover.rowWidth)
     expect(hover.background).not.toBe("rgba(0, 0, 0, 0)")
+    // The thumb is opaque and above the row's paint.
+    const thumb = await verticalBar(page).locator(".ui-scrollbar-thumb").evaluate((element) => {
+      const box = element.getBoundingClientRect()
+      const top = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2)
+      const alpha = /\/\s*([\d.]+)\)$/.exec(getComputedStyle(element).backgroundColor)
+      return { onTop: top === element, opaque: alpha === null }
+    })
+    expect(thumb).toEqual({ onTop: true, opaque: true })
 
     await row.click()
     await expect(row).toHaveAttribute("aria-selected", "true")
     const selected = await paintedState()
     expect(selected.right).toBe(hover.right)
-    expect(selected.shadow).not.toBe("none")
+    expect(selected.shadow).toBe("none")
+    expect(selected.background).not.toBe(hover.background)
     expect(selected.rowBackground).toBe("rgba(0, 0, 0, 0)")
     expect(selected.rowShadow).toBe("none")
 
@@ -1369,22 +1380,13 @@ test("Shift-clicking commits opens their range's diff", async ({ page }) => {
   await expect(commitTab(page, featureSubject)).toHaveAttribute("aria-selected", "true")
   await initial.click({ modifiers: ["Shift"] })
   for (const row of [feature, lower, initial]) await expect(row).toHaveAttribute("aria-selected", "true")
-  // The state layer keeps a single border around the range, inside the lane.
-  for (const [row, top, bottom] of [[feature, 1, 0], [lower, 0, 0], [initial, 0, 1]] satisfies [Locator, number, number][]) {
-    const edges = await row.evaluate((element) => {
-      const paint = getComputedStyle(element, "::before")
-      return {
-        top: Number.parseFloat(paint.getPropertyValue("--range-top") || "1"),
-        bottom: Number.parseFloat(paint.getPropertyValue("--range-bottom") || "1"),
-        inset: Number.parseFloat(paint.right),
-        shadow: paint.boxShadow,
-      }
-    })
-    expect(edges.top).toBe(top)
-    expect(edges.bottom).toBe(bottom)
-    expect(edges.inset).toBeGreaterThan(0)
-    expect(edges.shadow).not.toBe("none")
-  }
+  // A range is one fill across its run, edge to edge, with no ring (decision 0204).
+  const paints = await Promise.all([feature, lower, initial].map((row) => row.evaluate((element) => {
+    const paint = getComputedStyle(element, "::before")
+    return { background: paint.backgroundColor, right: paint.right, shadow: paint.boxShadow }
+  })))
+  for (const paint of paints) expect(paint).toEqual({ background: paints[0]?.background, right: "0px", shadow: "none" })
+  expect(paints[0]?.background).not.toBe("rgba(0, 0, 0, 0)")
   // Only the newest selected commit carries the range's glyph.
   await lower.hover()
   await expect(glyph(lower)).toHaveCount(0)
