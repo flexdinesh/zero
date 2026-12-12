@@ -10,8 +10,8 @@ mise tasks                                     # list every task
 ## Install a branch or commit
 
 Install **Zero Dev** to try a published branch or commit alongside stable
-Zero. `zero-dev .` opens Zero Dev, identified by a cobalt tile with a white
-Z. `zero .` opens stable Zero. Each has its own daemon, settings, credentials,
+Zero. `zero-dev .` opens Zero Dev, identified by an amber tile with a DEV
+band. `zero .` opens stable Zero. Each has its own daemon, settings, credentials,
 feedback, walkthroughs, and desktop page state. Data from older development
 installs that used `zero` belongs to stable Zero. If your `zero --version`
 still reports a dev build, rerun the [stable installer](../README.md#install)

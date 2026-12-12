@@ -197,7 +197,7 @@ rewriting history; update `Status` on the old record.
 | [0195](0195-browser-tabs-and-page-history.md) | Browser tabs, page history, and https by default | Accepted; extends 0184 |
 | [0197](0197-agent-reply-screenshots.md) | Agent reply screenshots | Accepted; supersedes 0176's U7; extends 0120, 0176, 0178, 0179, 0182, 0184, 0189 |
 | [0198](0198-feedback-wait.md) | Agents wait for feedback | Accepted; supersedes 0187's deferred `wait`; extends 0120, 0189 |
-| [0199](0199-zero-dev-and-release-installation.md) | Zero Dev and release installation | Accepted; revises 0101, 0134, 0190; extends 0118, 0147 |
+| [0199](0199-zero-dev-and-release-installation.md) | Zero Dev and release installation | Accepted; revises 0101, 0134, 0190; extends 0118, 0147; launcher icon superseded by 0207 |
 | [0200](0200-external-pages-in-visual-feedback.md) | External pages in visual feedback | Accepted; extends 0176, 0178, 0184, 0187 |
 | [0201](0201-wrapped-blame-overlay.md) | Wrapped lines keep their blame on the line | Accepted; supersedes 0173's wrapped blame placement; extends 0139 |
 | [0202](0202-one-vocabulary-for-agent-prompts.md) | One vocabulary for agent prompts | Accepted; revises 0049; extends 0052, 0120, 0187 |
@@ -205,3 +205,4 @@ rewriting history; update `Status` on the old record.
 | [0204](0204-reading-sizes-and-borderless-edge-to-edge-rows.md) | Reading sizes and borderless edge-to-edge rows | Accepted; revises 0122, 0165, 0167; supersedes 0154's trailing paint inset and range outline, the row selection mark of 0109; extends 0140, 0149 |
 | [0205](0205-launch-link-is-the-first-window.md) | A launch link is the first window | Accepted; extends 0098, 0128, 0152 |
 | [0206](0206-scan-budget-and-unread-folders.md) | Scan to a budget; show every folder, read the rest on demand | Accepted; supersedes 0060's depth scope and 0194's Scan files prompt; extends 0050, 0145, 0192, 0196 |
+| [0207](0207-zero-dev-amber-icon.md) | Zero Dev icon is amber with a DEV band | Accepted; supersedes 0199's launcher icon |
