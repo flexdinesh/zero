@@ -127,7 +127,7 @@ Update stable Zero with `zero update`. On macOS the installer verifies the
 download and signs the app locally. No Apple account is required.
 
 To try a branch alongside stable, install **Zero Dev**. Run it with `zero-dev .`
-and look for the cobalt icon with a white Z. It has its own settings, daemon,
+and look for the amber icon with a DEV band. It has its own settings, daemon,
 and feedback. [Install Zero Dev](docs/development.md#install-a-branch-or-commit).
 
 <details>
