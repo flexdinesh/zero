@@ -2,143 +2,140 @@
 showAskAi: false
 ---
 
+import { GuideDemo } from '../../docs/GuideDemo'
+
 # Getting started
+
+<GuideDemo name="getting-started" />
+
+Install the CLI and desktop app on macOS or Linux, then open your first project.
 
 ## Install
 
-### Install script
-
-macOS and Linux, no sudo. This installs the CLI and the
-[desktop app](/docs/desktop):
+Run these commands from your project folder. The installer needs no sudo.
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/flexdinesh/zero/main/scripts/install.sh | sh
+zero .
 ```
 
-For the CLI alone, such as on a server:
+On a [remote host](/docs/remote) or for browser use alone, install just the CLI.
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/flexdinesh/zero/main/scripts/install.sh | sh -s -- --cli-only
 ```
 
-It puts the latest release's CLI in `~/.local/bin` (or `~/bin` when that is
-on your `PATH`), and prints the line to add when the directory is not on `PATH`.
-The desktop app needs WebKitGTK 4.1 on Linux. On macOS the script signs the
-downloaded app locally or verifies its existing certificate signature. This
-requires no Apple account. [Desktop installation](/docs/desktop#install).
+If your shell can't find `zero`, follow the installer's `PATH` instructions.
+It installs the CLI in `~/.local/bin` or `~/bin`.
 
-The install scripts are the supported way to install Zero; Homebrew and
-`go install` are no longer offered. Versioned archives are on
-[GitHub Releases](https://github.com/flexdinesh/zero/releases). If unpacking
-one manually, choose an unused destination: the installer does not adopt or
-overwrite unmanaged copies.
+### Desktop app
+
+**Linux** requires GTK 3 and WebKitGTK 4.1. On Debian or Ubuntu, install the
+runtime with this command.
+
+```sh
+sudo apt install libwebkit2gtk-4.1-0
+```
+
+The installer puts the app in `~/.local/share/zero-app/app/` and registers
+`zero://` links. Unpacking a [release archive](https://github.com/flexdinesh/zero/releases)
+manually skips registration, so `zero .` may open a browser.
+
+**macOS** installs `Zero.app` in `/Applications` or `~/Applications`.
+The preview app isn't notarized. The installer signs it locally or preserves
+an existing certificate signature, then verifies it. No Apple account is required.
+
+If the system WebKit has trouble displaying a project, run `zero browser .`.
+For folder permissions, links and notifications, see [Usage](/docs/usage#open-and-stop-serving-folders).
+
+### Install script
+
+The scripts are the supported installers. If you unpack a
+[release archive](https://github.com/flexdinesh/zero/releases) yourself,
+use an empty destination. The installer leaves unmanaged copies alone.
 
 ### Command name collisions
 
-The canonical command is `zero`. Before changing either component, the
-installer checks for unrelated executables on `PATH` and occupied
-installation paths, including files, directories, and dangling symlinks. It
-also checks the desktop app and launcher destinations.
-
-If `zero` collides and `zero-cli` is available, the installer asks through your
-terminal whether to use `zero-cli`. The default is No. Declining, reaching EOF,
-having no terminal, or an occupied `zero-cli` stops installation without
-changing either component. For unattended installs, or to choose another name,
-pass `--name` explicitly:
+If `zero` is taken, the installer offers `zero-cli` when available. Unless
+you accept in a terminal, installation stops before either component changes.
+For unattended installs, choose an unused command explicitly.
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/flexdinesh/zero/main/scripts/install.sh | sh -s -- --name my-zero
-# CLI only, with the same name selection
-curl -fsSL https://raw.githubusercontent.com/flexdinesh/zero/main/scripts/install.sh | sh -s -- --cli-only --name my-zero
 ```
 
-Choose an unused executable basename. `--name` never authorizes overwriting
-unrelated files or commands. The installer cannot see aliases or functions in
-your parent shell; check those yourself when choosing a name.
+Combine `--cli-only --name my-zero` for the CLI alone. Check shell aliases
+and functions yourself. The installer checks executables and destinations
+and refuses to overwrite unrelated files, directories or dangling symlinks.
+Substitute your command for `zero` throughout these guides. The app, links
+and data paths keep their names.
 
-Examples use `zero`; substitute `zero-cli` or your chosen command. The choice
-changes only the exposed CLI filename. The desktop app stays Zero
-(`Zero.app`, `zero-app` on Linux), its bundled CLI stays `zero`, and protocols (`zero://`,
-`zero-app://`) and Zero's configuration and data paths keep their canonical
-names.
+## Run
 
-### Updates and existing installs
-
-```bash
-zero update
+```sh
+zero .           # Open this folder in the desktop app
+zero browser .   # Always use a browser
+zero --help      # List options
 ```
 
-`zero update` runs the latest release's install script again, updating the CLI
-and, when the installer put it there, the desktop app; `zero update --cli-only`
-updates the CLI alone and `zero update --check` only reports. Installs the script
-did not make (built from source, or copied by hand) print how to update instead.
-Interactive commands print a one-line notice when a newer release is out; they
-check at most once a day in the background. Set `ZERO_NO_UPDATE_CHECK=1` to hide
-it. The installer verifies every download against the release's
-`checksums.txt`.
+You can also choose **File › Open Folder…** in the app. With no desktop app, `zero .` uses the first free port from 7971 through
+7980 on a computer with a display. Press **Cmd/Ctrl+P** to find a file or
+**Cmd/Ctrl+Shift+G** to review changes. See [Usage](/docs/usage) for projects
+and ports or [Explorer](/docs/explorer) for shortcuts.
 
-Quit the desktop app before updating, or rerun the install script yourself; it
-stops while the app runs. A running Zero daemon keeps serving the version that started it, so
-the script stops it once the update is installed; the next `zero` starts the
-new one. The installer remembers the chosen CLI name across updates, so no
-collision prompt is needed for an installer-owned command. A successful install with a different `--name`
-retires the previous owned command. Managed paths and content fingerprints
-are recorded in Zero's configuration directory; modified or unrelated paths
-are left alone and reported.
+## Updates and existing installs
 
-Existing `srcz` installs and data stay untouched and can coexist with Zero.
-Zero starts fresh: settings, tabs, saved roots, connections, identity, and
-walkthroughs are not migrated. Old connection strings do not carry across.
+Quit the app before updating. Choose the command you need.
 
-### Run Zero Dev alongside Zero
+```sh
+zero update --check     # Report available updates
+zero update             # Update installer-managed CLI and app
+zero update --cli-only  # Update only the CLI
+```
 
-To try the latest `main`, install Zero Dev on a machine with Git, mise, and jq:
+The installer verifies downloads against `checksums.txt`, keeps your command
+name and stops the old daemon after installation. Start Zero again to use
+the new version. Reinstalling with another `--name` retires the previous
+managed command. Modified files stay in place. Manual builds print update
+instructions.
+
+Interactive commands check daily in the background. Set
+`ZERO_NO_UPDATE_CHECK=1` to suppress notices. Existing `srcz` installs stay
+separate. Settings, projects and connection strings don't transfer.
+
+## Run Zero Dev alongside Zero
+
+With Git, mise and jq installed, build the latest `main` locally.
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/flexdinesh/zero/main/scripts/install-dev.sh | sh
 zero-dev .
 ```
 
-The script builds the CLI and desktop app locally. Zero Dev has an amber icon
-with a DEV band and opens `zero-dev://` links. It starts with its own settings,
-saved roots, credentials, feedback, and daemon. Your existing Zero installation
-keeps its data, including data from earlier dev builds installed as Zero.
-Use `zero-dev feedback show` for reviews in Zero Dev. To follow a particular
-branch or install a commit, see the
-[development guide](https://github.com/flexdinesh/zero/blob/main/docs/development.md#install-a-branch-or-commit).
+Look for the amber DEV icon. Zero Dev uses `zero-dev://` links and keeps its
+own daemon, settings, folders, credentials and feedback. Use `zero-dev feedback show`
+for its reviews. See [install a branch or commit](https://github.com/flexdinesh/zero/blob/main/docs/development.md#install-a-branch-or-commit)
+to try a specific revision.
 
-### Uninstall
+## Uninstall
+
+Quit Zero and run `zero daemon stop` before removing the stable installation.
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/flexdinesh/zero/main/scripts/uninstall.sh | sh
 ```
 
-It remembers the installed CLI name and removes only installer-owned paths
-whose fingerprints still match, including the desktop app. Modified or
-unrelated paths are retained and reported. It keeps user data and leaves
-existing `srcz` installs and data untouched. Remove unmanaged copies with the
-tool that installed them. To remove Zero Dev, pass `--dev`:
+For Zero Dev, quit the app and run `zero-dev daemon stop` first.
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/flexdinesh/zero/main/scripts/uninstall.sh | sh -s -- --dev
 ```
 
-## Run
+The script removes only unchanged files it installed. It keeps user data and
+reports modified paths. Remove manual installs with the tool that installed them.
 
-Serve the current directory:
-
-```sh
-zero .
-```
-
-With the [desktop app](/docs/desktop) installed, Zero opens the directory in it.
-Otherwise it opens the browser UI on the first free port from `7971` through
-`7980`; `zero browser .` always does. See [Usage](/docs/usage) for directories,
-scope, and ports, and
-[Browsing](/docs/browsing) for the UI.
-
-See all options:
-
-```sh
-zero --help
-```
+Page state lives in
+`~/.local/share/zero-app/` on Linux or
+`~/Library/WebKit/io.github.flexdinesh.zero.desktop` on macOS.
+Saved folders remain in `zero/roots.json` under `~/.config` or
+`~/Library/Application Support`.

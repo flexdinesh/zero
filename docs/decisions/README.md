@@ -206,3 +206,4 @@ rewriting history; update `Status` on the old record.
 | [0205](0205-launch-link-is-the-first-window.md) | A launch link is the first window | Accepted; extends 0098, 0128, 0152 |
 | [0206](0206-scan-budget-and-unread-folders.md) | Scan to a budget; show every folder, read the rest on demand | Accepted; supersedes 0060's depth scope and 0194's Scan files prompt; extends 0050, 0145, 0192, 0196 |
 | [0207](0207-zero-dev-amber-icon.md) | Zero Dev icon is amber with a DEV band | Accepted; supersedes 0199's launcher icon |
+| [0208](0208-guide-demos.md) | Task demos and consolidated guides | Accepted, extends 0141, 0142, 0144 and 0164 |

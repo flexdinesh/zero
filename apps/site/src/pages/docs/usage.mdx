@@ -2,234 +2,202 @@
 showAskAi: false
 ---
 
+import { GuideDemo } from '../../docs/GuideDemo'
+
 # Usage
+
+<GuideDemo name="usage" />
+
+Choose which folders Zero serves and how to open them.
 
 ## Directories
 
-Open the current directory:
-
-```sh
-zero .
-```
-
-Or another directory:
+Run `zero .` in your project, then press **Cmd/Ctrl+O** to switch projects
+or **Cmd/Ctrl+P** to find a file.
 
 ```sh
 zero path/to/markdown
-```
-
-A path is never implied: `zero` on its own opens the desktop app on the
-folders it already serves and lets you choose or open one there, so it never
-scans a large folder such as your home folder by accident. `zero browser`
-needs a path.
-
-With the [desktop app](/docs/desktop) installed, `zero [path]` opens the
-directory in it and exits. Without it, or with `--host` or `--port`, it serves
-in a browser, as `zero browser [path]` does. On a machine without a UI (an
-SSH session, or Linux without a display) it tells you to run
-`zero [path] --remote`, which prints a `zero connect` command to run on your
-computer ([Remote hosts](/docs/remote)).
-
-`zero browser [path]` always serves in a browser and takes the same flags.
-Subcommand names take precedence over directories, so open a directory named
-`browser`, `walkthrough`, or `daemon` as `zero ./browser`,
-`zero ./walkthrough`, or `zero ./daemon`.
-
-Serve several directories with a repeatable `--path` (a positional path is
-shorthand for one); overlapping directories fail before starting:
-
-```sh
 zero --path ~/work --path ~/personal
+zero browser .
 ```
 
-## Projects and worktrees
+Repeat `--path` for separate folders. Overlapping paths fail. Prefix a
+directory named like a command with `./`, as in `zero ./browser`.
 
-Zero looks for git repositories (including linked worktrees) up to
-`--scan-depth` folders deep in each directory (default `10`; `0` checks only
-the served directories) and lists them in the project picker (Cmd/Ctrl+O). It
-stops descending at a repository and skips hidden, `node_modules`, and
-`vendor` folders. Only
-one project is read at a time, and every switch reads it from disk. Each switch
-restores that project's tabs and expanded folders, including after reloads.
-A project's file tree reads up to 50,000 files and folders, nearest first;
-see [Files](#files).
-
-Broad folders are not loaded by default: `/`, your home folder and its
-`Library`, `/home`, `/Users`, `/root`, `/Volumes`, `/mnt`, `/media`,
-`/run/media`, `/usr`, `/opt`, `/var`, `/etc`, `/System`, `/Library`, and
-`/Applications`. Opening one serves it until the daemon stops but never saves
-it, and a saved one is not served again. Zero looks for repositories only one
-folder deep inside it unless you pass `--scan-depth`. Opened as a project, it
-lists only its top level; each folder is scanned when you open it, and **Scan
-all** scans everything.
-
-A repository opens whole: its own folders cannot be opened as projects, and
-Open folder never descends into a repository. A repository with
-worktrees is one picker entry that opens the last-used worktree; press → (or
-click its arrow) to choose a worktree by branch. Worktrees of a served
-repository open wherever they live, even outside the served directories.
-Repositories are named after their `origin` remote, else their folder. The
-explorer header shows the repository and branch; when the repository has
-worktrees, click the branch to switch. Linked worktrees get a colored fork icon.
-
-## Open and stop serving folders
-
-With `zero [path]`, the desktop app, or `--remote`, **Open folder…** in the
-project picker (type `/`), on Welcome, or in the desktop app's **File** menu
-browses the serving machine's folders from your home folder and serves the one
-you open. Folders starting with `.` show once you type a `.`. Folders zero
-cannot read are marked, and opening one explains why instead of serving it.
-Hover a served folder in the picker and choose **Stop serving** to remove it;
-the page then asks which project to open. A served folder that has disappeared is dropped
-the next time the daemon starts.
-
-`zero browser` serves the directories it was given: its Open folder only
-browses inside them.
-
-## Welcome
-
-A project that opens with no tabs to restore shows the Welcome tab: shortcuts
-to open a project, find a file, and run a command; the project's branch,
-uncommitted changes, and walkthroughs; every served project (when there is
-more than one) with a filter and each repository's worktrees; and a short
-guide in which every entry runs what it describes. Click **Zero** in the
-status bar, or run **Help › Welcome** from the command palette, to open it
-again. Turn it off with **Workbench › Show Welcome on Startup** in Settings.
+`zero` alone opens the [desktop app](/docs/getting-started#desktop-app) without adding a folder.
+With a path, Zero opens the app when available and falls back to a browser.
+Run `zero . --no-open` to print the app link without opening a window.
+`zero browser` requires a path or [repository](#open-by-repository).
+Over SSH or on Linux without a display, bare `zero` prints advice and exits
+without opening a port. Use [`zero . --remote`](/docs/remote) there.
 
 ## Choose a project
 
-Every link `zero` prints or opens names its project. A link without one, such
-as the desktop app opened on its own, `zero` without a path, or the string
-`zero remote status` prints, shows **Choose a project**, even when only one
-project is served (serving no folder shows the empty workspace): every served project under a filter, with the one you last opened
-there marked **Last opened**. Enter opens it, or the first match once you
-type; nothing loads until you pick.
+When a link omits the project, type to filter **Choose a project** and press
+Enter. With no filter, Enter opens **Last opened** when available. Each
+project restores its tabs and expanded folders.
 
-With no tab open, the document area names what the current sidebar view
-offers: a file to choose, a search to run, changes to review, or a
-walkthrough to start.
+## Welcome
+
+With no tabs to restore, **Welcome** shows your branch, changes, walkthroughs
+and shortcuts. Click **Zero** in the status bar or run **Help › Welcome** to
+return. Disable **Workbench › Show Welcome on Startup** in Settings to skip it.
+
+## Projects and worktrees
+
+The picker groups worktrees under their repository. Press Right on a
+repository to choose a branch or open it directly for the last-used worktree.
+Click the branch in Explorer to switch. A repository opens whole, including
+access to linked worktrees outside the served folders.
+
+Zero looks for repositories up to 10 folders deep. Set `--scan-depth N` to
+change that, or `0` to check only the folders you serve. Discovery stops at
+a repository and skips hidden folders, `node_modules` and `vendor`.
+
+For broad folders, Zero looks only one level down unless you set
+`--scan-depth`. Explorer initially lists the top level. The daemon forgets
+these folders when it stops. This applies to your home folder, `~/Library`,
+`/`, `/home`, `/Users`, `/root`, `/Volumes`, `/mnt`, `/media`, `/run/media`,
+`/usr`, `/opt`, `/var`, `/etc`, `/System`, `/Library` and `/Applications`.
+
+## Open and stop serving folders
+
+Type `/` in the project picker or choose **Open folder…** on Welcome. In a
+desktop or remote window you browse the serving machine, starting at its home
+folder. Type `.` to show hidden folders. Select a blocked folder to learn why
+Zero can't read it. `zero browser` stays inside the folders you supplied.
+
+Hover a served folder in the picker and choose **Stop serving** to remove it.
+The daemon drops missing folders on restart.
+
+On macOS, if Downloads or Documents is blocked, choose **Open Privacy Settings**.
+Under **Privacy & Security › Full Disk Access**, check the daemon binary named
+in the error. It's the process that reads your files.
 
 ## Open by repository
 
-A repository also has an identity that is the same on every machine: its
-`upstream` remote, else `origin`, else its only remote, written as
-`host/owner/repo` in lowercase (`github.com/flexdinesh/zero`). The picker
-shows it on each repository and the filter matches it. A repository without
-a remote, and a folder, have none.
+Open a checkout once by path. Then use its identity or remote URL to find
+it among the folders the daemon serves.
 
 ```sh
 zero --repo github.com/flexdinesh/zero
 zero --repo git@github.com:flexdinesh/zero.git
 ```
 
-`--repo` takes an identity or a remote URL instead of a path and opens that
-repository's checkout among the folders the daemon already serves. It never
-looks elsewhere: open a checkout once with `zero <path>` and `--repo` finds
-it from then on. With several checkouts (clones or worktrees), the page asks
-which; with none, it says so and lists every project. `zero browser --repo`,
-`--remote`, and `--tailscale` need a running daemon that serves exactly one
-checkout. `zero <path>` and `zero .` are unchanged.
+Zero uses `upstream`, then `origin`, then a sole remote. The picker matches
+the lowercase `host/owner/repo` identity. SSH host aliases stay literal.
+With several matches, choose a checkout. With none, open it by path.
+Browser, `--remote` and `--tailscale` modes require exactly one matching
+checkout on a running daemon when using `--repo`.
 
-Links can name a repository with `?repo=<identity>` beside or instead of
-`?project=<path>`. The path opens when this machine serves it as that
-repository (or as a folder); otherwise the identity finds the checkout, so a
-link made on one machine opens the same file on another whose folders are
-laid out differently. The links `zero` prints for a repository (browser,
-`--web`, Tailscale, desktop, and walkthrough links) and a walkthrough step's
-Copy for Agent link carry both. Remotes are compared as written: an SSH host alias from
-`~/.ssh/config` is not resolved.
+Links can include `?repo=<identity>` with or without `project=<path>`.
+If the path doesn't match on another machine, Zero looks up the repository
+there.
+
+### Desktop links
+
+| Link | Opens |
+| --- | --- |
+| `zero://local/?project=/abs/path` | A served project. Omit `project` to choose one. |
+| `zero://local/view?…` | A browser route with the same file, review or walkthrough parameters |
+| `zero://r-<id>/…` | A host saved with `zero connect` |
+| `zero://s-<id>/…` | A container saved with `zero attach` |
+
+Links never add folders or carry connection secrets. If
+[`?repo=github.com/owner/repo`](#open-by-repository) finds no checkout
+on this server, **Open in …** offers local checkouts and those in other open
+connections. Viewed marks follow the repository across local and remote
+windows. Container windows skip both features.
+
+## Files
+
+Explorer lists empty folders and scans the nearest folders first, finishing
+the current folder after about 50,000 entries. Open a folder marked `…` to
+scan it. `--depth N` caps the initial scan depth (unlimited by default).
+You can still open deeper files by link, walkthrough or feedback thread.
+
+- **Scan all** lifts the entry limit within the configured depth. Your
+  browser remembers it per project. Searching a large project can download a lot of text.
+- Git-ignored folders wait until you open them, even after **Scan all**.
+  Content search skips ignored files. Go to File and the filename filter
+  cover scanned files.
+- Explorer skips symlinks, `.git`, `node_modules` and `vendor`. Source Control
+  covers the whole checkout independently of Explorer.
+
+See [Explorer](/docs/explorer#explorer-and-tabs) for filters and
+[Editing](/docs/explorer#editing) for save limits. Use `zero . --read-only` to block saves.
 
 ## Host and port
 
-Without `--port`, Zero uses the first free port from `7971` through `7980`.
-Use `--host` to bind a specific IP address or `--port` to select an exact port.
-
-Setting either one always serves in a browser. For parallel agent sessions or
-worktrees, use a different port for each server, or let the OS select an
-available port:
+For local projects, `--host` or `--port` selects browser mode. Use the
+printed URL. `--no-open` skips launching the browser.
 
 ```sh
 zero . --port 8123 --no-open
 zero . --port 0 --no-open
 ```
 
-Use the URL printed at startup. Each server serves its own roots and stops
-independently. An occupied explicit port fails without stopping another server.
-Open Zero by `localhost` or an IP address; other hostnames are refused, so
-websites cannot reach it through DNS rebinding. A `--host` other than loopback
-serves plain http with no authentication, so that server never saves edits
-([Editing](/docs/editing)).
-If the range is full, Zero can stop all verified instances after confirmation.
+Zero tries ports 7971 through 7980 by default. If all are busy, it can stop
+verified instances after confirmation. An explicit busy port fails. Use
+`--port 0` for an OS-assigned port. Each server stops independently.
 
-## Files
+**Warning**
 
-Every file in a project is served, whatever its type. `.git`,
-`node_modules`, and `vendor` folders are always skipped, and `.git` files are
-always hidden.
-
-The Explorer shows every folder, even empty ones. To stay fast, Zero scans a
-project nearest folders first and stops after 50,000 files and folders; the
-folders it did not reach show a `…` and are scanned when you open them.
-Gitignored folders are always scanned only when opened. When folders are not
-scanned, Search, Go to File, the filename filter, and the status bar say so
-and offer **Scan all**, which scans the rest of the project (gitignored
-folders still wait to be opened) and is remembered in this browser. A file in
-a folder that was not scanned still opens from a link, a walkthrough, or a
-feedback thread. `--depth N` caps how many folders deep the scan reads
-(default: no limit); deeper folders are scanned when opened.
-
-The explorer's filename filter (the funnel in its header) accepts
-comma-separated glob patterns in Go `path.Match` syntax (`*`, `?`, `[...]`),
-matched case-insensitively against each file's base name. It only changes tree
-visibility, preserving open documents. Go to File (Cmd/Ctrl+P) covers every
-file in the tree, and global content search every served text file, regardless
-of the tree filter. Markdown image dependencies remain available within the
-served root. Source Control lists and diffs every change and commit in the
-repository checkout, regardless of what the tree scanned and skipped folders.
-
-Any served text file can be edited and saved unless the folder was opened with
-`--read-only`; see [Editing](/docs/editing).
+Binding `--host` to a network IP exposes files over plain HTTP
+without authentication. Zero disables saves there. Use `localhost` or an IP
+address to open a browser server. Other hostnames are refused.
 
 ## Daemon
 
-`zero daemon` is plumbing for the [desktop app](/docs/desktop): one long-lived
-Zero per user, reachable only through a private Unix socket (macOS and
-Linux), whose directories are added while it runs and remembered across
-restarts. Clients start it on demand; it stops after 30 minutes without
-requests. To check on it or stop it:
+The desktop app starts a private daemon per user and installation. It
+remembers served folders and stops after 30 minutes without requests.
 
 ```sh
 zero daemon status
+zero daemon ensure
 zero daemon stop
 ```
 
-`zero daemon ensure` starts it unless it is running; `--json` prints status
-as JSON.
+`ensure` starts the daemon if needed. Add `--json` to `status` or `ensure`
+for machine-readable output.
+
+## Notifications
+
+Choose alerts under **Settings › Notifications**. Click an alert to open its
+project. A feedback alert opens the branch's Feedback view.
+
+| Setting | Default | Trigger |
+| --- | --- | --- |
+| New Commits | On | A new commit on the project's branch |
+| Branch Switches | On | A checkout changes branch |
+| File Edits | Off | Edits pause for 10 seconds in the window's current project |
+| Walkthroughs | On | A walkthrough is published or updated |
+| Feedback Replies | On | An agent replies or starts a thread |
+
+Other than File Edits, alerts cover up to 16 projects opened in the window.
+Already modified files don't trigger repeat edit alerts. Zero suppresses
+alerts for the focused project and limits each kind to one per project every
+30 seconds. Closing the window ends alerts. Check Settings for notification
+service or macOS permission warnings.
 
 ## Logs and problem reports
 
-The daemon keeps a log, `daemon.log`, in `~/.local/state/zero/logs` on Linux
-(`$XDG_STATE_HOME/zero/logs` when set) and `~/Library/Logs/zero` on macOS. It
-records startup, failed requests, language server failures, and the stop
-reason, never file contents. Each log stays under 10 MiB. Set `ZERO_LOG=debug`
-to also log every request; the daemon reads it when it starts.
+Choose **Help › Open Logs Folder** for `desktop.log` and `daemon.log`.
+Problem reports include desktop logs only in a local window.
 
-**Help: Report a Problem…** in the command palette (also on Welcome and in the
-status bar's error panel) shows a report of your build, system, recent log
-lines, and this window's recent errors. Your home directory and connection
-tokens are hidden; read the report before you share it. **Copy report** copies
-it, and **Open GitHub issue** starts an issue with the system details. Nothing
-is sent until you paste it.
+Find `daemon.log` in `~/Library/Logs/zero` on macOS or
+`~/.local/state/zero/logs` on Linux (`$XDG_STATE_HOME/zero/logs` when set).
+Set `ZERO_LOG=debug` before starting the daemon to log every request.
+
+Run **Help › Report a Problem…** from the command palette. Review system
+details, recent errors and logs before sharing, even with home paths and
+tokens hidden. Choose **Copy report**, then **Open GitHub issue** and
+paste the report when ready.
 
 ## Update
 
-```bash
-zero update
-zero update --check
-```
-
-Updates an install script install to the latest release; see
-[updates](/docs/getting-started#updates-and-existing-installs).
+Use `zero update --check` to check the release and `zero update` to
+[update an existing install](/docs/getting-started#updates-and-existing-installs).
 
 ## All options
 
@@ -238,6 +206,5 @@ zero --help
 zero daemon run --help
 ```
 
-`zero daemon` subcommands take `--socket` to use another socket path;
-`run` and `ensure` also take `--depth`, `--scan-depth`, and `--idle-exit`
-(`0` never stops).
+Daemon commands accept `--socket`. Both `run` and `ensure` accept `--depth`,
+`--scan-depth` and `--idle-exit` (`0` disables idle shutdown).

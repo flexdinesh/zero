@@ -47,14 +47,14 @@ YAML format on demand, and everything else opens as highlighted source. Wrap
 long lines in the current tab or by default. Search names and content, find
 within a file or review with Cmd/Ctrl+F, and go to definition through your
 language servers.
-[Browsing →](https://zero.hoplabs.dev/docs/browsing/)
+[Explorer →](https://zero.hoplabs.dev/docs/explorer/)
 
 ### Review like a pull request
 
 Uncommitted work, commits, branches against any base, and commit ranges in one
 stacked diff, with line counts and Viewed marks. Inline blame, file history,
 and commit search. Changes refresh live while an agent works.
-[Source Control →](https://zero.hoplabs.dev/docs/browsing/#source-control)
+[Source Control →](https://zero.hoplabs.dev/docs/explorer/#source-control)
 
 ### Agents walk you through their changes
 

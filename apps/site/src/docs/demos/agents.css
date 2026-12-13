@@ -1,0 +1,324 @@
+/* Both guides keep the document at reading size. The compact sidebar
+   slides over it for the prompt, then gives the document the full width. */
+.zguide-agent .zs-window {
+  position: absolute;
+  top: 24px;
+  left: 24px;
+  width: 672px;
+  height: 500px;
+}
+
+.zguide-agent .zs-side {
+  width: 226px;
+  font: 13px/1.45 var(--l-ui);
+}
+
+.zguide-agent .ss-row {
+  --ss-row-title: 12.5px;
+  --ss-row-subtitle: 11.5px;
+  font-family: var(--l-ui);
+}
+
+.zguide-agent .ss-row__subtitle {
+  color: var(--l-muted);
+}
+
+.zguide-agent .ss-row__lead {
+  gap: 8px;
+  color: var(--l-muted);
+}
+
+.zguide-agent .ss-row[data-selected] {
+  background: var(--l-accent-subtle);
+  box-shadow: inset 2px 0 var(--l-accent);
+}
+
+.zguide-agent .zga-head,
+.zguide-agent .zga-controls,
+.zguide-agent .zga-actions,
+.zguide-agent .zga-marker,
+.zguide-agent .zga-thread .zga-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.zguide-agent .zga-head {
+  height: 32px;
+  padding: 0 12px;
+  font-weight: 650;
+  border-bottom: 1px solid var(--l-border);
+}
+
+.zguide-agent .zga-head > :first-child,
+.zguide-agent .zga-controls > :nth-child(4) {
+  margin-left: auto;
+}
+
+.zguide-agent :is(.zs-side, .zga-controls, .zga-icon, .zga-thread, .zga-marker) svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  color: var(--l-muted);
+}
+
+.zguide-agent .zga-icon {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  transition: background 150ms ease, opacity 180ms ease;
+}
+
+.zguide-agent .zga-icon[data-disabled] {
+  opacity: 0.4;
+}
+
+.zguide-agent .zga-icon[data-hover] {
+  background: var(--ss-ink-3);
+}
+
+.zguide-agent .zga-icon[data-hover] svg,
+.zguide-agent .zga-marker svg {
+  color: var(--l-accent);
+}
+
+.zguide-agent .zga-setup {
+  padding: 6px 0;
+}
+
+.zguide-agent .zga-setup .ss-row__lead {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--l-surface-2);
+  font-size: 11px;
+}
+
+.zguide-agent .zga-setup .ss-button {
+  margin: 0 0 6px 42px;
+  box-shadow: inset 0 0 0 1px var(--l-border);
+}
+
+.zguide-agent .zga-setup .ss-button svg {
+  color: var(--l-accent);
+}
+
+.zguide-agent .zga-waiting,
+.zguide-agent .zga-notice {
+  padding: 10px 12px;
+  font-size: 12px;
+  color: var(--l-text-2);
+}
+
+.zguide-agent .zga-notice {
+  background: var(--l-add);
+}
+
+.zguide-agent .zga-new {
+  margin: 6px 8px;
+}
+
+.zguide-agent .zs-line {
+  font-size: 12px;
+  transition: background-color 280ms ease, opacity 280ms ease;
+}
+
+.zguide-agent .zs-lines[data-reading] .zs-src:not([data-highlight]) {
+  opacity: 0.55;
+}
+
+.zguide-agent .zga-cover,
+.zguide-agent .zga-panel,
+.zguide-agent .zga-thread {
+  font: 13.5px/1.45 var(--l-sans);
+  color: var(--l-text);
+}
+
+.zguide-agent .zga-cover {
+  padding: 20px;
+  min-height: 300px;
+}
+
+.zguide-agent .zga-title {
+  margin: 4px 0;
+  font-size: 20px;
+  font-weight: 650;
+}
+
+.zguide-agent .zga-cover .ss-button {
+  margin: 14px 0;
+}
+
+.zguide-agent .ss-button[data-variant='primary'] {
+  color: var(--l-on-accent);
+}
+
+.zguide-agent .zga-panel {
+  padding: 10px 14px 12px;
+  background: var(--l-surface-2);
+  border-bottom: 1px solid var(--l-border);
+}
+
+.zguide-agent .zga-controls {
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.zguide-agent .zga-meta,
+.zguide-agent .zga-author {
+  color: var(--l-muted);
+  font: 11px/1.45 var(--l-mono);
+}
+
+.zguide-agent .zga-progress {
+  display: flex;
+  gap: 3px;
+  margin: 6px 0 8px;
+}
+
+.zguide-agent .zga-progress span {
+  height: 2px;
+  flex: 1;
+  background: var(--l-border);
+  transition: background 280ms ease;
+}
+
+.zguide-agent .zga-progress span[data-current] {
+  background: var(--l-accent);
+}
+
+.zguide-agent .zga-marker {
+  padding: 3px 12px;
+  font: 11px/16px var(--l-ui);
+  color: var(--l-text-2);
+  background: var(--l-surface-2);
+  border-block: 1px solid var(--l-border);
+}
+
+.zguide-agent .zga-thread {
+  margin: 6px 16px 6px 40px;
+  padding: 10px 12px;
+  border: 1px solid var(--l-border);
+  box-shadow: inset 2px 0 var(--l-accent);
+}
+
+.zguide-agent .zga-author {
+  margin-top: 6px;
+  color: var(--l-text-2);
+}
+
+.zguide-agent .zga-replier {
+  color: var(--l-accent);
+}
+
+.zguide-agent .zga-actions {
+  justify-content: flex-end;
+  padding-top: 8px;
+}
+
+.zguide-agent .ss-draft {
+  --ss-draft-pad-y: 5px;
+  --ss-draft-pad-x: 8px;
+}
+
+/* The prompt goes to an agent outside Zero. */
+.zguide-agent .zga-agent {
+  position: absolute;
+  right: 44px;
+  bottom: 32px;
+  width: 368px;
+  height: 158px;
+  z-index: 4;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(24px);
+  transition: transform 400ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease;
+}
+
+.zguide-agent .zga-agent[data-show] {
+  opacity: 1;
+  transform: none;
+}
+
+.zguide-agent .zga-agent .ss-term {
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.zguide-agent .zga-command {
+  margin-top: 8px;
+}
+
+.zguide-agent .ss-stage[data-layout='compact'] {
+  & .zs-window {
+    top: 12px;
+    left: 12px;
+    width: 334px;
+  }
+
+  & .zs-workspace {
+    position: relative;
+    overflow: hidden;
+  }
+
+  & .zs-activity {
+    display: none;
+  }
+
+  & .zs-side {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    z-index: 2;
+    border: 0;
+    transform: translateX(-100%);
+    transition: transform 350ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  & .zs-window[data-sidebar] .zs-side {
+    transform: none;
+  }
+
+  & .zs-src {
+    grid-template-columns: 32px minmax(0, 1fr);
+    height: 20px;
+    line-height: 20px;
+  }
+
+  & .zs-code {
+    padding-left: 8px;
+  }
+
+  & .zga-controls {
+    gap: 5px;
+  }
+
+  & .zga-cover {
+    padding: 12px;
+  }
+
+  & .zga-cover .ss-button {
+    margin: 8px 0;
+  }
+
+  & .zga-panel {
+    padding: 6px 10px 8px;
+    font-size: 13px;
+  }
+
+  & .zga-thread {
+    margin: 5px 10px;
+    padding: 8px 10px;
+    font-size: 13px;
+  }
+
+  & .zga-agent {
+    width: 310px;
+    right: 24px;
+    bottom: 24px;
+    height: 148px;
+  }
+}

@@ -21,11 +21,8 @@ export default defineConfig({
     {
       text: 'Guides',
       items: [
-        { text: 'Desktop app', link: '/docs/desktop' },
         { text: 'Remote hosts', link: '/docs/remote' },
-        { text: 'Browsing', link: '/docs/browsing' },
-        { text: 'Editing', link: '/docs/editing' },
-        { text: 'Code navigation', link: '/docs/code-navigation' },
+        { text: 'Explorer', link: '/docs/explorer' },
         { text: 'Walkthroughs', link: '/docs/walkthroughs' },
         { text: 'Review feedback', link: '/docs/feedback' },
         { text: 'MCP server', link: '/docs/mcp' },

@@ -122,7 +122,7 @@ func open(ctx context.Context, url, goos string, run runner) error {
 
 const (
 	releasesURL = "https://github.com/flexdinesh/zero/releases"
-	docsURL     = "https://github.com/flexdinesh/zero/blob/main/apps/site/src/pages/docs/desktop.mdx"
+	docsURL     = "https://github.com/flexdinesh/zero/blob/main/apps/site/src/pages/docs/getting-started.mdx#desktop-app"
 	// installScript installs the CLI and the app from the latest release
 	// (decision 0101).
 	installScript = "curl -fsSL https://raw.githubusercontent.com/flexdinesh/zero/main/scripts/install.sh | sh"

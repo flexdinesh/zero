@@ -2,87 +2,72 @@
 showAskAi: false
 ---
 
+import { GuideDemo } from '../../docs/GuideDemo'
+
 # MCP server
 
-`zero mcp` gives agents Zero's review feedback and walkthrough tools over the
-[Model Context Protocol](https://modelcontextprotocol.io). The agent starts it
-itself and talks to it on standard input and output; there is no port and
-nothing to keep running. Like `zero feedback` and `zero walkthrough`, it works
-on Zero's store directly, so no Zero window or server needs to be open, and any
-open window updates within a second.
+<GuideDemo name="mcp" />
 
-Agents with a shell can use the CLI and the
-[skills](https://github.com/flexdinesh/zero/tree/main/skills) instead; the MCP
-server is for agents without a shell, and for agents that should see
-screenshots as images and the walkthrough format as a schema.
+Connect an agent to Zero over the [Model Context Protocol](https://modelcontextprotocol.io)
+to review feedback, see screenshots and publish walkthroughs.
 
 ## Set it up
 
-`zero mcp config` prints the setup with this machine's path to zero:
+1. On the machine serving the project, run the command for your agent.
+2. For Claude Code, run the printed command. For Codex, paste the entry into
+   `~/.codex/config.toml`. For Cursor and other JSON clients, use the
+   `mcpServers` output in their MCP configuration.
+3. Ask “What feedback is open?” The agent calls `feedback_show`.
 
 ```sh
-zero mcp config --agent claude   # a claude mcp add command for Claude Code
-zero mcp config --agent codex    # an entry for ~/.codex/config.toml
-zero mcp config                  # mcpServers JSON: Cursor's mcp.json and most others
+zero mcp config --agent claude
+zero mcp config --agent codex
+zero mcp config
 ```
 
-For Claude Code, run the command it prints. For other agents, paste the output
-into the agent's MCP configuration.
+The agent starts `zero mcp` over standard input and output. It needs no
+listening port, running Zero server or open window. Agents with shell access
+can also use the [CLI skills](https://github.com/flexdinesh/zero/tree/main/skills).
 
 ## Where to run it
 
-Run the agent, and so `zero mcp`, on the machine that serves the project:
-that is where the code and its feedback are.
+For `--remote` or `--tailscale`, configure and run the agent on the host
+that holds the files and feedback.
 
-- **This computer.** Use `zero mcp config` as above.
-- **A remote host** (`zero --remote` or `--tailscale`). Run the agent on the
-  host and set up `zero mcp` there. An agent on your own computer would change
-  the wrong copy of the code.
-- **A sandbox** (`zero attach`). An agent inside the container runs
-  `/tmp/.zero/zero mcp`. An agent on the container's host runs it through
-  Docker:
+Inside a sandbox, use `/tmp/.zero/zero mcp`. For an agent on the Docker host,
+generate a configuration that runs it through `docker exec -i`.
 
-  ```sh
-  zero mcp config --container my-sandbox
-  ```
+```sh
+zero mcp config --container my-sandbox
+```
 
-  which starts `docker exec -i my-sandbox /tmp/.zero/zero mcp`. Zero installs
-  itself in the container again on every attach, so the container must be
-  running and attached.
+Keep the container running and attached with [`zero attach`](/docs/remote#containers).
 
 ## Projects
 
-Every tool takes an optional `project`: the repository or worktree root, as an
-absolute path. Without it, a tool uses `zero mcp --project DIR` when the server
-was started with one, else the repository of the directory the agent started
-the server in. Most coding agents start servers in the open workspace; when a
-tool reports that it can't find the project, pass `project`.
+If a tool can't find the project, pass `project` as the absolute repository
+or worktree root. Otherwise it uses `zero mcp --project DIR`, then the
+repository where the agent started the server.
 
 ## Tools
 
-| Tool | What it does |
+| Tool | Action |
 | --- | --- |
-| `feedback_show` | The threads awaiting the agent as Markdown (`all` for every thread), with the feedback as structured data |
-| `feedback_wait` | Wait until threads await the agent, then return them as `feedback_show` does; see below |
-| `feedback_list` | The repository's feedback, one per branch |
-| `feedback_reply` | Reply to a thread as the agent; `status` `resolved`, `wontfix`, or `open`; `attach`, an absolute PNG path on this machine, shows an image such as the fixed region |
-| `feedback_comment` | Start a thread on lines of a working-tree file, or the whole file |
-| `feedback_attachment` | A screenshot thread's or a reply's image as PNG; `crop` returns a thread's region plus a margin |
-| `walkthrough_schema` | The walkthrough JSON Schema |
-| `walkthrough_publish` | Publish a walkthrough; the arguments are the draft. `"open": true` opens it as `zero walkthrough publish` does |
-| `walkthrough_list` | A project's walkthroughs, newest first |
-| `walkthrough_delete` | Delete a walkthrough by id |
+| `feedback_show` | Read awaiting threads as Markdown and structured data. Set `all` for every thread. |
+| `feedback_wait` | Wait for comments and return the same result as `feedback_show`. |
+| `feedback_list` | List feedback by branch. |
+| `feedback_reply` | Reply with optional `status` (`resolved`, `wontfix` or `open`) and `attach` (absolute PNG path on the host). |
+| `feedback_comment` | Comment on lines or an entire working file. |
+| `feedback_attachment` | Get a screenshot or reply PNG. Use `crop` for the selected region plus a margin. |
+| `walkthrough_schema` | Read the draft's JSON Schema. |
+| `walkthrough_publish` | Pass the draft as arguments. Use `"open": true` to request opening it. |
+| `walkthrough_list` | List walkthroughs, newest first. |
+| `walkthrough_delete` | Delete a walkthrough by ID. |
 
-`feedback_wait` takes `feedback_show`'s arguments plus `timeout` and `quiet`,
-in seconds. It returns at once when threads await the agent; otherwise it waits
-for your next comments, then for `quiet` (default 10) without new ones, so a
-review arrives together. It returns after `timeout` (default 50, up to 600):
-most MCP clients end a tool call after 60 seconds, so the default stays under
-that. With nothing new it answers `Nothing yet`, and the agent calls it again.
-Raise `timeout` only if your agent allows longer tool calls.
+`feedback_wait` returns immediately for pending threads. Otherwise it groups
+new comments until `quiet` seconds pass (default 10). On `Nothing yet`,
+call again. The default `timeout` is 50 seconds. Raise it up to 600 only
+if the client allows longer calls.
 
-Rejected requests come back as tool errors that list every problem by field,
-as the CLI prints them. See [Review feedback](/docs/feedback) and
-[Walkthroughs](/docs/walkthroughs) for what the threads and steps mean.
-
-A directory named `mcp` is opened as `zero ./mcp`.
+Tool errors identify invalid fields. See [Review feedback](/docs/feedback)
+and [Walkthroughs](/docs/walkthroughs) for examples.
