@@ -2,96 +2,57 @@
 showAskAi: false
 ---
 
+import { GuideDemo } from '../../docs/GuideDemo'
+
 # Walkthroughs
 
-A walkthrough is an ordered tour of code that an agent writes for you: notes,
-line ranges in files, files at a commit, and diffs, each with Markdown
-narration. Ask an agent to explain a pull request, a branch, or how a feature
-works as a walkthrough; Zero shows it beside the code.
+<GuideDemo name="walkthroughs" />
+
+Ask an agent for a guided tour of a feature or change, with each explanation beside the relevant code.
 
 ## Your first walkthrough
 
-An empty **Walkthroughs** view lists three steps, and the document pane beside
-it shows an example:
-
-1. **Copy the setup prompt.** It teaches your agent how to write a walkthrough
-   and publish it to Zero.
-2. **Paste it into your agent**: Claude Code, Codex, or any coding agent. When
-   the project is served from another machine, the step names it (**Paste it
-   into your agent on devbox**): the code is there, so the agent runs there too.
-3. **Ask what to explain**, such as “Walk me through how login sessions
-   refresh.”
-
-After the copy, the button reads **Copied to clipboard** and the view waits
-for your agent; the walkthrough shows up in the list when it is published.
+1. Open **Walkthroughs** in the activity bar and choose **Copy Prompt**.
+2. Paste it into your agent on the machine named in the prompt.
+3. Add a request such as “Walk me through how login sessions refresh.”
+4. Open the published walkthrough from the list or the agent's link.
 
 ## Following a walkthrough
 
-Open the **Walkthroughs** view (the route icon in the activity bar), or the
-link the agent prints. The badge counts walkthroughs published since you last
-looked, and a dot marks each one you haven't opened yet. Choose one to see its
-steps; **Overview** opens its cover, with the summary and an outline. If you
-stopped partway through, the cover offers **Resume at step N**.
+Choose **Overview** for the outline or **Resume at step N** to pick up where
+you left off. Each step can show a note, selected lines, a commit snapshot
+or a diff. In a review, Zero folds unrelated files.
 
-Each step opens an ordinary tab: the file in Source with the step's lines
-selected, a read-only snapshot at a commit, or a review of uncommitted work, a
-commit, a range, or a branch. Steps share one preview tab, its name in italics:
-the next step replaces it. Double-click it, or choose **Keep Open** from its
-menu, to keep it. In Source the code around the step's lines is dimmed; a
-review opens the step's file and folds the others, in Unified layout. The
-narration sits in one panel above the document, in the same place on every
-step, with a progress line, Previous, Next, and Close; it stays put while
-you scroll the code. A slim “Step N” marker under the step's lines ties the
-code to it. **Collapse** folds the panel to its header, for every step after
-it too; on phones it starts folded.
-
-Steps you have read get a check in the step list, and Zero remembers
-them in this browser. On the last step, **Finish** marks the walkthrough done
-and suggests the next one you haven't opened. Publishing a walkthrough again
-starts its progress over.
-
-To ask your agent about a step, choose **Copy Step for Agent** in the
-narration: it copies the walkthrough, the step, what it points at, and a link,
-ending with “Question: ”.
-
-| Action | Keys |
+| Action | Shortcut or control |
 | --- | --- |
-| Next step (Finish on the last) | Ctrl+Right (Cmd+Right on macOS) |
-| Previous step | Ctrl+Left (Cmd+Left on macOS) |
-| Present | **Present** in the view, or **Walkthrough: Present** in the command palette |
-| Step while presenting | Right or Left, Space or Shift+Space, Page Down or Page Up |
-| Stop presenting | Esc |
+| Next step or Finish | Cmd/Ctrl+Right |
+| Previous step | Cmd/Ctrl+Left |
+| Keep a step's tab | Double-click the italic tab or choose **Keep Open** |
+| Hide the explanation | **Collapse** (the default on phones) |
+| Ask a follow-up | **Copy Step for Agent**, then add your question |
+| Start a presentation | **Present** or **Walkthrough: Present** in the command palette |
+| Navigate while presenting | Right/Left, Space/Shift+Space or Page Down/Page Up |
+| End the presentation | Escape |
 
-Present hides the activity bar, sidebar, tabs, and status bar, sets the
-narration larger, and adds **Stop Presenting** to the panel. On phones the
-panel's **Steps** opens the list.
+The next step replaces the preview tab unless you keep it. During a
+presentation, Zero hides the surrounding controls and enlarges the narration.
+On phones, **Steps** opens the list.
 
-A step can record the start of its first line when it is written. If the code
-changes later, the step says so, showing the line it expected and the line
-there now, instead of guessing where the code moved.
-Steps pinned to a commit never change.
+If a step recorded its first line and that line changes, compare the
+expected text with the current line in the notice. Steps pinned to a
+commit stay fixed.
 
-Walkthroughs live in your user cache (`zero/walkthroughs`), up to 100 per
-project; the least recently updated go first. Delete one from its step list.
-They are per machine and are not shared through git.
+This browser remembers progress. Republishing resets it. Delete a walkthrough
+from its step list. The machine serving the project keeps up to 100 in
+`zero/walkthroughs` in your user cache, evicting the least recently updated
+first. Git doesn't sync them.
 
 ## Writing walkthroughs (for agents)
 
-The quickest start: choose **Copy Prompt** (the message icon in the
-Walkthroughs header, or **Copy prompt** in an empty list), paste it into your
-agent, and finish the last line, “Walk me through: ”, with what to explain. The
-prompt carries this Zero's address, your project's path, the format, and
-how to publish.
-
-Agents publish with the Zero CLI; no running server is needed:
-
-```sh
-zero walkthrough publish walkthrough.json
-```
-
-Examples and copied prompts use the canonical `zero`. If installed as
-`zero-cli` or with `--name NAME`, substitute your chosen command; see
-[installation details](/docs/getting-started#command-name-collisions).
+Save a draft as `walkthrough.json`. Replace the paths, branch and lines in
+this example with real targets. Use the absolute repository or worktree root
+(`git rev-parse --show-toplevel`) or a folder outside a repository.
+Subfolders inside a repository are invalid projects.
 
 ```json
 {
@@ -106,56 +67,47 @@ Examples and copied prompts use the canonical `zero`. If installed as
 }
 ```
 
-Zero checks every path, line, and commit, stores the walkthrough, and prints
-its `id`. An open browser lists it within seconds. `project` is the repository
-or worktree root (`git rev-parse --show-toplevel`) or a folder outside any
-repository; folders inside a repository are rejected. Publishing again with the
-same `id` replaces it. Any mistake exits 1 and names each problem field, such
-as `steps[2].file.lines: end 90 is past the file's last line, 61`.
+Publish on the machine serving the files. The CLI works even when Zero is
+closed. Substitute your [installed command](/docs/getting-started#command-name-collisions)
+if you renamed it.
 
-| Option | Effect |
+```sh
+zero walkthrough schema
+zero walkthrough publish walkthrough.json
+zero walkthrough list
+```
+
+Zero validates paths, lines and commits. Errors name each invalid field and
+exit 1. Success prints an ID. Reuse that `id` to replace a walkthrough.
+To remove one, run `zero walkthrough delete <id>`. Use `--project DIR`
+with `list` or `delete` for another project.
+
+| Publish option | Effect |
 | --- | --- |
-| `-` instead of a file | Read the walkthrough from standard input |
-| `--no-open` | Never open the desktop app or browser |
-| `--json` | Print `{"id", "project", "created", "url", "desktopUrl"}` as one JSON object |
+| `-` instead of a filename | Read JSON from standard input |
+| `--no-open` | Suppress opening even when the draft sets `"open": true` |
+| `--json` | Return `id`, `project`, `created` and available links (`url`, `desktopUrl`) |
 
-When the [desktop app](/docs/desktop) is installed and the daemon serves the
-project, the CLI prints a `zero://` `url` and `"open": true` opens it in the
-app. On a machine serving with `--remote`, it prints a `zero://` link that
-opens on your connected computer (`desktopUrl` in `--json`; see [Remote
-hosts](/docs/remote)). Otherwise, when a running browser server shows the
-project, the CLI prints its web `url`, and `"open": true` opens it in the
-browser (never on a machine without a UI, such as an SSH session). Without one,
-it prints
-how to view the walkthrough: `zero <project>`, then the Walkthroughs view.
-The CLI never starts a server. `zero walkthrough schema` prints the JSON
-Schema. `zero walkthrough list` lists the current repository's walkthroughs
-and `zero walkthrough delete <id>` removes one (`--project DIR` for another).
-Agents without a shell publish with the `walkthrough_publish` tool of the
-[MCP server](/docs/mcp).
+With `"open": true`, Zero can open the [desktop app](/docs/getting-started#desktop-app) or an
+existing browser server on a machine with a display. A [remote host](/docs/remote)
+can print a `zero://` link for the connected computer. Publishing never starts
+a server. If there's no link, run `zero <project>` and open **Walkthroughs**.
 
-Agents can also publish with `POST /api/walkthroughs` on a running zero:
+Agents without a shell can use [`walkthrough_publish`](/docs/mcp). To publish
+over HTTP, use the running server's port.
 
 ```sh
 curl -q -sS -X POST -H 'Content-Type: application/json' \
   --data @walkthrough.json http://localhost:7971/api/walkthroughs
 ```
 
-The response carries the walkthrough's `id` and `url`; `"open": true` also
-opens it in the browser unless Zero runs with `--no-open`.
-`GET /api/walkthrough-schema` returns the JSON Schema, and any mistake comes
-back as a 400 naming each problem field.
+The endpoint accepts local JSON requests and rejects cross-site pages.
+It returns `id` and `url` or HTTP 400 with field errors. Fetch the schema at
+`GET /api/walkthrough-schema`.
 
-Zero ships an agent skill with the full guidance: discovery, targets, and
-how to tell a good story. Install it with the
-[`skills`](https://github.com/vercel-labs/skills) CLI:
+Install the optional [walkthrough skill](https://github.com/flexdinesh/zero/tree/main/skills/zero-walkthrough)
+for guidance on choosing targets and telling the story.
 
 ```sh
 npx skills add flexdinesh/zero --skill zero-walkthrough
 ```
-
-The skill is documentation only; Zero does not install it. Its source is
-[`skills/zero-walkthrough`](https://github.com/flexdinesh/zero/tree/main/skills/zero-walkthrough).
-
-The endpoint accepts JSON only, from any local process; requests from another
-site's pages are refused.

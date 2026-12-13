@@ -54,7 +54,7 @@ function FeatureCopy({ id }: { id: FeatureId }) {
           <pre className="landing-term">
             <span className="landing-prompt">$</span> zero .
           </pre>
-          <DocLink href={links.browsing}>Browsing</DocLink>
+          <DocLink href={links.explorer}>Explorer</DocLink>
         </>
       )
     case 'diffs':

@@ -1,0 +1,268 @@
+---
+showAskAi: false
+---
+
+import { GuideDemo } from '../../docs/GuideDemo'
+
+# Explorer
+
+<GuideDemo name="explorer" />
+
+Press **Cmd/Ctrl+P**, type part of a filename and press Enter. Open a Markdown
+file such as `README.md` and choose **Preview** to read it.
+
+Use **Source** to [edit a file](#editing) or [follow a symbol](#code-navigation).
+Open [Source Control](#source-control) with **Cmd/Ctrl+Shift+G** to review changes.
+
+## Views
+
+**Source** shows the original text. Known languages use syntax highlighting.
+Unknown formats, Fish, INI, Properties and reStructuredText show plain text.
+
+| File | What to try |
+| --- | --- |
+| Markdown | Switch from Source to **Preview**. Zero remembers that choice for the project in this browser tab. |
+| Images | Open in Preview. SVG also offers Source. |
+| Mermaid | Expand a diagram to zoom or pan in Markdown fences or `.mmd` and `.mermaid` previews. |
+| JSON, YAML, HTML, CSS, JavaScript | Choose **Format** for a read-only view. Invalid input stays readable in Source. |
+
+Markdown Preview hides HTML comments and closed YAML (`---`) or TOML (`+++`)
+frontmatter at the start. Code examples keep literal comment syntax.
+
+Format leaves files untouched. YAML keeps comments, aliases, scalar styles
+and multiple documents, though spacing and comment placement may change.
+HTML shows lowercase tag and attribute names. JavaScript with JSX or
+tokenization errors stays in Source.
+
+## Editing
+
+In **Source**, press `e` or choose **Edit**. Press **Cmd/Ctrl+S** to save,
+then **Done** to return to Source. A dot marks unsaved edits. They stay in
+memory until you save or discard them.
+
+If the file changes on disk, Zero reloads it unless you have unsaved edits.
+Choose **Compare** to review the changes, then **Keep mine** to overwrite
+the file or **Take theirs** to discard your draft. **Save to recreate**
+restores a deleted file. Zero checks the file again before saving.
+
+**Edit** requires a writable working file up to 4 MiB with UTF-8 text and
+consistent line endings. Check the reason beside **Edit**, folder permissions
+and container mounts. In browser mode, a non-loopback `--host` disables saves.
+
+Run `zero . --read-only` to lock a folder. Reopen it with `zero .` to allow
+edits. In browser mode, `--read-only` covers every folder on that server.
+
+## Code navigation
+
+In **Source**, select a symbol. Press **F12** or **Cmd/Ctrl+click** for its
+definition, or **Shift+F12** for references. Choose a result to open it.
+
+Click **LSP** in the status bar to check availability. Run the suggested
+install command on the machine serving the project, then choose **Check again**.
+The server starts on first use and stops after 10 idle minutes. Navigation
+excludes Git-ignored files, binary files and files over 4 MiB.
+
+### Supported servers
+
+| Language | Server |
+| --- | --- |
+| Go | gopls |
+| JavaScript, JSX, TypeScript, TSX | Native TypeScript 7+ (`tsc --lsp --stdio`, `tsgo`), or typescript-language-server |
+| Python | pyright-langserver |
+| Rust | rust-analyzer |
+| C, C++ | clangd |
+| Java | jdtls |
+| Kotlin | kotlin-lsp / intellij-server |
+| Ruby | ruby-lsp |
+| PHP | phpactor |
+| Lua | lua-language-server |
+| Swift | sourcekit-lsp |
+| CSS, SCSS | vscode-css-language-server |
+
+Zero prefers project-local tools where supported. Classic `tsc` alone can't
+serve navigation requests. The classic adapter needs `tsserver`, available
+with `typescript@6`. Other languages show **LSP unavailable**.
+
+Turn off **Language Servers** in Settings to disable requests from this browser.
+
+## Word wrap
+
+Run **Editor › Toggle Word Wrap** from the command palette
+(**Cmd/Ctrl+Shift+P** or **F1**) in Source or Format. The override lasts until
+you close the tab or reload. Set **Settings › Editor › Word Wrap** to change
+the default for all documents.
+
+## Binary and large files
+
+- A NUL byte in the first 8,000 bytes marks a file as binary. Non-image
+  binaries show a notice. Content search skips binary files.
+- Above 4 MiB, text appears without highlighting, formatting or preview.
+  Image previews remain available.
+- Above 8 MiB, content search skips the file.
+- Above 32 MiB, non-image files show **Too large to display**.
+
+## Explorer and tabs
+
+Press **Cmd/Ctrl+Shift+E** for Explorer and **Cmd/Ctrl+B** to hide or show
+the sidebar. Right-click a file to copy its full or relative path or open
+its history. On desktop, **Reveal in File Manager** opens local files in
+their folder. Press **Cmd/Ctrl+W** to close a tab, then again with no tabs
+to close the window.
+
+Open folders marked `…` to scan them. Broad folders such as your home folder
+start with the top level only. **Scan all** lifts the usual 50,000-entry
+limit. Git-ignored folders still wait until opened. **Expand all** only
+expands folders already scanned. See [scan limits](/docs/usage#files).
+
+Use the funnel to filter filenames with comma-separated patterns such as
+`*.go,*.md`. Matching ignores case and supports `*`, `?` and `[...]` against
+the filename alone. A dot means a hidden filter is still active. It leaves
+tabs, Go to File and content search unchanged.
+
+### Go to file
+
+Press **Cmd/Ctrl+P** or **Cmd/Ctrl+K**. An empty query shows recent files.
+Type words from a scanned path in any order. All must match, and filename
+matches rank first. Use arrows and Enter to open a result or Escape to cancel.
+
+- `app.tsx:42` opens a file at line 42. `:42` jumps within the current file.
+- `>` opens the command palette. Backspace in the empty palette returns to files.
+
+### Back and forward
+
+In the desktop app, use **Go › Back** and **Go › Forward**, **Cmd+[** and
+**Cmd+]** on macOS or **Alt+Left** and **Alt+Right** on Linux.
+
+Use the arrows before the tabs or your browser's history to revisit files,
+definitions, results and walkthrough steps, even across projects. Going
+back can reopen a closed tab. History survives reloads in this browser tab.
+
+- Go back with **Ctrl+Alt+-** (**Ctrl+-** on macOS) and forward with **Ctrl+Shift+-**.
+- Hold or right-click an arrow for up to 12 destinations. Run **Recent Locations**
+  in the command palette to search them. On phones, use browser Back.
+
+## Line links and paths
+
+Drag across line numbers or Shift-click to extend a selection. Copy
+`path:12-20` or share a link ending in `#L12-L20`. The status bar copies
+the file path alone.
+
+Diff selections keep each side's line numbers. A link ending in
+`#f=src/App.tsx&R12-R20` selects new lines 12 to 20. Replace `&R12-R20` with
+`&L5` for old line 5. Zero expands hidden context to reveal the range.
+
+## Find in file
+
+Use **Cmd/Ctrl+F** in Source, Format, Markdown Preview or a review.
+On phones, tap **Find**. A single-line selection becomes the query.
+
+| Action | Shortcut |
+| --- | --- |
+| Next or previous match | Enter or Shift+Enter, F3 or Shift+F3, Cmd+G or Cmd+Shift+G on macOS |
+| Match case, whole words or regular expressions | Alt+C, Alt+W or Alt+R |
+| Limit to selected lines | Alt+L |
+| Close Find | Escape |
+
+In reviews, Find includes folded files and expanded context. Expand unchanged
+lines to search them. In Source and Format, **Cmd/Ctrl+A** selects the
+displayed text without line numbers. Markdown Preview selects rendered text.
+
+## Search
+
+Open **Search** with **Cmd/Ctrl+Shift+F**. Enter text or a regular expression,
+set case or whole-word matching and narrow files with include or exclude globs.
+Use **F4** and **Shift+F4** to step through matches grouped by file.
+
+Search covers scanned text files within the size limits. If results look
+incomplete, open the missing folder or choose **Scan all**. Content search
+always skips Git-ignored files, including global and linked-worktree excludes.
+
+## Source Control
+
+Press **Cmd/Ctrl+Shift+G** and choose what to review. Source Control reads
+the whole checkout independently of Explorer. It works without the Git CLI.
+
+- **Uncommitted** shows changes since HEAD, including untracked files. In
+  Source, click a green addition, blue modification or red deletion marker
+  to open the diff at that line.
+- **Commits** shows the current branch since it diverged from the base.
+  Choose **All** for full history, 50 commits at a time. The base branch
+  always shows full history.
+- **Branches** shows your branch stack. Compare a branch with the one below
+  it or with the base. Click the base to override `origin/HEAD`, `main` or
+  `master`. Zero remembers your choice per project.
+
+For the checked-out branch, switch **Committed** to **+ Uncommitted** to
+include working changes since the merge base. Dots mark files with local edits.
+Branch and uncommitted reviews follow changes. Commit and range reviews stay fixed.
+
+### Review a diff
+
+Each review stacks the files in one tab. Choose split or unified layout.
+**View options** controls wrapping, whitespace, word or character changes
+and unchanged lines. In commit, range and branch reviews, use **Files**
+to filter by path or hide viewed files.
+
+| Key | Action |
+| --- | --- |
+| `n` / `p` or F7 / Shift+F7 | Select the next or previous change, crossing files |
+| `]` / `[` | Move to the next or previous file |
+| `v` | Toggle Viewed for the current file |
+| `c` | [Comment on selected lines](/docs/feedback#code-feedback) |
+
+Marking a file **Viewed** folds it and advances to the next unread file.
+New edits reopen it with **Changed since viewed**.
+
+Compare images with **2-up** for dimensions and size, **Swipe** for a
+draggable divider or **Onion skin** to fade between versions. Added or deleted
+images show one side. Unreadable images and those over 32 MiB show a binary
+notice in diffs.
+
+### Inline blame
+
+Click a line in Source to see the last author, date and commit subject or
+**Uncommitted changes**. Hover or click the annotation, or run **Source
+Control › Show Line Blame**. Copy the hash, choose **Open Commit** for the
+diff or **Open PR** for a linked GitHub pull request.
+
+Disable **Settings › Source Control › Inline Blame** to hide it. Blame stops
+at renames and after 50,000 commits. **Older than** identifies that cutoff.
+
+### File history and commit search
+
+Right-click a file or tab and choose **Show File History**. Select **All**
+to search beyond the branch. Filter by message, author, email or at least
+four characters of a hash. Remove the file chip to search all files.
+Escape clears the text filter.
+
+History compares merges with their first parent and stops at renames.
+Each page checks up to 10,000 commits. Choose **Load more** or **Search
+older commits** to keep looking.
+
+Click a commit for its diff. Shift-click another to include the range.
+Escape returns to one commit. Arrow keys move the selection, Right shows
+details and changed files, Enter opens and **Cmd/Ctrl+C** copies the hash.
+On phones, long-press one commit and tap another to select a range.
+
+## Live updates
+
+Explorer, open documents, Search and Source Control refresh as files change
+on disk. Documents keep their position and selection. Background tabs catch
+up when you return. Unscanned folders start updating once opened.
+
+Check the status bar if changes seem delayed.
+
+- **Live** watches the project's scanned folders.
+- **Polling** checks every few seconds when watches fail or the project
+  exceeds 4,096 folders or 8,192 entries on macOS.
+- **Off** means the connection dropped or eight other projects are active.
+  Return to the tab to refresh.
+
+## Settings and commands
+
+Open **Settings** with **Cmd/Ctrl+,** or the status bar gear. Search by name
+or show modified preferences. Theme and font changes save in this browser.
+
+Press **F1** or **Cmd/Ctrl+Shift+P** and run **Preferences › Color Theme**.
+Preview themes with the arrow keys, Enter to keep one or Escape to revert.
+Click **Ready** in the status bar to see CPU and memory use.

@@ -36,60 +36,54 @@ when you save an edit.
 <div className="sz-section-label">Guides</div>
 
 <DocCards columns={3}>
-  <DocCard title="Desktop app" to="/docs/desktop">
-    The same UI in a window of its own, sharing one daemon with `zero .`
-  </DocCard>
   <DocCard title="Remote hosts" to="/docs/remote">
-    Start Zero on another machine with `--remote`, then open it from your computer.
+    Serve a project on another machine and connect from your computer.
   </DocCard>
-  <DocCard title="Browsing" to="/docs/browsing">
-    Views, explorer and tabs, search, Source Control, and live updates.
-  </DocCard>
-  <DocCard title="Editing" to="/docs/editing">
-    Fix a line in place; conflicts with agents' changes are shown, never lost.
-  </DocCard>
-  <DocCard title="Code navigation" to="/docs/code-navigation">
-    Go to definition and find references through installed language servers.
+  <DocCard title="Explorer" to="/docs/explorer">
+    Find and edit files, follow symbols and review diffs.
   </DocCard>
   <DocCard title="Walkthroughs" to="/docs/walkthroughs">
-    Ordered tours of code that an agent writes for you, shown beside the code.
+    Follow an agent’s explanation through the lines it changed.
   </DocCard>
   <DocCard title="Review feedback" to="/docs/feedback">
-    Comment on code an agent wrote, then hand the threads back in one prompt.
+    Send code or UI feedback to an agent and check the result.
+  </DocCard>
+  <DocCard title="MCP server" to="/docs/mcp">
+    Give your agent access to feedback and walkthroughs.
   </DocCard>
 </DocCards>
 
 ## Features
 
-<FeatureGroup label="Browse">
-  <Feature title="Every file opens" to="/docs/browsing#views">
+<FeatureGroup label="Explorer">
+  <Feature title="Every file opens" to="/docs/explorer#views">
     Markdown, Mermaid, and images render; everything else is highlighted source.
   </Feature>
-  <Feature title="Format on demand" to="/docs/browsing#views">
+  <Feature title="Format on demand" to="/docs/explorer#views">
     JSON, YAML, HTML, CSS, and JavaScript, read-only.
   </Feature>
-  <Feature title="Edit in place" to="/docs/editing">
+  <Feature title="Edit in place" to="/docs/explorer#editing">
     Save a fix without leaving the review; `--read-only` turns it off.
   </Feature>
-  <Feature title="Search" to="/docs/browsing#search">
+  <Feature title="Search" to="/docs/explorer#search">
     Filter file names; search content like VS Code, skipping ignored files.
   </Feature>
-  <Feature title="Code navigation" to="/docs/code-navigation">
+  <Feature title="Code navigation" to="/docs/explorer#code-navigation">
     Go to definition and find references through your language servers.
   </Feature>
 </FeatureGroup>
 
 <FeatureGroup label="Review">
-  <Feature title="One stacked diff" to="/docs/browsing#source-control">
+  <Feature title="One stacked diff" to="/docs/explorer#source-control">
     Uncommitted work, commits, branches against any base, and commit ranges.
   </Feature>
-  <Feature title="Viewed marks" to="/docs/browsing#source-control">
+  <Feature title="Viewed marks" to="/docs/explorer#source-control">
     Fold reviewed files; `n` `p` step changes, `]` `[` files.
   </Feature>
-  <Feature title="Image diffs" to="/docs/browsing#source-control">
+  <Feature title="Image diffs" to="/docs/explorer#source-control">
     2-up, Swipe, and Onion skin.
   </Feature>
-  <Feature title="Blame and history" to="/docs/browsing#inline-blame">
+  <Feature title="Blame and history" to="/docs/explorer#inline-blame">
     Inline blame on the active line, a file's commits, commit search.
   </Feature>
 </FeatureGroup>
@@ -98,10 +92,13 @@ when you save an edit.
   <Feature title="Walkthroughs" to="/docs/walkthroughs">
     An agent publishes a tour of its changes; each step opens its lines.
   </Feature>
-  <Feature title="Feedback threads" to="/docs/feedback">
-    Comment on a line; the agent fixes it and replies in the thread.
+  <Feature title="Code feedback" to="/docs/feedback#code-feedback">
+    Ask about a line in a working file or diff.
   </Feature>
-  <Feature title="Live updates" to="/docs/browsing#live-updates">
+  <Feature title="UI feedback" to="/docs/feedback#ui-feedback">
+    Mark an element on a running page and send the screenshot to your agent.
+  </Feature>
+  <Feature title="Live updates" to="/docs/explorer#live-updates">
     Files, diffs, and search refresh as an agent writes.
   </Feature>
   <Feature title="MCP server" to="/docs/mcp">
@@ -110,7 +107,7 @@ when you save an edit.
 </FeatureGroup>
 
 <FeatureGroup label="Anywhere">
-  <Feature title="Desktop app" to="/docs/desktop">
+  <Feature title="Desktop app" to="/docs/getting-started#desktop-app">
     Its own window in the OS web view, sharing one daemon with `zero .`
   </Feature>
   <Feature title="Remote hosts" to="/docs/remote">

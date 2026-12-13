@@ -1,0 +1,136 @@
+.zstart .zs-window {
+  position: absolute;
+  left: 32px;
+  top: 28px;
+  width: 656px;
+  height: 400px;
+  font: 13px/1.5 var(--l-ui);
+}
+
+.zstart .zs-side { width: 200px; }
+.zstart .zs-tab { font-size: 12px; }
+.zstart .ss-row { --ss-row-title: 13px; --ss-row-line: 18px; }
+.zstart .ss-row__title { font-weight: 450; }
+.zstart .ss-row__lead { gap: 4px; color: var(--l-muted); }
+.zstart :is(.ss-row, .zstart-head, .ss-field) svg { width: 14px; height: 14px; flex: none; }
+.zstart .zstart-head, .zstart .zstart-head span, .zstart .zstart-current {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.zstart .zstart-head {
+  height: 32px;
+  border-bottom: 1px solid var(--l-border);
+  padding: 0 12px;
+  font-weight: 600;
+}
+
+.zstart .zstart-head span {
+  font-weight: 450;
+  color: var(--l-muted);
+  padding: 2px 5px;
+}
+
+.zstart .zstart-head > svg:last-child { margin-left: auto; color: var(--l-muted); }
+.zstart .zstart-head span:is([data-hover], [data-open]) { background: var(--l-surface-2); }
+.zstart .zstart-tree { padding: 6px; }
+.zstart .zstart-tree .ss-row__lead { width: 32px; justify-content: flex-end; }
+.zstart .ss-row:is([data-selected], [data-hover]) { background: var(--l-accent-subtle); }
+.zstart .zstart-tree .ss-row[data-selected] { box-shadow: inset 0 0 0 1px var(--l-accent); }
+.zstart .zstart-fork, .zstart .zstart-current { color: var(--l-accent); }
+
+.zstart .zstart-doc {
+  padding: 20px 26px;
+  font-size: 14px;
+  color: var(--l-text-2);
+}
+
+.zstart .zstart-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--l-text);
+  font-size: 23px;
+  font-weight: 650;
+  margin-bottom: 5px;
+}
+
+.zstart .zstart-path { display: block; margin-bottom: 8px; font-size: 12px; }
+.zstart .zstart-section { margin: 14px 0 5px; font-weight: 650; color: var(--l-text); }
+.zstart .zstart-doc .ss-row { margin-left: -6px; }
+.zstart .zstart-doc .ss-row__title { color: var(--l-accent); }
+.zstart .zstart-block { padding: 10px 12px; background: var(--l-surface-2); font: 13px/1.65 var(--l-mono); }
+.zstart .zs-lines { padding-top: 14px; font-family: var(--l-mono); }
+.zstart .zs-src { font-size: 14px; height: 24px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .zstart .zstart-content { animation: zstart-enter 280ms ease-out; }
+}
+
+@keyframes zstart-enter {
+  from { opacity: 0; transform: translateY(6px); }
+}
+
+.zstart .zstart-shell {
+  position: absolute;
+  top: 40px;
+  left: 32px;
+  width: 656px;
+  height: 258px;
+  transition: opacity 360ms ease, transform 460ms ease;
+}
+
+.zstart .ss-term {
+  --ss-term-path: #99baff;
+  font-size: 15px;
+  color: #c1c9d6;
+  padding: 12px 22px;
+}
+
+.zstart .ss-term > div { white-space: pre-wrap; word-break: break-all; }
+.zstart .ss-term__prompt { margin-bottom: 8px; }
+.zstart .ss-term .ss-term__prompt:last-child { margin-top: 12px; }
+.zstart-launch .zs-window {
+  opacity: 0;
+  transform: translateY(38px);
+  transition: opacity 320ms ease, transform 560ms cubic-bezier(.2,.8,.2,1);
+}
+
+.zstart [data-launched] .zs-window { opacity: 1; transform: none; }
+.zstart [data-launched] .zstart-shell { opacity: 0; transform: translateY(-10px); }
+
+.zstart .ss-popover {
+  --ss-popover-shadow: var(--ss-shadow-satellite);
+  font: 13px/1.5 var(--l-ui);
+}
+
+.zstart .zstart-picker {
+  --ss-control: 38px;
+  width: 424px;
+  left: 148px;
+  top: 86px;
+  padding: 8px;
+}
+
+.zstart .ss-field { margin-bottom: 5px; }
+.zstart .zstart-label { padding: 7px 9px; color: var(--l-muted); font-size: 12px; font-weight: 600; }
+.zstart .zstart-picker .ss-row { --ss-row-meta: 12px; --ss-row-title: 14px; }
+.zstart [data-layout="compact"] {
+  .zs-window { top: 14px; left: 12px; width: 334px; }
+  .zs-activity, .zstart-head > svg:last-child, .zstart-doc .ss-row__meta { display: none; }
+  .zs-side { width: 142px; }
+  .zstart-head { padding: 0 7px; gap: 3px; font-size: 12px; }
+  .zstart-tree { padding: 5px 3px; }
+  .zstart-tree .ss-row { column-gap: 5px; --ss-row-title: 12px; --ss-row-line: 16px; }
+  .zstart-doc { padding: 14px; font-size: 13px; }
+  .zstart-title { font-size: 20px; }
+  .zstart-path { font-size: 11px; }
+  .zstart-section { margin-top: 10px; }
+  .zstart-block { font-size: 12px; }
+  .zs-src { font-size: 12px; height: 22px; grid-template-columns: 28px 1fr; }
+  .zs-code { padding-left: 4px; }
+  .zstart-shell { top: 22px; left: 12px; width: 334px; height: 248px; }
+  .ss-term { font-size: 12px; padding: 6px 14px; }
+  .zstart-picker { left: 20px; top: 54px; width: 318px; }
+}

@@ -99,7 +99,7 @@ func TestInstallHintPerOS(t *testing.T) {
 	footer := []string{
 		"curl -fsSL https://raw.githubusercontent.com/flexdinesh/zero/main/scripts/install.sh | sh",
 		"`zero browser` serves in a web browser",
-		"https://github.com/flexdinesh/zero/blob/main/apps/site/src/pages/docs/desktop.mdx",
+		"https://github.com/flexdinesh/zero/blob/main/apps/site/src/pages/docs/getting-started.mdx#desktop-app",
 	}
 	for _, test := range []struct {
 		goos string

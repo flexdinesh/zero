@@ -88,7 +88,7 @@ Ports: copy `.env.example` to `.env`, set `ZERO_DEV_SERVER_PORT` and `ZERO_DEV_W
 
 ## Desktop app
 
-User docs: [desktop app](../apps/site/src/pages/docs/desktop.mdx); decisions 0094, 0095. The window is the daemon's web app in the OS web view. Linux needs WebKitGTK 4.1 (Debian: `libwebkit2gtk-4.1-0`). `apps/desktop` needs Go 1.27 (`GOTOOLCHAIN` downloads it).
+User docs: [desktop app](../apps/site/src/pages/docs/getting-started.mdx#desktop-app); decisions 0094, 0095. The window is the daemon's web app in the OS web view. Linux needs WebKitGTK 4.1 (Debian: `libwebkit2gtk-4.1-0`). `apps/desktop` needs Go 1.27 (`GOTOOLCHAIN` downloads it).
 
 ```sh
 mise run dev:desktop                                 # build, then run against a private daemon, roots, and page state under .dev/desktop
