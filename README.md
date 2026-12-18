@@ -91,9 +91,9 @@ containers work too. [Remote hosts →](https://zero.hoplabs.dev/docs/remote/)
 ### Lean by construction
 
 One Go binary with its web app embedded. The desktop app uses the OS web view,
-not Electron. Files change only when you save an edit (`--read-only` keeps a
-folder untouched), and git objects are read directly, never through the git
-binary.
+not Electron. Files change only when you save an edit, and git only when you stage or commit
+(`--read-only` blocks both). Git objects are read directly; your own git makes
+the commits.
 
 ## Teach your agent
 

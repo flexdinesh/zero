@@ -8,7 +8,7 @@ web
 
 ## Product Purpose
 
-Browse and search any local file in a directory through a Go CLI and embedded React UI: Markdown and images preview, JSON and YAML format on demand, and other text opens as highlighted source and can be edited in place (decision 0196).
+Browse and search any local file in a directory through a Go CLI and embedded React UI: Markdown and images preview, JSON and YAML format on demand, and other text opens as highlighted source and can be edited in place (decision 0196). Changes can be staged and committed from Source Control (decision 0209).
 
 ## Capabilities and Constraints
 

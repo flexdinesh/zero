@@ -38,6 +38,7 @@ func TestAPIFixturesSatisfyGeneratedContracts(t *testing.T) {
 		"diff-*.json":            "DiffResponse",
 		"commits*.json":          "CommitsResponse",
 		"commit-files.json":      "CommitFilesResponse",
+		"commit-state*.json":     "CommitState",
 		"branch-files*.json":     "BranchFilesResponse",
 		"range-files.json":       "RangeFilesResponse",
 		"refs.json":              "RefsResponse",

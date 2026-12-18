@@ -21,6 +21,7 @@ import { SegmentedControl, SegmentedItem } from "../components/ui/segmented-cont
 import { Slider } from "../components/ui/slider.tsx"
 import { Select } from "../components/ui/select.tsx"
 import { TextArea, TextField } from "../components/ui/text-field.tsx"
+import { Checkbox } from "../components/ui/checkbox.tsx"
 import { ToggleButton, ToggleGlyph } from "../components/ui/toggle-button.tsx"
 import { ViewHeader } from "../components/ui/view-header.tsx"
 import { useTheme } from "../settings/ThemeProvider.tsx"
@@ -103,6 +104,14 @@ export default function UiGallery() {
               <SegmentedItem disabled>disabled</SegmentedItem>
             </SegmentedControl>
           ))}
+        </Row>
+      </Section>
+
+      <Section title="Checkbox">
+        <Row>
+          <Checkbox label="Stage file" checked={caseSensitive} onCheckedChange={setCaseSensitive} />
+          <Checkbox label="Stage part of a file" checked="mixed" onCheckedChange={() => undefined} />
+          <Checkbox label="Stage read-only" checked disabledReason="This folder is read-only" onCheckedChange={() => undefined} />
         </Row>
       </Section>
 

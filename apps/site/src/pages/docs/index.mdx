@@ -86,6 +86,9 @@ when you save an edit.
   <Feature title="Blame and history" to="/docs/explorer#inline-blame">
     Inline blame on the active line, a file's commits, commit search.
   </Feature>
+  <Feature title="Stage and commit" to="/docs/explorer#stage-and-commit">
+    Check files as you read them, then commit with your own git and hooks.
+  </Feature>
 </FeatureGroup>
 
 <FeatureGroup label="Agents">
@@ -125,7 +128,7 @@ when you save an edit.
   <Feature title="One Go binary">
     The web app is embedded; nothing else to run.
   </Feature>
-  <Feature title="Writes only on save">
-    Files change only when you save; git is read directly, without the git binary.
+  <Feature title="Writes only when asked">
+    Files change when you save, and git when you stage or commit; `--read-only` blocks both.
   </Feature>
 </FeatureGroup>

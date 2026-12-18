@@ -2,6 +2,7 @@
 package web
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"io/fs"
@@ -73,6 +74,9 @@ type Config struct {
 	// Unauthenticated reports that the server listens beyond loopback
 	// without authentication, so it saves nothing (decision 0196).
 	Unauthenticated bool
+	// GitEnvironment returns the variables git and its hooks run with
+	// (decision 0209); nil uses this process's.
+	GitEnvironment func(context.Context) []string
 }
 
 // App adapts the application layer (internal/app) to the HTTP API.
@@ -155,6 +159,7 @@ func New(config Config) (*App, error) {
 		RootControl:          config.RootControl,
 		Server:               config.Server,
 		Unauthenticated:      config.Unauthenticated,
+		GitEnvironment:       config.GitEnvironment,
 	})
 	if err != nil {
 		return nil, err

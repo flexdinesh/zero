@@ -11,12 +11,21 @@ export function isChangeStatus(value: unknown): value is ChangeStatus {
   return value === "modified" || value === "added" || value === "untracked" || value === "deleted" || value === "renamed"
 }
 
+// StageState is how much of a working-tree change the index holds.
+export type StageState = "none" | "partial" | "all"
+
+export function isStageState(value: unknown): value is StageState {
+  return value === "none" || value === "partial" || value === "all"
+}
+
 // ChangedFile is one changed path.
 export interface ChangedFile {
   path: string
   // oldPath is a renamed file's previous path.
   oldPath?: string
   status: ChangeStatus
+  // stage is present for the working tree's changes only (decision 0209).
+  stage?: StageState
 }
 
 export function isChangedFile(value: unknown): value is ChangedFile {
@@ -24,16 +33,26 @@ export function isChangedFile(value: unknown): value is ChangedFile {
     && isString(value.path)
     && (value.oldPath === undefined || isString(value.oldPath))
     && isChangeStatus(value.status)
+    && (value.stage === undefined || isStageState(value.stage))
     && (value.status !== "renamed" || (value.oldPath ?? "") !== "")
 }
 
 // ChangesResponse is GET /api/changes: the working tree's changes since
-// HEAD (decision 0024).
+// HEAD (decision 0024), and what the index holds of them (decision 0209).
 export interface ChangesResponse {
   // repository is false for a folder project; files are then empty.
   repository: boolean
   branch: string
   files: ChangedFile[]
+  // stagedOnly are staged changes the working tree does not show: its file
+  // matches HEAD again, or is a submodule.
+  stagedOnly: ChangedFile[]
+  // staged counts every change with something staged, StagedOnly's and the
+  // ones Truncated dropped included.
+  staged: number
+  // stagedRevision names what is staged, "" when nothing is: a commit names
+  // the one it was written for.
+  stagedRevision: string
   truncated: boolean
   warnings: string[]
 }
@@ -43,6 +62,9 @@ export function isChangesResponse(value: unknown): value is ChangesResponse {
     && isBoolean(value.repository)
     && isString(value.branch)
     && isArrayOf(value.files, isChangedFile)
+    && isArrayOf(value.stagedOnly, isChangedFile)
+    && isNumber(value.staged)
+    && isString(value.stagedRevision)
     && isBoolean(value.truncated)
     && isArrayOf(value.warnings, isString)
 }

@@ -656,8 +656,9 @@ Outside a repository the view reads “This folder isn't a git repository.”
 
 Each Uncommitted file's Source marks its changes in the gutter, and a mark opens this review at the change (see Line selection; decision 0115).
 
-Uncommitted carries the Search count badge (named “4 files”) and, at the end
-of its header band while open (decision 0130), actions View
+Uncommitted carries the Search count badge (named “4 files”), a muted “2
+staged” that hides whole when it does not fit, and, at the end
+of its header band while open (decision 0130), actions Stage All / Unstage All, View
 as Tree / View as List (persisted; list by default), Collapse/Expand All
 Folders in tree mode, and Open Changes. The list is a `role="listbox"` named
 “Uncommitted changes” of 26px rows (32px narrow) indented to the pane title:
@@ -667,14 +668,39 @@ muted “renamed” for a rename without line changes) in 12px tabular figures,
 additions `success` and deletions `destructive` (zero stays muted), and the
 12px 600 status letter. Rows follow the review's tree order (folders first, by
 name; decision 0117). Rows are named “path, Modified, +2 −1” (a pure rename
-“path, Renamed”); the title adds “Renamed from <old path>”. Tree mode renders the Files
-tree described below. Click or Space opens the file in the Uncommitted review
+“path, Renamed”), then “staged” or “partly staged”; the title adds “Renamed
+from <old path>”. Tree mode shows the same rows under folder rows (chevron,
+folder icon, 12px per level), `role="tree"`, with single-folder chains on one
+row; Left and Right close and open. Click or Space opens the file in the Uncommitted review
 and keeps focus; Enter and double-click move focus to it; arrows and Home/End
 move. The review's current file (the last one chosen) is selected; scrolling
 never changes it (decision 0137). States: “Reading changes…”, “No changes
 since last commit.”, “Showing the first 5,000 changes.”, the read error with
 Retry, and unreadable paths under a “Some paths could not be read”
 disclosure.
+
+Staging and committing (decision 0209). Each row leads with a `Checkbox` in
+its nested inset: a 14px square box on `field-border`, filled `accent` with a
+check (staged) or a dash (partly staged, or a folder with some files staged),
+in a 20px target (44px on phones). It is the row's sibling, out of the tab
+order: `s` toggles the focused row. A file changed after it was staged adds a
+12px `warning` “changed”. Boxes answer at once and settle on the server's
+list; where the checkout can't stage they are inert at 50% with the reason.
+
+The composer ends the pane under the list, above a `border` hairline, with
+`space-2` padding and gaps. Top to bottom: the last commit while it can be
+undone (hash in its hue, subject, Undo link); a failure (an error `Notice`
+titled “Commit failed” with the output's last 6 lines in 12px mono, Full
+Output, which opens a panel dialog, and Copy); the message `TextArea`
+(“Message for <branch>”, 56px growing to 10rem); and the footer: a muted 12px
+hint (“Enter a message”, the shortcut, or “Subject is 80 characters” past 72),
+then a split button, primary “Commit 4 Files” and a chevron whose menu checks
+Amend Last Commit and Add Signed-off-by. With nothing staged the hint gives
+way to an outline Stage All. While a commit runs the message locks, the hint
+counts seconds, and Cancel joins the disabled “Committing…”. A checkout that
+can't commit replaces the message and button with one `text-secondary`
+sentence naming the reason and the fix, with commands to copy for a missing
+author.
 
 Commits' header adds a muted “2 ahead of main” in the branch range. Its
 action row is the filter row (below) with a [Branch][All] small
@@ -862,7 +888,8 @@ path and has a sticky band (`--z-sticky`, `control-lg` tall, on
 `surface-secondary`, which holds the contrast floors for stats and status
 letters, sticking to the top of the pane, with a bottom border that hides while
 the file is collapsed): a plain disclosure toggle (no hover fill) with chevron,
-file icon, and path; a muted “from <old path>”; stats (a muted “renamed” for a rename without line
+file icon, and path, after a stage `Checkbox` in the Uncommitted review
+(decision 0209); a muted “from <old path>”; stats (a muted “renamed” for a rename without line
 changes); the status letter; “Changed since viewed”
 (12px `warning`; “Changed” below 30rem, the title keeping the rest) when the
 file's mark was made at another blob; a Viewed
@@ -874,7 +901,8 @@ opens and does not count as viewed until marked again (decision 0117).
 Marking a file Viewed collapses it and reveals the next file not yet viewed
 at the top, wrapping past the end; unmarking opens it in place. Outside text
 fields, with focus in the review, its toolbar, its rail, or nowhere, `]` and `[` reveal the
-next and previous file (no wrap) and `v` toggles Viewed on the current file;
+next and previous file (no wrap), `v` toggles Viewed on the current file, and
+`s` stages it in the Uncommitted review;
 the review's root lists them in `aria-keyshortcuts`.
 Diffs load as files near the viewport and keep their height while away.
 

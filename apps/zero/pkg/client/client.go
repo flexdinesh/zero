@@ -51,6 +51,19 @@ type Client interface {
 
 	// Changes lists the working tree's changes since HEAD.
 	Changes(ctx context.Context, project string) (contract.ChangesResponse, error)
+	// Stage stages or unstages changes and answers the new list (decision
+	// 0209).
+	Stage(ctx context.Context, request contract.StageRequest) (contract.ChangesResponse, error)
+	// CommitState reports whether a project can commit, its HEAD, and its
+	// running or last commit.
+	CommitState(ctx context.Context, project string) (contract.CommitState, error)
+	// Commit commits what is staged. Hooks that take longer than a few
+	// seconds answer a running state, which CommitState follows.
+	Commit(ctx context.Context, request contract.CommitRequest) (contract.CommitState, error)
+	// CancelCommit stops a running commit.
+	CancelCommit(ctx context.Context, project string) (contract.CommitState, error)
+	// UndoCommit undoes zero's last commit and keeps its changes staged.
+	UndoCommit(ctx context.Context, request contract.UndoCommitRequest) (contract.CommitState, error)
 	// Diff reads one changed file's sides and their line diff.
 	Diff(ctx context.Context, request contract.DiffRequest) (contract.DiffResponse, error)
 	// Commits pages history.

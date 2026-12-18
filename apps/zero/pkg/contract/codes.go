@@ -73,6 +73,24 @@ const (
 	CodeReadOnly = "readOnly"
 )
 
+// Committing error codes (decision 0209). A blocked checkout fails with
+// CodeCommitBlocked, or CodeReadOnly where nothing may be written.
+const (
+	// CodeCommitBlocked: CommitState.Blocked says why.
+	CodeCommitBlocked = "commitBlocked"
+	// CodeStagedChanged: HEAD or the index moved since the request's base.
+	CodeStagedChanged = "stagedChanged"
+	// CodeGitBusy: a commit is running, or another git process holds the
+	// index.
+	CodeGitBusy = "gitBusy"
+	// CodeNothingStaged: there is nothing to commit.
+	CodeNothingStaged = "nothingStaged"
+	// CodeNotUndoable: the commit is not zero's last, not HEAD, or pushed.
+	CodeNotUndoable = "notUndoable"
+	// CodeGitFailed: git refused; the message is what it printed.
+	CodeGitFailed = "gitFailed"
+)
+
 // Root error codes (decision 0146).
 const (
 	// CodePrivacyBlocked: macOS privacy protection kept zero from reading

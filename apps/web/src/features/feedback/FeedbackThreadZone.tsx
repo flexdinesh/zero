@@ -1,6 +1,6 @@
 import { Menu } from "@base-ui/react/menu"
 import { CheckIcon, ChevronUpIcon, CircleCheckIcon, CircleDotIcon, CircleSlashIcon, EllipsisIcon, MessageSquareTextIcon, XIcon } from "lucide-react"
-import { memo, useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode, type SyntheticEvent } from "react"
+import { memo, useEffect, useMemo, useRef, useState, type ReactNode, type SyntheticEvent } from "react"
 
 import { Button } from "../../components/ui/button.tsx"
 import { IconButton } from "../../components/ui/icon-button.tsx"
@@ -21,10 +21,7 @@ import { MessageImage, type StageImage } from "./MessageImage.tsx"
 import { markFeedbackSeen } from "./use-feedback-seen.ts"
 import type { FeedbackActions } from "./use-feedback.ts"
 import { OverlayLayer } from "../../lib/overlay-layers.ts"
-
-const mac = typeof navigator !== "undefined" && navigator.platform.includes("Mac")
-// sendKeys names Cmd/Ctrl+Enter, which sends a comment or reply.
-export const sendKeys = mac ? "⌘↵" : "Ctrl+Enter"
+import { isSendKey, sendKeys } from "../../lib/send-key.ts"
 
 // Presses inside a zone stay out of the code around it, which selects lines
 // and navigates names, as a walkthrough's narration does.
@@ -33,11 +30,6 @@ export function stopZoneEvent(event: SyntheticEvent) {
 }
 
 export const zoneEvents = { onPointerDown: stopZoneEvent, onMouseDown: stopZoneEvent, onClick: stopZoneEvent, onPointerOver: stopZoneEvent }
-
-// isSendKey is Cmd/Ctrl+Enter.
-export function isSendKey(event: KeyboardEvent): boolean {
-  return event.key === "Enter" && (event.metaKey || event.ctrlKey) && !event.nativeEvent.isComposing
-}
 
 // FeedbackStatusIcon marks a thread's status beside its label: never color
 // alone.

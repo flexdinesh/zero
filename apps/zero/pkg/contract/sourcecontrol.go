@@ -12,6 +12,18 @@ const (
 	ChangeRenamed   ChangeStatus = "renamed"
 )
 
+// StageState is how much of a working-tree change the index holds.
+type StageState string
+
+const (
+	// StageNone: the index still holds HEAD's file.
+	StageNone StageState = "none"
+	// StagePartial: the index differs from both HEAD and the working tree.
+	StagePartial StageState = "partial"
+	// StageAll: the index holds the working tree's file.
+	StageAll StageState = "all"
+)
+
 // ChangedFile is one changed path.
 //
 //contract:rule status == "renamed" => oldPath != ""
@@ -20,17 +32,28 @@ type ChangedFile struct {
 	// OldPath is a renamed file's previous path.
 	OldPath string       `json:"oldPath,omitempty"`
 	Status  ChangeStatus `json:"status"`
+	// Stage is present for the working tree's changes only (decision 0209).
+	Stage StageState `json:"stage,omitempty"`
 }
 
 // ChangesResponse is GET /api/changes: the working tree's changes since
-// HEAD (decision 0024).
+// HEAD (decision 0024), and what the index holds of them (decision 0209).
 type ChangesResponse struct {
 	// Repository is false for a folder project; files are then empty.
 	Repository bool          `json:"repository"`
 	Branch     string        `json:"branch"`
 	Files      []ChangedFile `json:"files"`
-	Truncated  bool          `json:"truncated"`
-	Warnings   []string      `json:"warnings"`
+	// StagedOnly are staged changes the working tree does not show: its file
+	// matches HEAD again, or is a submodule.
+	StagedOnly []ChangedFile `json:"stagedOnly"`
+	// Staged counts every change with something staged, StagedOnly's and the
+	// ones Truncated dropped included.
+	Staged int `json:"staged"`
+	// StagedRevision names what is staged, "" when nothing is: a commit names
+	// the one it was written for.
+	StagedRevision string   `json:"stagedRevision"`
+	Truncated      bool     `json:"truncated"`
+	Warnings       []string `json:"warnings"`
 }
 
 // DiffSide is one side of a diff under the 0004 limits. Content is absent

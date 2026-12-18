@@ -9,7 +9,7 @@ import { CheckIcon } from 'lucide-react'
 import { Caret, Prompt, Stage, Window } from '../kit'
 import './lean.css'
 
-const facts = ['Read-only', 'One binary', 'No Electron', 'No git binary', 'No CDN', 'Idle exit']
+const facts = ['One binary', 'No Electron', 'No CDN', 'Idle exit']
 
 export function LeanScene() {
   return (

@@ -1,6 +1,6 @@
 // Package git reads a checkout's uncommitted changes from git's own files:
 // HEAD, refs, objects, and the index. It never runs git and knows no HTTP or
-// document policy.
+// document policy; internal/gitwrite writes (decision 0209).
 //
 // Changes compare HEAD, or a branch's merge base, with the working tree. Clean and smudge filters are not
 // applied, submodules and nested repositories are skipped, and renames are
@@ -86,6 +86,9 @@ type Changes struct {
 	Truncated bool
 	// Warnings are directories the untracked walk could not read.
 	Warnings []files.Warning
+	// Staging relates every change, those Limit dropped included, to the
+	// index. Only Status reads it.
+	Staging Staging
 }
 
 // Entry is a validated change and what reading its worktree side needs.
@@ -213,13 +216,14 @@ func (r *Repository) Status(ctx context.Context, options StatusOptions) (Changes
 	if err != nil {
 		return Changes{}, err
 	}
-	return r.status(ctx, tree, options)
+	return r.status(ctx, tree, options, true)
 }
 
 // status compares tree, nil being empty, with the index and the working
-// tree as Status does with HEAD's.
-func (r *Repository) status(ctx context.Context, tree *object.Tree, options StatusOptions) (Changes, error) {
-	head, err := r.treeFiles(ctx, tree)
+// tree as Status does with HEAD's. staging also reads Changes.Staging, for
+// HEAD's tree.
+func (r *Repository) status(ctx context.Context, tree *object.Tree, options StatusOptions, staging bool) (Changes, error) {
+	head, err := r.treeEntries(ctx, tree, staging)
 	if err != nil {
 		return Changes{}, err
 	}
@@ -228,6 +232,15 @@ func (r *Repository) status(ctx context.Context, tree *object.Tree, options Stat
 		return Changes{}, err
 	}
 	worktree := r.newWorktree(staged)
+	var indexed map[string]stagedChange
+	if staging {
+		indexed = stagedChanges(head, staged)
+		for name, committed := range head {
+			if committed.mode == filemode.Submodule {
+				delete(head, name)
+			}
+		}
+	}
 
 	paths := make([]string, 0, len(head)+len(staged.entries))
 	for name := range head {
@@ -308,6 +321,11 @@ func (r *Repository) status(ctx context.Context, tree *object.Tree, options Stat
 	result := Changes{Files: changes, Warnings: warnings}
 	if result.Files == nil {
 		result.Files = []Change{}
+	}
+	if staging {
+		if result.Staging, err = worktree.staging(result.Files, indexed); err != nil {
+			return Changes{}, err
+		}
 	}
 	if options.Limit > 0 && len(result.Files) > options.Limit {
 		result.Files = result.Files[:options.Limit]
@@ -615,9 +633,9 @@ func treeFile(storage *filesystem.Storage, tree *object.Tree, name string) (reco
 	return recorded{}, false, nil
 }
 
-// treeFiles lists a tree's files by path, skipping submodules; a nil tree
-// is empty.
-func (r *Repository) treeFiles(ctx context.Context, tree *object.Tree) (map[string]recorded, error) {
+// treeEntries lists a tree's files, and its submodules when asked, by path;
+// a nil tree is empty.
+func (r *Repository) treeEntries(ctx context.Context, tree *object.Tree, submodules bool) (map[string]recorded, error) {
 	result := map[string]recorded{}
 	if tree == nil {
 		return result, nil
@@ -638,7 +656,7 @@ func (r *Repository) treeFiles(ctx context.Context, tree *object.Tree) (map[stri
 				if err := walk(child, name+"/"); err != nil {
 					return err
 				}
-			case entry.Mode.IsFile():
+			case entry.Mode.IsFile(), submodules && entry.Mode == filemode.Submodule:
 				result[name] = recorded{hash: entry.Hash, mode: entry.Mode}
 			}
 		}
@@ -652,6 +670,10 @@ func (r *Repository) treeFiles(ctx context.Context, tree *object.Tree) (map[stri
 type stagedFiles struct {
 	entries  map[string]stagedEntry
 	modified time.Time
+	// submodules are the index's submodule commits by path.
+	submodules map[string]plumbing.Hash
+	// conflicted reports entries of an unresolved merge.
+	conflicted bool
 }
 
 type stagedEntry struct {
@@ -661,10 +683,10 @@ type stagedEntry struct {
 	trusted bool
 }
 
-// readIndex reads the index; a missing index is empty. Submodule entries are
-// skipped.
+// readIndex reads the index; a missing index is empty. Submodule entries
+// stay apart from files.
 func (r *Repository) readIndex() (stagedFiles, error) {
-	staged := stagedFiles{entries: map[string]stagedEntry{}}
+	staged := stagedFiles{entries: map[string]stagedEntry{}, submodules: map[string]plumbing.Hash{}}
 	idx, err := r.storage.Index()
 	if err != nil {
 		return staged, fmt.Errorf("read index: %w", err)
@@ -673,6 +695,10 @@ func (r *Repository) readIndex() (stagedFiles, error) {
 		staged.modified = info.ModTime()
 	}
 	for _, entry := range idx.Entries {
+		staged.conflicted = staged.conflicted || entry.Stage != 0
+		if entry.Mode == filemode.Submodule {
+			staged.submodules[entry.Name] = entry.Hash
+		}
 		if !entry.Mode.IsFile() {
 			continue
 		}

@@ -48,11 +48,20 @@ export function useChanges(project: string, viewActive: boolean) {
     return () => controller.current?.abort()
   }, [refresh])
 
+  // apply takes a list a stage request answered. Staging changes no working
+  // copy, so stats and diffs stay, unless this ended a read under way.
+  const apply = useCallback((result: ChangesResponse) => {
+    const ended = controller.current
+    controller.current = null
+    ended?.abort()
+    setState((previous) => ({ result, error: "", loading: false, read: previous.read + (previous.loading ? 1 : 0) }))
+  }, [])
+
   useRefreshOnReturn(refresh, { lastRead, viewActive })
 
   const files = state.result?.files
   const byPath = useMemo(() => new Map((files ?? []).map((file): [string, ChangedFile] => [file.path, file])), [files])
-  return { ...state, byPath, refresh }
+  return { ...state, byPath, apply, refresh }
 }
 
 export type Changes = ReturnType<typeof useChanges>

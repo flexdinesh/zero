@@ -439,8 +439,8 @@ test.describe("touch Source Control", () => {
     test.skip(!existsSync(path.join(gitFixtureRoot, ".git")), "git is not installed")
     await routeHistory(page)
     const changes: ChangesResponse = {
-      repository: true, branch: "feature", truncated: false, warnings: [],
-      files: Array.from({ length: changeCount }, (_, index) => ({ path: changePath(index + 1), status: "untracked" })),
+      repository: true, branch: "feature", stagedOnly: [], staged: 0, stagedRevision: "", truncated: false, warnings: [],
+      files: Array.from({ length: changeCount }, (_, index) => ({ path: changePath(index + 1), status: "untracked", stage: "none" })),
     }
     await page.route("**/api/changes?*", (route) => route.fulfill({ json: changes }))
     await page.goto(gitProject)

@@ -1176,7 +1176,7 @@ func (r *Repository) BranchWorkingFiles(ctx context.Context, base string, option
 	if err != nil {
 		return BranchWorking{}, Changes{}, err
 	}
-	changes, err := r.status(ctx, tree, options)
+	changes, err := r.status(ctx, tree, options, false)
 	if err != nil {
 		return BranchWorking{}, Changes{}, err
 	}

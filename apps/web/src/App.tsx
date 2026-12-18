@@ -53,6 +53,7 @@ import { useNarrowElement } from "./lib/use-narrow-element.ts"
 import { useChanges } from "./features/source-control/use-changes.ts"
 import { useChangeMarkers } from "./features/source-control/use-change-markers.ts"
 import { markerLine } from "./features/source-control/change-markers.ts"
+import { useCommitting } from "./features/source-control/use-committing.ts"
 import { useCommits } from "./features/source-control/use-commits.ts"
 import { useCompareData } from "./features/source-control/use-compare-data.ts"
 import { useDiffOptions } from "./features/source-control/use-diff-options.ts"
@@ -402,6 +403,15 @@ export function App({ project }: AppProps) {
     filterToFile(path, !sidebar.mobile)
     revealSidebar("source-control")
   }, [filterToFile, revealSidebar, sidebar.mobile])
+  const { refresh: refreshChanges } = changes
+  const { refresh: refreshCommits } = commits
+  const { refresh: refreshStack } = stack
+  const onCommitted = useCallback(() => {
+    refreshChanges()
+    refreshCommits()
+    refreshStack()
+  }, [refreshChanges, refreshCommits, refreshStack])
+  const committing = useCommitting(project, { active: sourceControlActive || reviewCompare?.kind === "working", changes, onCommitted })
   const refs = useRefs(project)
   const chooseProject = useCallback(() => openProjects.current(), [])
   const chooseWorktree = useCallback(() => openProjects.current({ worktrees: true }), [])
@@ -908,9 +918,6 @@ export function App({ project }: AppProps) {
   const liveDocument = routedPage && !routedPage.at && (routedPage.hasFile || editingShown) ? routedPage.selected : ""
   const searchShown = visibleSidebarView === "search"
   const leaveSearch = useCallback(() => main.current?.focus({ preventScroll: true }), [main])
-  const { refresh: refreshChanges } = changes
-  const { refresh: refreshCommits } = commits
-  const { refresh: refreshStack } = stack
   // gitVersion counts git state changes (HEAD may have moved); Source's
   // change markers reread with it.
   const [gitVersion, setGitVersion] = useState(0)
@@ -1183,7 +1190,7 @@ export function App({ project }: AppProps) {
             <WalkthroughsView project={project} session={walkthroughs} context={compareContext} mobile={mobileSidebar}
               shown={walkthroughsShown} onPresent={present} onDismiss={sidebar.dismiss} />
           </SidebarBody>}
-          sourceControl={<SourceControlSidebarView active={visibleSidebarView === "source-control"} changes={changes} commits={commits} stack={stack} refs={refs}
+          sourceControl={<SourceControlSidebarView project={project} committing={committing} active={visibleSidebarView === "source-control"} changes={changes} commits={commits} stack={stack} refs={refs}
             working={workingData} workingPath={reviewCompare?.kind === "working" ? currentFile : ""}
             review={reviewCompare} allOnly={allOnly} mobile={sidebar.mobile}
             onDismiss={sidebar.dismiss} onOpenReview={openReview} />}
@@ -1237,7 +1244,8 @@ export function App({ project }: AppProps) {
               onStatus={setReviewStatus} onOpenFile={openReviewFile}
               onAllExpandedChange={setAnyFileExpanded} onRegisterHunkStep={registerHunkStep} annotation={reviewAnnotation}
               comments={reviewFeedback.comments}
-              scope={scope} marked={markedPaths} revealRequest={revealRequest} /> : undefined}
+              scope={scope} marked={markedPaths} committing={shownReview.kind === "working" ? committing : undefined}
+              revealRequest={revealRequest} /> : undefined}
             diffShown={reviewCompare !== null}
             edit={editing.session ? <EditSurface editing={editing} language={page.highlightDisabled ? null : page.documentType?.language ?? null}
               label={`${page.documentType?.label ?? "File"} editor`} wordWrap={wordWrap === true} diffOptions={diffOptions.options}

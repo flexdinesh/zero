@@ -596,10 +596,10 @@ test("every Source Control pane scrolls in one lane at the sidebar's edge", asyn
   const edge = await right(changeRow(page, "README.md"))
   expect(await right(commitRow(page, featureSubject))).toBe(edge)
   expect(await right(branchesList(page).getByRole("option").first())).toBe(edge)
-  // The tree owns its scroller, so it spans its pane's full width.
+  // The tree's rows end there too.
   await pane(page, "Uncommitted").getByRole("button", { name: "View as Tree" }).click()
   await expect(pane(page, "Uncommitted").getByRole("treeitem", { name: "README.md", exact: true })).toBeVisible()
-  expect(await right(pane(page, "Uncommitted").locator(".file-tree-host"))).toBe(await right(pane(page, "Uncommitted")))
+  expect(await right(pane(page, "Uncommitted").getByRole("treeitem", { name: "README.md", exact: true }))).toBe(edge)
 })
 
 // Rows end at ListRow's end inset, so a row's trailing status and diff glyph
@@ -691,8 +691,8 @@ test("the changes tree marks folders with folder icons", async ({ page }) => {
   await openSourceControl(page)
   await pane(page, "Uncommitted").getByRole("button", { name: "View as Tree" }).click()
   const row = (name: string) => pane(page, "Uncommitted").getByRole("treeitem", { name, exact: true })
-  await expect(row("src").locator('[data-item-section="folder-icon"] svg')).toHaveAttribute("data-icon-name", "file-tree-icon-folder-open")
-  await expect(row("README.md").locator('[data-item-section="folder-icon"]')).toHaveCount(0)
+  await expect(row("src").locator('[data-icon-name="zero-folder-open"]')).toBeVisible()
+  await expect(row("README.md").locator("[data-icon-name]")).toHaveCount(0)
 })
 
 test("a commit's details chevron adds no fill over its hovered row", async ({ page }) => {
@@ -1062,9 +1062,9 @@ for (const activation of ["Files rail", "mobile Files sheet", "Uncommitted list"
       } else if (activation === "Uncommitted list") {
         await changeRow(page, "src/app.ts").getByText("app.ts", { exact: true }).click()
       } else {
-        const tree = working ? pane(page, "Uncommitted") : rail(page)
-        // Click the shadow-DOM label, including when its row is already selected.
-        await tree.getByRole("treeitem", { name: "app.ts", exact: true }).locator('[data-item-section="content"]').click()
+        const row = (working ? pane(page, "Uncommitted") : rail(page)).getByRole("treeitem", { name: "app.ts", exact: true })
+        // Click the label, the rail's in its shadow DOM, including when its row is already selected.
+        await row.locator(working ? ".changes-row-name" : '[data-item-section="content"]').click()
       }
       await expect(page).toHaveURL(/#f=src\/app\.ts$/)
       await expect(fileToggle(page, "src/app.ts")).toHaveAttribute("aria-expanded", "true")
@@ -1621,7 +1621,7 @@ test("marking a file Viewed closes it and moves to the next file not yet viewed"
 
 test("] and [ move between a review's files and v toggles Viewed on the current file", async ({ page }) => {
   await openReview(page, "review=working#f=README.md")
-  await expect(page.getByRole("main").locator(".review")).toHaveAttribute("aria-keyshortcuts", "n F7 p Shift+F7 ] [ v c")
+  await expect(page.getByRole("main").locator(".review")).toHaveAttribute("aria-keyshortcuts", "n F7 p Shift+F7 ] [ v s c")
   await expect(reviewFile(page, "README.md").getByRole("button", { name: "Viewed" })).toBeEnabled()
   await page.getByRole("main").focus()
   await page.keyboard.press("]")

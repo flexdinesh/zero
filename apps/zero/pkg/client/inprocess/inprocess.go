@@ -118,6 +118,26 @@ func (c *Client) Changes(ctx context.Context, project string) (contract.ChangesR
 	return call(ctx, func() (contract.ChangesResponse, error) { return c.app.SourceControl.Changes(ctx, project) })
 }
 
+func (c *Client) Stage(ctx context.Context, request contract.StageRequest) (contract.ChangesResponse, error) {
+	return call(ctx, func() (contract.ChangesResponse, error) { return c.app.Committing.Stage(ctx, request) })
+}
+
+func (c *Client) CommitState(ctx context.Context, project string) (contract.CommitState, error) {
+	return call(ctx, func() (contract.CommitState, error) { return c.app.Committing.State(ctx, project) })
+}
+
+func (c *Client) Commit(ctx context.Context, request contract.CommitRequest) (contract.CommitState, error) {
+	return call(ctx, func() (contract.CommitState, error) { return c.app.Committing.Commit(ctx, request) })
+}
+
+func (c *Client) CancelCommit(ctx context.Context, project string) (contract.CommitState, error) {
+	return call(ctx, func() (contract.CommitState, error) { return c.app.Committing.Cancel(ctx, project) })
+}
+
+func (c *Client) UndoCommit(ctx context.Context, request contract.UndoCommitRequest) (contract.CommitState, error) {
+	return call(ctx, func() (contract.CommitState, error) { return c.app.Committing.Undo(ctx, request) })
+}
+
 func (c *Client) Diff(ctx context.Context, request contract.DiffRequest) (contract.DiffResponse, error) {
 	return call(ctx, func() (contract.DiffResponse, error) { return c.app.SourceControl.Diff(ctx, request) })
 }
