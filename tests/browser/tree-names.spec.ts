@@ -16,8 +16,9 @@ function write(root: string, file: string) {
   writeFileSync(path.join(root, file), "export {}\n")
 }
 
+// Explorer rows are Pierre's; Source Control's are the app's own (decision 0209).
 function content(row: Locator) {
-  return row.locator('[data-item-section="content"]')
+  return row.locator('[data-item-section="content"], .changes-row-name')
 }
 
 // expectName checks a row's name is one plain string, laid out on one line
@@ -56,5 +57,5 @@ test("Source Control Files tree names truncate once at the end", async ({ page, 
   await uncommitted.getByRole("button", { name: "View as Tree" }).click()
   await expectName(uncommitted.getByRole("treeitem", { name: "data.ts", exact: true }), "data.ts", false)
   await expectName(uncommitted.getByRole("treeitem", { name: longName, exact: true }), longName, true)
-  await expectName(uncommitted.getByRole("treeitem", { name: chain.split("/").join(" / "), exact: true }), chain, false)
+  await expectName(uncommitted.getByRole("treeitem", { name: chain, exact: true }), chain, false)
 })
