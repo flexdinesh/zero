@@ -3,9 +3,10 @@ import { useEffect, useRef, useState } from "react"
 import { Button } from "../../components/ui/button.tsx"
 import { StatusMessage } from "../../components/ui/notice.tsx"
 import { TextArea } from "../../components/ui/text-field.tsx"
+import { isSendKey, sendKeys } from "../../lib/send-key.ts"
 import { readDraft, writeDraft } from "./feedback-drafts.ts"
 import { anchorKey, anchorLabel, type FeedbackAnchorInput } from "./feedback-model.ts"
-import { isSendKey, sendKeys, zoneEvents } from "./FeedbackThreadZone.tsx"
+import { zoneEvents } from "./FeedbackThreadZone.tsx"
 
 export interface FeedbackComposerProps {
   anchor: FeedbackAnchorInput

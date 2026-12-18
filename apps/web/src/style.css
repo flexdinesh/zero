@@ -9,6 +9,7 @@
 @import "./components/ui/button.css" layer(ui);
 @import "./components/ui/icon-button.css" layer(ui);
 @import "./components/ui/toggle-button.css" layer(ui);
+@import "./components/ui/checkbox.css" layer(ui);
 @import "./components/ui/segmented-control.css" layer(ui);
 @import "./components/ui/slider.css" layer(ui);
 @import "./components/ui/text-field.css" layer(ui);

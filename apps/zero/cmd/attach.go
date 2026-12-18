@@ -21,6 +21,7 @@ import (
 	"github.com/flexdinesh/zero/internal/browser"
 	"github.com/flexdinesh/zero/internal/daemon"
 	"github.com/flexdinesh/zero/internal/desktopapp"
+	"github.com/flexdinesh/zero/internal/gitwrite"
 	"github.com/flexdinesh/zero/internal/projects"
 	"github.com/flexdinesh/zero/internal/runtime"
 	"github.com/flexdinesh/zero/internal/sandbox"
@@ -337,7 +338,7 @@ func serveStdio(ctx context.Context, dir string, wire io.ReadWriteCloser) error 
 		return err
 	}
 	rt, err := runtime.New(runtime.Config{Roots: roots, Depth: defaultDepth, ScanDepth: defaultScanDepth,
-		Server: app.ServerInfo{Mode: contract.DiagnosticsStdio, InstallMethod: installMethodName}})
+		Server: app.ServerInfo{Mode: contract.DiagnosticsStdio, InstallMethod: installMethodName}, GitEnvironment: gitwrite.LoginEnvironment})
 	if err != nil {
 		return err
 	}

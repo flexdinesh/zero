@@ -828,6 +828,7 @@ func TestEveryAPIFixtureDecodesStrictly(t *testing.T) {
 		{"diff-*.json", func() any { return &contract.DiffResponse{} }},
 		{"commits*.json", func() any { return &contract.CommitsResponse{} }},
 		{"commit-files.json", func() any { return &contract.CommitFilesResponse{} }},
+		{"commit-state*.json", func() any { return &contract.CommitState{} }},
 		{"branch-files*.json", func() any { return &contract.BranchFilesResponse{} }},
 		{"branch-stack.json", func() any { return &contract.StackResponse{} }},
 		{"range-files.json", func() any { return &contract.RangeFilesResponse{} }},

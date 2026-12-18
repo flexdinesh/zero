@@ -26,8 +26,8 @@ const commits: Commit[] = Array.from({ length: pageSize * pageCount }, (_, index
   author: { name: "Window fixture", email: "fixture@example.test" }, authorTime: "2026-11-18T00:00:00Z",
 }))
 const changes: ChangesResponse = {
-  repository: true, branch: "feature", truncated: false, warnings: [],
-  files: Array.from({ length: 5000 }, (_, index) => ({ path: `window-changes/${sequence(index)}.ts`, status: "modified" })),
+  repository: true, branch: "feature", stagedOnly: [], staged: 0, stagedRevision: "", truncated: false, warnings: [],
+  files: Array.from({ length: 5000 }, (_, index) => ({ path: `window-changes/${sequence(index)}.ts`, status: "modified", stage: "none" })),
 }
 
 async function serveRows(page: Page) {

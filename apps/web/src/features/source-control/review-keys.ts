@@ -1,13 +1,14 @@
 // Review keys (decision 0117): outside text fields, ] and [ go to the next
 // and previous file, and v toggles Viewed on the current file; c comments
-// on the selected lines (decision 0120); n and p, or F7 and Shift+F7 even in
+// on the selected lines (decision 0120); s stages or unstages the current
+// file of Uncommitted (decision 0209); n and p, or F7 and Shift+F7 even in
 // text fields, step to the next and previous change (decision 0124). Pure.
 
-export type ReviewKeyCommand = "nextFile" | "previousFile" | "nextChange" | "previousChange" | "toggleViewed" | "comment"
+export type ReviewKeyCommand = "nextFile" | "previousFile" | "nextChange" | "previousChange" | "toggleViewed" | "toggleStaged" | "comment"
 
 // reviewKeyShortcuts are the keys as aria-keyshortcuts names them.
 export const reviewKeyShortcuts: Readonly<Record<ReviewKeyCommand, string>> = {
-  nextFile: "]", previousFile: "[", nextChange: "n F7", previousChange: "p Shift+F7", toggleViewed: "v", comment: "c",
+  nextFile: "]", previousFile: "[", nextChange: "n F7", previousChange: "p Shift+F7", toggleViewed: "v", toggleStaged: "s", comment: "c",
 }
 
 export interface ReviewKeyEvent {
@@ -32,6 +33,7 @@ export function reviewKeyCommand(event: ReviewKeyEvent): ReviewKeyCommand | null
   if (event.key === "]") return "nextFile"
   if (event.key === "[") return "previousFile"
   if (event.key === "v") return "toggleViewed"
+  if (event.key === "s") return "toggleStaged"
   if (event.key === "c") return "comment"
   return null
 }

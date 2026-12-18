@@ -1,0 +1,51 @@
+.ui-checkbox {
+  display: inline-grid;
+  width: var(--checkbox-hit, var(--control-xs));
+  height: var(--control-xs);
+  flex: none;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.ui-checkbox-box {
+  display: grid;
+  box-sizing: border-box;
+  width: var(--icon-sm);
+  height: var(--icon-sm);
+  place-items: center;
+  border: 1px solid var(--color-field-border);
+  color: var(--color-on-accent);
+  background: var(--color-field-bg);
+}
+
+.ui-checkbox-box > svg {
+  width: var(--icon-xs);
+  height: var(--icon-xs);
+  stroke-width: 3;
+}
+
+.ui-checkbox:hover:not([aria-disabled="true"]) > .ui-checkbox-box {
+  border-color: var(--color-accent);
+}
+
+.ui-checkbox:not([aria-checked="false"]) > .ui-checkbox-box {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+}
+
+.ui-checkbox:focus-visible {
+  outline: 0;
+}
+
+.ui-checkbox:focus-visible > .ui-checkbox-box {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 1px;
+}
+
+.ui-checkbox[aria-disabled="true"] {
+  cursor: default;
+  opacity: 0.5;
+}

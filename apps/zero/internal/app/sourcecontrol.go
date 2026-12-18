@@ -72,7 +72,7 @@ func (s *SourceControl) Changes(ctx context.Context, projectID string) (contract
 	if err != nil {
 		return contract.ChangesResponse{}, err
 	}
-	response := contract.ChangesResponse{Files: []contract.ChangedFile{}, Warnings: []string{}}
+	response := contract.ChangesResponse{Files: []contract.ChangedFile{}, StagedOnly: []contract.ChangedFile{}, Warnings: []string{}}
 	repo, err := git.Open(project.Root)
 	if errors.Is(err, git.ErrNotRepository) {
 		return response, nil
@@ -91,6 +91,16 @@ func (s *SourceControl) Changes(ctx context.Context, projectID string) (contract
 	response.Repository = true
 	response.Branch = repo.Branch()
 	response.Files = changedFiles(changes.Files)
+	for i, file := range response.Files {
+		response.Files[i].Stage = contract.StageState(changes.Staging.Stages[file.Path])
+	}
+	// What is staged of these differs from the working tree.
+	response.StagedOnly = changedFiles(changes.Staging.Only)
+	for i := range response.StagedOnly {
+		response.StagedOnly[i].Stage = contract.StagePartial
+	}
+	response.Staged = changes.Staging.Count
+	response.StagedRevision = changes.Staging.Revision
 	response.Truncated = changes.Truncated
 	response.Warnings = warningStrings(changes.Warnings)
 	return response, nil

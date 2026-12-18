@@ -216,7 +216,7 @@ func addBrowserFlags(command *cobra.Command, opts *options) {
 	flags.StringVar(&opts.host, "host", defaultHost, "IP address to bind")
 	flags.IntVar(&opts.port, "port", 0, "port (0 asks the OS); defaults to the first free port from 7971 to 7980")
 	flags.BoolVar(&opts.noOpen, "no-open", false, "do not open the browser automatically")
-	flags.BoolVar(&opts.readOnly, "read-only", false, "serve the folder read-only: files cannot be edited or saved")
+	flags.BoolVar(&opts.readOnly, "read-only", false, "serve the folder read-only: nothing can be edited, staged, or committed")
 	flags.StringVar(&opts.repo, "repo", "", "open the checkout of a repository identity or remote URL (github.com/owner/repo) that the zero daemon serves, instead of a path")
 }
 

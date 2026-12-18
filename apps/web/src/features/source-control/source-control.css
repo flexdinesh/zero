@@ -103,6 +103,28 @@
   white-space: nowrap;
 }
 
+/* The staged count shows whole or not at all: an empty first item lets the
+   text wrap to a second line, which the height hides. */
+.scm-pane-staged {
+  display: flex;
+  min-width: 0;
+  height: var(--text-xs--line-height);
+  flex: 1;
+  flex-wrap: wrap;
+  overflow: hidden;
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  font-weight: 400;
+  line-height: var(--text-xs--line-height);
+  white-space: nowrap;
+}
+
+.scm-pane-staged::before {
+  width: 1px;
+  height: 100%;
+  content: "";
+}
+
 /* Commits' filter row sits above its body, set off by a hairline. */
 .scm-pane-actions {
   display: flex;
@@ -169,21 +191,39 @@
   flex-direction: column;
 }
 
-.changes-pane .file-tree-host {
-  min-height: 0;
-  flex: 1;
-}
-
-/* Phones stack panes at their natural height; the tree keeps a usable one. */
-.scm-panes[data-mobile] .changes-pane .file-tree-host {
-  min-height: 8rem;
-}
-
 .changes-scroll {
   min-height: 0;
   flex: 1;
   overflow: auto;
   padding-bottom: var(--space-1);
+}
+
+/* A row's checkbox is its sibling, over the row's leading inset: the row is
+   one option or tree item, and the box its own control (decision 0209). */
+.changes-item {
+  --checkbox-hit: var(--row-indent-nested);
+  position: relative;
+}
+
+.changes-stage {
+  position: absolute;
+  inset: 0 auto 0 0;
+  height: auto;
+}
+
+/* Touch widens the box's target and the inset it sits in. */
+.scm-panes[data-mobile] .changes-item {
+  --checkbox-hit: var(--control-touch);
+  --row-indent-nested: var(--control-touch);
+}
+
+.changes-row-depth,
+.changes-row-twist {
+  flex: none;
+}
+
+.changes-row-twist {
+  width: var(--icon-xs);
 }
 
 .changes-row {
@@ -229,8 +269,162 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* What changed after it was staged, which a commit leaves out. */
+.changes-row-partial {
+  flex: none;
+  color: var(--color-warning);
+  font-size: var(--text-xs);
+}
+
 .changes-row[data-selected] :is(.changes-row-name, .changes-row-folder, .changes-row-stats) {
   color: inherit;
+}
+
+/* The composer ends the pane under its list (decision 0209): the last commit,
+   a failure, the message, and the commit button. */
+.commit-composer {
+  display: grid;
+  flex: none;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  border-top: 1px solid var(--color-border);
+}
+
+.commit-done {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-text-secondary);
+  font-size: var(--text-xs);
+}
+
+.commit-done-subject {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.commit-message {
+  min-height: 3.5rem;
+  max-height: 10rem;
+  resize: none;
+}
+
+.commit-message:read-only {
+  color: var(--color-text-muted);
+}
+
+.commit-message::placeholder {
+  color: var(--color-text-muted);
+  opacity: 1;
+}
+
+.commit-footer {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.commit-hint {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.commit-split {
+  display: inline-flex;
+  flex: none;
+}
+
+/* The menu's button joins the commit button on a hairline of its ink. */
+.commit-split > .commit-menu {
+  width: var(--control-md);
+  padding: 0;
+  border-left-color: color-mix(in srgb, var(--color-on-accent) 35%, var(--color-accent));
+}
+
+.commit-blocked {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.commit-command {
+  display: flex;
+  min-width: 0;
+  align-items: flex-start;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-2);
+  background: var(--color-surface-recessed);
+}
+
+.commit-command code {
+  min-width: 0;
+  flex: 1;
+  color: var(--color-text-primary);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  overflow-wrap: anywhere;
+}
+
+.commit-error-text {
+  min-width: 0;
+  flex: 1;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.commit-failed {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-2) var(--space-2);
+}
+
+.commit-failed-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-weight: 600;
+}
+
+.commit-failed-header > :first-child {
+  flex: 1;
+}
+
+.commit-output {
+  min-width: 0;
+  margin: 0;
+  overflow: auto;
+  color: var(--color-text-primary);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.commit-failed .commit-output {
+  max-height: 8rem;
+}
+
+.commit-output-dialog .commit-output {
+  max-height: 70vh;
+  padding: var(--space-3);
+}
+
+.commit-output-dialog .commit-note {
+  padding: var(--space-2) var(--space-3) 0;
 }
 
 .compare-list,

@@ -28,8 +28,8 @@ rewriting history; update `Status` on the old record.
 | [0020](0020-activity-bar-and-search-view.md) | Activity bar and VS Code-style Search view | Accepted |
 | [0021](0021-built-frontend-on-release-tags-and-edge.md) | Built frontend on release tags and edge | Superseded by 0079 |
 | [0022](0022-excalidraw-only-mermaid.md) | Excalidraw-only Mermaid; no feature flags | Superseded by 0025 |
-| [0023](0023-git-ignore-sources.md) | Git ignore sources: global excludes and worktrees | `.git` file clause superseded by 0031 |
-| [0024](0024-source-control-view-and-working-tree-diffs.md) | Source Control view and working-tree diffs | Highlighting superseded by 0029; UI by 0035; no-polling refresh by 0050; browser diff parsing by 0083 |
+| [0023](0023-git-ignore-sources.md) | Git ignore sources: global excludes and worktrees | `.git` file clause superseded by 0031; never running `git` by 0209, for writes |
+| [0024](0024-source-control-view-and-working-tree-diffs.md) | Source Control view and working-tree diffs | Highlighting superseded by 0029; UI by 0035; no-polling refresh by 0050; browser diff parsing by 0083; never running `git` by 0209, for writes |
 | [0025](0025-ondine-mermaid.md) | Ondine renders Mermaid as themed SVG | Accepted |
 | [0026](0026-vocs-user-docs-site.md) | Vocs user docs site | Partially superseded by 0074 |
 | [0027](0027-commit-history-in-source-control.md) | Commit history in Source Control | Extended by 0030; UI superseded by 0035; no-polling refresh by 0050 |
@@ -207,3 +207,4 @@ rewriting history; update `Status` on the old record.
 | [0206](0206-scan-budget-and-unread-folders.md) | Scan to a budget; show every folder, read the rest on demand | Accepted; supersedes 0060's depth scope and 0194's Scan files prompt; extends 0050, 0145, 0192, 0196 |
 | [0207](0207-zero-dev-amber-icon.md) | Zero Dev icon is amber with a DEV band | Accepted; supersedes 0199's launcher icon |
 | [0208](0208-guide-demos.md) | Task demos and consolidated guides | Accepted, extends 0141, 0142, 0144 and 0164 |
+| [0209](0209-stage-and-commit.md) | Stage and commit | Accepted; extends 0024, 0040, 0117, 0196; supersedes 0023 and 0024 on never running git, for writes |

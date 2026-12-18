@@ -80,8 +80,10 @@ outdated side, then restart `zero <path> --remote` if you updated the host.
 ## Security
 
 The string contains a token and pins the server's TLS certificate. Treat it
-as a password. Anyone with the string and network access can read files
-and save edits where allowed. Remote windows can't reveal local files or
+as a password. Anyone with the string and network access can read files,
+save edits and commit where allowed. Committing runs the repository's Git
+hooks, so treat access as permission to run commands on the host as your
+user. Serve with `--read-only` to block both. Remote windows can't reveal local files or
 read another window's data.
 
 Stopping the listener leaves credentials valid across restarts. To revoke
@@ -136,8 +138,9 @@ zero ~/code/foo --tailscale
 
 Open the printed HTTPS URL on a [tailnet](https://tailscale.com) device.
 **Access depends on tailnet rules alone.** There's no token. Anyone allowed
-through can add any folder the host user can read and edit files where
-permissions allow. Other users on the host can also reach the local proxy port.
+through can add any folder the host user can read, and edit files and commit
+where permissions allow, which runs the repository's Git hooks. Serve with
+`--read-only` to block both. Other users on the host can also reach the local proxy port.
 
 Install the Tailscale CLI, connect to the tailnet and enable **HTTPS
 Certificates** on the admin console's DNS page. On Linux, run

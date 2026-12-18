@@ -1,0 +1,18 @@
+{
+  "blocked": "",
+  "branch": "main",
+  "head": "8d1c0b9a7f6e5d4c3b2a19081726354453627180",
+  "message": "feat: greet by name",
+  "pushed": false,
+  "running": false,
+  "seconds": 0,
+  "last": {
+    "id": 2,
+    "outcome": "committed",
+    "hash": "8d1c0b9a7f6e5d4c3b2a19081726354453627180",
+    "subject": "feat: greet by name",
+    "output": "",
+    "outputTruncated": false,
+    "undoable": true
+  }
+}

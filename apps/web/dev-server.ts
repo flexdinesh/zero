@@ -209,7 +209,8 @@ export function shouldOpenBrowser(environment: Environment): boolean {
 }
 
 export function mockFixtureName(method: string, rawURL: string): MockFixture | undefined {
-  if (method !== "GET") return undefined
+  const write = method === "POST" && /^\/(?:stage|commit|undo-commit)$/.test(rawURL)
+  if (method !== "GET" && !write) return undefined
   const url = new URL(rawURL, "http://localhost")
   switch (url.pathname) {
     case "/metrics":
@@ -249,6 +250,12 @@ export function mockFixtureName(method: string, rawURL: string): MockFixture | u
       return { name: "navigation-status.json", status: 200 }
     case "/changes":
       return { name: "changes.json", status: 200 }
+    // The mock repository stays as it is: staging and committing answer it.
+    case "/stage":
+      return { name: "changes.json", status: 200 }
+    case "/commit":
+    case "/undo-commit":
+      return { name: "commit-state.json", status: 200 }
     case "/diff": {
       const unknownBase = url.searchParams.has("branch") ? mockUnknownBase(url.searchParams) : undefined
       if (unknownBase) return unknownBase

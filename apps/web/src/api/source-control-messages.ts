@@ -25,6 +25,11 @@ export function historyError(reason: string): string {
 }
 
 function phrased(prefix: string, reason: string): string {
-  const message = reason.startsWith(prefix) ? reason : `${prefix}${reason}`
+  return sentence(reason.startsWith(prefix) ? reason : `${prefix}${reason}`)
+}
+
+// sentence starts a reason with a capital and ends it with a stop.
+export function sentence(reason: string): string {
+  const message = reason.charAt(0).toUpperCase() + reason.slice(1)
   return /[.!?]$/.test(message) ? message : `${message}.`
 }

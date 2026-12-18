@@ -127,7 +127,7 @@ function FeatureCopy({ id }: { id: FeatureId }) {
           <h2>Lean by construction.</h2>
           <p className="landing-lede">
             One Go binary with its web app embedded. The desktop app uses the OS web view, not Electron. Files
-            change only when you save an edit, and git objects are read directly, never through the git binary.
+            change only when you save an edit, and git objects are read directly. Your own git makes the commits.
           </p>
           <InstallTabs />
           <Actions />

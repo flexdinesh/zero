@@ -108,17 +108,23 @@ func TestChangesListsRepositoryChanges(t *testing.T) {
 		Repository: true,
 		Branch:     "master",
 		Files: []contract.ChangedFile{
-			{Path: "added.go", Status: contract.ChangeAdded},
-			{Path: "data.bin", Status: contract.ChangeModified},
-			{Path: "doc.md", Status: contract.ChangeModified},
-			{Path: "gone.md", Status: contract.ChangeDeleted},
-			{Path: "large.txt", Status: contract.ChangeModified},
-			{Path: "moved/new.md", OldPath: "old.md", Status: contract.ChangeRenamed},
-			{Path: "notes.txt", Status: contract.ChangeUntracked},
-			{Path: "scope/x.zzz", Status: contract.ChangeModified},
+			{Path: "added.go", Status: contract.ChangeAdded, Stage: contract.StageAll},
+			{Path: "data.bin", Status: contract.ChangeModified, Stage: contract.StageNone},
+			{Path: "doc.md", Status: contract.ChangeModified, Stage: contract.StageNone},
+			{Path: "gone.md", Status: contract.ChangeDeleted, Stage: contract.StageNone},
+			{Path: "large.txt", Status: contract.ChangeModified, Stage: contract.StageNone},
+			{Path: "moved/new.md", OldPath: "old.md", Status: contract.ChangeRenamed, Stage: contract.StageNone},
+			{Path: "notes.txt", Status: contract.ChangeUntracked, Stage: contract.StageNone},
+			{Path: "scope/x.zzz", Status: contract.ChangeModified, Stage: contract.StageNone},
 		},
-		Warnings: []string{},
+		StagedOnly: []contract.ChangedFile{},
+		Staged:     1,
+		Warnings:   []string{},
 	}
+	if changes.StagedRevision == "" {
+		t.Error("something is staged, but stagedRevision is empty")
+	}
+	want.StagedRevision = changes.StagedRevision
 	if !reflect.DeepEqual(changes, want) {
 		t.Fatalf("changes = %+v\nwant      %+v", changes, want)
 	}
@@ -133,7 +139,7 @@ func TestChangesReportsFoldersAndProjectErrors(t *testing.T) {
 	if status := requestJSON(t, app, "/api/changes?project=.", &changes); status != http.StatusOK {
 		t.Fatalf("status = %d", status)
 	}
-	if want := (contract.ChangesResponse{Files: []contract.ChangedFile{}, Warnings: []string{}}); !reflect.DeepEqual(changes, want) {
+	if want := (contract.ChangesResponse{Files: []contract.ChangedFile{}, StagedOnly: []contract.ChangedFile{}, Warnings: []string{}}); !reflect.DeepEqual(changes, want) {
 		t.Fatalf("folder changes = %+v", changes)
 	}
 	var failure errorResponse

@@ -350,6 +350,10 @@ func TestBranchFilesListMergeBaseToHeadChanges(t *testing.T) {
 	requestJSON(t, app, "/api/branch-files?project=.&uncommitted=1", &working)
 	var changes contract.ChangesResponse
 	requestJSON(t, app, "/api/changes?project=.", &changes)
+	// Only the change list says what is staged.
+	for i := range changes.Files {
+		changes.Files[i].Stage = ""
+	}
 	if working.Ahead != 0 || len(working.Files) == 0 || !reflect.DeepEqual(working.Files, changes.Files) {
 		t.Fatalf("nothing ahead with uncommitted = %+v, changes %+v", working.Files, changes.Files)
 	}
@@ -567,6 +571,10 @@ func TestHistoryFixturesMatchServerContract(t *testing.T) {
 	decodeFixture(t, filepath.Join(dir, "branch-files-uncommitted.json"), &working)
 	var changes contract.ChangesResponse
 	decodeFixture(t, filepath.Join(dir, "changes.json"), &changes)
+	// Only the change list says what is staged.
+	for i := range changes.Files {
+		changes.Files[i].Stage = ""
+	}
 	if working.Branch != branch.Branch || working.Base != branch.Base || working.MergeBase != branch.MergeBase || working.Head != branch.Head ||
 		working.Ahead != branch.Ahead || !reflect.DeepEqual(working.Files, changes.Files) {
 		t.Errorf("branch-files-uncommitted = %+v, branch-files = %+v, changes = %+v", working, branch, changes.Files)

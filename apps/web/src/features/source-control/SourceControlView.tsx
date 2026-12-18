@@ -1,4 +1,4 @@
-import { ChevronsDownUpIcon, ChevronsUpDownIcon, FileDiffIcon, ListIcon, ListTreeIcon, RefreshCwIcon, XIcon } from "lucide-react"
+import { ChevronsDownUpIcon, ChevronsUpDownIcon, FileDiffIcon, ListIcon, ListTreeIcon, RefreshCwIcon, SquareCheckBigIcon, SquareMinusIcon, XIcon } from "lucide-react"
 import { Fragment, useMemo, useState, type ReactNode } from "react"
 
 import { Badge } from "../../components/ui/badge.tsx"
@@ -6,15 +6,13 @@ import { IconButton } from "../../components/ui/icon-button.tsx"
 import { ProgressBar } from "../../components/ui/progress-bar.tsx"
 import { SegmentedControl, SegmentedItem } from "../../components/ui/segmented-control.tsx"
 import { StatusMessage } from "../../components/ui/notice.tsx"
-import { treeRowHeight } from "../../components/ui/tree-rows.ts"
 import { ViewHeader } from "../../components/ui/view-header.tsx"
-import { useSettings } from "../../settings/SettingsProvider.tsx"
-import { uiScale } from "../../settings/settings.ts"
 import { SidebarBody } from "../../workspace/SidebarBody.tsx"
 import { BranchesPane } from "./BranchesPane.tsx"
 import { isFiltered } from "./commit-filter.ts"
 import { CommitsPane } from "./CommitsPane.tsx"
 import { compareKey, workingCompare, type Compare } from "./compare.ts"
+import type { CompareFile } from "./compare-files.ts"
 import type { CollapseRequest } from "./FilesTree.tsx"
 import { Pane, PaneSash } from "./Pane.tsx"
 import { paneIds, paneOpen, type PaneId } from "./source-control-layout.ts"
@@ -24,12 +22,15 @@ import type { BranchStack } from "./use-branch-stack.ts"
 import type { Changes } from "./use-changes.ts"
 import type { Commits } from "./use-commits.ts"
 import type { CompareData } from "./use-compare-data.ts"
+import type { CommittingState } from "./use-committing.ts"
 import type { Refs } from "./use-refs.ts"
 import { usePaneResize } from "./use-pane-resize.ts"
 import { useSourceControlFilter, useSourceControlPanes, useSourceControlQuery } from "./SourceControlProvider.tsx"
 
 interface SourceControlViewProps {
+  project: string
   active: boolean
+  committing: CommittingState
   changes: Changes
   commits: Commits
   stack: BranchStack
@@ -50,13 +51,13 @@ interface SourceControlViewProps {
   onOpenReview(compare: Compare, focusDocument: boolean, path?: string): void
 }
 
+const noFiles: readonly CompareFile[] = []
 const paneLabels: Record<PaneId, string> = { working: "Uncommitted", commits: "Commits", branches: "Branches" }
 
 export function SourceControlSidebarView({ review, ...props }: SourceControlViewProps) {
   const panes = useSourceControlPanes()
   const query = useSourceControlQuery()
   const commitFilter = useSourceControlFilter()
-  const scale = uiScale(useSettings().settings)
   const [commitSelection, setCommitSelection] = useState<Compare | null>(null)
   const [followed, setFollowed] = useState("")
   // Follow review routes even if another sidebar view is showing.
@@ -67,7 +68,7 @@ export function SourceControlSidebarView({ review, ...props }: SourceControlView
   }
   return <SidebarBody visible={props.active}>
     <SourceControlView {...props} panes={panes} query={query} commitFilter={commitFilter} commitSelection={commitSelection}
-      setCommitSelection={setCommitSelection} itemHeight={treeRowHeight(props.mobile, scale)} />
+      setCommitSelection={setCommitSelection} />
   </SidebarBody>
 }
 
@@ -77,13 +78,12 @@ interface SourceControlBodyProps extends Omit<SourceControlViewProps, "review"> 
   commitFilter: ReturnType<typeof useSourceControlFilter>
   commitSelection: Compare | null
   setCommitSelection(selection: Compare | null): void
-  itemHeight: number
 }
 
 // SourceControlView stacks Uncommitted, Commits, and Branches (decision 0040).
 export function SourceControlView({
-  active, allOnly, changes, commits, mobile, refs, stack, working, workingPath, onDismiss, onOpenReview,
-  panes: paneLayout, query, commitFilter, commitSelection, setCommitSelection, itemHeight,
+  active, allOnly, changes, commits, committing, mobile, project, refs, stack, working, workingPath, onDismiss, onOpenReview,
+  panes: paneLayout, query, commitFilter, commitSelection, setCommitSelection,
 }: SourceControlBodyProps) {
   const layout = { ...paneLayout, ...query }
   const [anyExpanded, setAnyExpanded] = useState(true)
@@ -94,8 +94,12 @@ export function SourceControlView({
   const lanes = useMemo(() => commitLanes(history?.commits ?? [], stack.result, history ? isFiltered(history) : false),
     [history, stack.result])
   const changeCount = changes.result ? changes.result.files.length : null
+  const stagedOnly = changes.result?.stagedOnly ?? noFiles
+  const { staging, stageAll, stageBlocked } = committing
+  // The last commit and its Undo keep the pane open once all is committed.
+  const undoable = committing.state?.last?.undoable ?? false
   const empty: Record<PaneId, boolean | null> = {
-    working: changeCount === null ? null : changeCount === 0,
+    working: changeCount === null ? null : changeCount === 0 && stagedOnly.length === 0 && !undoable,
     // A filtered list that matched nothing still shows, to say so.
     commits: history ? history.commits.length === 0 && !isFiltered(history) : null,
     branches: stack.result ? stack.result.layers.length === 0 : null,
@@ -126,12 +130,18 @@ export function SourceControlView({
 
   const bodies: Record<PaneId, { note?: ReactNode; actions?: ReactNode; body: ReactNode }> = {
     working: {
-      note: changeCount !== null && changeCount > 0 && (
-        <Badge className="scm-pane-count" aria-label={`${changeCount.toLocaleString()} ${changeCount === 1 ? "file" : "files"}`}>
-          {changeCount.toLocaleString()}{changes.result?.truncated ? "+" : ""}
-        </Badge>
-      ),
+      note: <>
+        {changeCount !== null && changeCount > 0 && (
+          <Badge className="scm-pane-count" aria-label={`${changeCount.toLocaleString()} ${changeCount === 1 ? "file" : "files"}`}>
+            {changeCount.toLocaleString()}{changes.result?.truncated ? "+" : ""}
+          </Badge>
+        )}
+        {staging.count > 0 && <span className="scm-pane-staged"><span>{staging.count.toLocaleString()} staged</span></span>}
+      </>,
       actions: <>
+        <IconButton label={staging.allStaged ? "Unstage All" : "Stage All"} disabled={fileCount === 0} disabledReason={stageBlocked || undefined}
+          icon={staging.allStaged ? <SquareMinusIcon aria-hidden="true" /> : <SquareCheckBigIcon aria-hidden="true" />}
+          onClick={() => stageAll(!staging.allStaged)} />
         {layout.changesView === "tree" && (
           <IconButton label={anyExpanded ? "Collapse All Folders" : "Expand All Folders"}
             icon={anyExpanded ? <ChevronsDownUpIcon aria-hidden="true" /> : <ChevronsUpDownIcon aria-hidden="true" />}
@@ -145,9 +155,10 @@ export function SourceControlView({
           icon={<FileDiffIcon aria-hidden="true" />} disabled={fileCount === 0} onClick={() => review(workingCompare, true)} />
       </>,
       body: working && (
-        <UncommittedPane list={working.list} stats={working.stats} warnings={working.details.kind === "working" ? working.details.warnings : []}
+        <UncommittedPane project={project} branch={changes.result?.branch ?? ""} committing={committing} stagedOnly={stagedOnly}
+          list={working.list} stats={working.stats} warnings={working.details.kind === "working" ? working.details.warnings : []}
           visible={active} mobile={mobile}
-          view={layout.changesView} activePath={workingPath} itemHeight={itemHeight} collapseRequest={collapseRequest}
+          view={layout.changesView} activePath={workingPath} collapseRequest={collapseRequest}
           onExpandedChange={setAnyExpanded} onRetry={working.retry}
           onOpen={(path, focusDocument) => review(workingCompare, focusDocument, path)} />
       ),
@@ -183,7 +194,7 @@ export function SourceControlView({
         <IconButton label="Refresh" icon={<RefreshCwIcon aria-hidden="true" />} onClick={refreshAll} />
         {mobile && <IconButton label="Close source control" icon={<XIcon aria-hidden="true" />} onClick={onDismiss} />}
       </>} />
-      <ProgressBar active={changes.loading || commits.loading || stack.loading} />
+      <ProgressBar active={changes.loading || commits.loading || stack.loading || committing.sending || (committing.state?.running ?? false)} />
       {!repository ? (
         <div className="source-control-message" role="status" aria-live="polite">
           <StatusMessage>This folder isn't a git repository.</StatusMessage>

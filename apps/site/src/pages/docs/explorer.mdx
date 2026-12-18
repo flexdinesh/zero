@@ -49,8 +49,8 @@ restores a deleted file. Zero checks the file again before saving.
 consistent line endings. Check the reason beside **Edit**, folder permissions
 and container mounts. In browser mode, a non-loopback `--host` disables saves.
 
-Run `zero . --read-only` to lock a folder. Reopen it with `zero .` to allow
-edits. In browser mode, `--read-only` covers every folder on that server.
+Run `zero . --read-only` to block edits, staging and commits in a folder. Reopen
+it with `zero .` to allow them. In browser mode, `--read-only` covers every folder on that server.
 
 ## Code navigation
 
@@ -180,7 +180,7 @@ always skips Git-ignored files, including global and linked-worktree excludes.
 ## Source Control
 
 Press **Cmd/Ctrl+Shift+G** and choose what to review. Source Control reads
-the whole checkout independently of Explorer. It works without the Git CLI.
+the whole checkout independently of Explorer. Only committing needs the Git CLI.
 
 - **Uncommitted** shows changes since HEAD, including untracked files. In
   Source, click a green addition, blue modification or red deletion marker
@@ -208,6 +208,7 @@ to filter by path or hide viewed files.
 | `n` / `p` or F7 / Shift+F7 | Select the next or previous change, crossing files |
 | `]` / `[` | Move to the next or previous file |
 | `v` | Toggle Viewed for the current file |
+| `s` | [Stage or unstage](#stage-and-commit) the current file in **Uncommitted** |
 | `c` | [Comment on selected lines](/docs/feedback#code-feedback) |
 
 Marking a file **Viewed** folds it and advances to the next unread file.
@@ -217,6 +218,26 @@ Compare images with **2-up** for dimensions and size, **Swipe** for a
 draggable divider or **Onion skin** to fade between versions. Added or deleted
 images show one side. Unreadable images and those over 32 MiB show a binary
 notice in diffs.
+
+### Stage and commit
+
+Check a file under **Uncommitted**, or in its review header, to stage it. Press
+**S** to toggle the current file. **Stage All** includes new files. The
+checkboxes are Git's own index, so your terminal shows the same files.
+
+Write a message and choose **Commit**, or press **Cmd/Ctrl+Enter**. Only staged
+files are committed. A file marked **changed** was edited after you staged it;
+its later edits stay out. If a hook fails, its output appears and your message
+and staged files stay. **Cancel** stops a slow hook.
+
+- The menu beside **Commit** amends the last commit or adds a
+  `Signed-off-by` line. Amending can change the message alone.
+- **Undo** takes back the commit you just made and keeps its files staged. It
+  disappears once the commit is pushed or another one follows.
+
+Commits use Git 2.26 or later on the machine serving the folder, with its
+hooks, signing and author. If Zero can't commit, it shows the reason and fix.
+Use `zero . --read-only` to block staging and commits.
 
 ### Inline blame
 

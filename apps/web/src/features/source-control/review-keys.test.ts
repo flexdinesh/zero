@@ -10,6 +10,8 @@ test("] and [ move between files and v toggles Viewed", () => {
   assert.equal(reviewKeyCommand({ ...plain, key: "[" }), "previousFile")
   assert.equal(reviewKeyCommand({ ...plain, key: "v" }), "toggleViewed")
   assert.equal(reviewKeyCommand({ ...plain, key: "V" }), null)
+  assert.equal(reviewKeyCommand({ ...plain, key: "s" }), "toggleStaged")
+  assert.equal(reviewKeyCommand({ ...plain, key: "s", ctrlKey: true }), null)
   assert.equal(reviewKeyCommand({ ...plain, key: "c" }), "comment")
   assert.equal(reviewKeyCommand({ ...plain, key: "C" }), null)
   assert.equal(reviewKeyCommand({ ...plain, key: "j" }), null)

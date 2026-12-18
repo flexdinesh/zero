@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises"
 import test from "node:test"
 
 import {
-  isBlameResponse, isBranchFilesResponse, isDiagnostics, isChangesResponse, isCommitFilesResponse, isCommitsResponse, isCompareStatsResponse, isDiffResponse,
+  isBlameResponse, isBranchFilesResponse, isDiagnostics, isChangesResponse, isCommitFilesResponse, isCommitState, isCommitsResponse, isCompareStatsResponse, isDiffResponse,
   isDirectoriesResponse, isErrorResponse, isFeedback, isFeedbackSummary, isFormatResult, isNavigationResult, isNavigationStatus, isPageData, isProcessMetrics,
   isProjectsResponse, isRangeFilesResponse, isRefsResponse, isSearchDocumentsResponse, isStackResponse, isTreeData, isWalkthrough,
   isWalkthroughSummary, type DiffResponse, type PageData, type TreeData,
@@ -188,6 +188,10 @@ test("source control fixtures satisfy runtime contracts", async () => {
   assert.ok(isChangesResponse(folder))
   assert.equal(folder.repository, false)
   assert.deepEqual(folder.files, [])
+
+  for (const name of ["commit-state.json", "commit-state-failed.json", "commit-state-committed.json", "commit-state-no-identity.json"]) {
+    assert.ok(isCommitState(await fixture(name)), name)
+  }
 
   const modified = await diff("diff-modified.json")
   assert.equal(typeof modified.original?.content, "string")

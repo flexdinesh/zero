@@ -21,8 +21,9 @@ import { FileIcon } from "../../components/FileIcon.tsx"
 import { Chevron } from "../../components/ui/section-toggle.tsx"
 import { IconButton } from "../../components/ui/icon-button.tsx"
 import { SegmentedControl, SegmentedItem } from "../../components/ui/segmented-control.tsx"
+import { Checkbox } from "../../components/ui/checkbox.tsx"
 import { ToggleButton } from "../../components/ui/toggle-button.tsx"
-import type { FileStats, LineDiff } from "@zero/contracts"
+import type { FileStats, LineDiff, StageState } from "@zero/contracts"
 import { formatBytes } from "../../lib/format-bytes.ts"
 import { shortHash } from "../../lib/commit-hash.ts"
 import { lineReference } from "../../lib/line-selection.ts"
@@ -34,6 +35,7 @@ import { uiScale } from "../../settings/settings.ts"
 import { LineCopyButton } from "../documents/SourceDocument.tsx"
 import { emptyFeedbackFile, type FeedbackFileThreads } from "../feedback/feedback-index.ts"
 import type { CodeThread } from "../feedback/feedback-model.ts"
+import { stageChecked, stageTitle } from "./commit-model.ts"
 import { commitDate, type Compare, type CompareName } from "./compare.ts"
 import { displayOrder, statusLetters, statusNames, type CompareFile } from "./compare-files.ts"
 import { binaryChangeLabel } from "./diff-content.ts"
@@ -51,6 +53,7 @@ import { createReviewDiffs, type ReviewDiffs, useReviewDiff, type RenderedDiff }
 import { createPinRender, createReviewRenderHandler, pinSettled, pinWait } from "./review-pin.ts"
 import { adjacentFile, nextUnviewed, reviewKeyCommand, reviewKeyShortcuts, type ReviewKeyCommand } from "./review-keys.ts"
 import type { ViewedState } from "./review-viewed.ts"
+import type { CommittingState } from "./use-committing.ts"
 import type { CompareData } from "./use-compare-data.ts"
 import { statsLabel, totals } from "./use-compare-stats.ts"
 import { createRenderListeners, useReviewFind } from "./use-review-find.ts"
@@ -176,6 +179,8 @@ interface ReviewDocumentProps {
   // marked are files with uncommitted edits, dotted while uncommitted
   // changes are included.
   marked?: ReadonlySet<string>
+  // committing stages files of the Uncommitted review (decision 0209).
+  committing?: CommittingState
 }
 
 // RevealRequest asks to reveal path; id makes a repeat request distinct.
@@ -257,7 +262,7 @@ export function ReviewDocument(props: ReviewDocumentProps) {
 }
 
 function ReviewBody({
-  annotation, comments, compare, data, expandRequest, marked, name, narrow, options, project, revealRequest, scope, scrollRoot, selection, treeFiles,
+  annotation, comments, committing, compare, data, expandRequest, marked, name, narrow, options, project, revealRequest, scope, scrollRoot, selection, treeFiles,
   onAllExpandedChange, onOpenFile, onRegisterHunkStep, onSelectLines, onStatus, onViewedChange, viewedState,
 }: ReviewDocumentProps) {
   const pool = useWorkerPool()
@@ -641,15 +646,16 @@ function ReviewBody({
   // ] and [ go to the next and previous file, and v toggles Viewed on the
   // fragment's file, outside text fields (decisions 0117, 0137); c comments
   // on the selected lines (decision 0120); n and p, or F7 and Shift+F7, step
-  // through changes (decision 0124). They answer wherever the review keys
+  // through changes (decision 0124); s stages the fragment's file in
+  // Uncommitted (decision 0209). They answer wherever the review keys
   // do, so the toolbar's own buttons keep them working.
-  const latestKeys = useRef({ files, target, markViewed, goToFile, viewed, comments, stepHunk })
-  useLayoutEffect(() => { latestKeys.current = { files, target, markViewed, goToFile, viewed, comments, stepHunk } })
+  const latestKeys = useRef({ files, target, markViewed, goToFile, viewed, comments, stepHunk, committing })
+  useLayoutEffect(() => { latestKeys.current = { files, target, markViewed, goToFile, viewed, comments, stepHunk, committing } })
   useEffect(() => {
     const root = scrollRoot.current
     if (!root) return
     const run = (command: ReviewKeyCommand) => {
-      const { files: all, target: path, markViewed: mark, goToFile: go, viewed: isViewed, comments: commenting, stepHunk: stepChange } = latestKeys.current
+      const { files: all, target: path, markViewed: mark, goToFile: go, viewed: isViewed, comments: commenting, stepHunk: stepChange, committing: staged } = latestKeys.current
       if (command === "nextChange" || command === "previousChange") {
         stepChange(command === "nextChange" ? 1 : -1)
         return
@@ -657,6 +663,10 @@ function ReviewBody({
       if (command === "comment") {
         const status = selectedStatus.current
         if (commenting && status?.target) commenting.onComment(status.path, status.target.side, [status.target.range.start, status.target.range.end])
+        return
+      }
+      if (command === "toggleStaged") {
+        if (path && staged && !staged.stageBlocked) staged.stage([path], staged.staging.stages.get(path) !== "all")
         return
       }
       if (command === "toggleViewed") {
@@ -696,7 +706,7 @@ function ReviewBody({
       <ShownContext.Provider value={registerShown}>
       <VirtualizerContext.Provider value={virtualizer}>
         <div ref={container} className="review"
-          aria-keyshortcuts={`${reviewKeyShortcuts.nextChange} ${reviewKeyShortcuts.previousChange} ${reviewKeyShortcuts.nextFile} ${reviewKeyShortcuts.previousFile} ${reviewKeyShortcuts.toggleViewed}${comments ? ` ${reviewKeyShortcuts.comment}` : ""}`}>
+          aria-keyshortcuts={`${reviewKeyShortcuts.nextChange} ${reviewKeyShortcuts.previousChange} ${reviewKeyShortcuts.nextFile} ${reviewKeyShortcuts.previousFile} ${reviewKeyShortcuts.toggleViewed}${committing ? ` ${reviewKeyShortcuts.toggleStaged}` : ""}${comments ? ` ${reviewKeyShortcuts.comment}` : ""}`}>
           <header className="review-header">
             <h1 className="review-title" title={name.title}>{reviewHeading(data, name)}</h1>
             <ReviewMeta compare={compare} data={data} />
@@ -706,7 +716,8 @@ function ReviewBody({
               {sum && <span className="review-totals-lines" title={`${sum.additions.toLocaleString()} added, ${sum.deletions.toLocaleString()} deleted lines`}>
                 <DiffStatsText {...sum} />
               </span>}
-              {files.length > 0 && <span title={reviewKeysHint}>{viewedCount.toLocaleString()} of {files.length.toLocaleString()} viewed</span>}
+              {committing && files.length > 0 && <span>{committing.staging.count.toLocaleString()} staged</span>}
+              {files.length > 0 && <span title={committing ? `${reviewKeysHint}; S stages it` : reviewKeysHint}>{viewedCount.toLocaleString()} of {files.length.toLocaleString()} viewed</span>}
             </div>
           </header>
           {annotation && list?.kind === "ready" && !files.some((file) => file.path === annotation.path) && (
@@ -729,6 +740,7 @@ function ReviewBody({
               <ReviewFile key={file.path} diffs={diffs} project={project} compare={compare} file={file} stats={fileStats}
                 version={data?.version ?? ""} uncommitted={marked?.has(file.path) ?? false}
                 open={isOpen(file)} viewed={viewedState(file.path, fileStats?.blob ?? "")} options={renderOptions} narrow={narrow} scrollRoot={scrollRoot}
+                stage={committing ? committing.staging.stages.get(file.path) ?? "none" : undefined} stageBlocked={committing?.stageBlocked ?? ""} onStage={committing?.stage}
                 lines={selection?.path === file.path ? selection.lines : null}
                 annotation={annotation?.path === file.path ? annotation : undefined}
                 threads={comments?.showResolved ? feedback.all : feedback.open} renderThread={comments?.renderThread}
@@ -846,6 +858,10 @@ interface ReviewFileProps {
   // onComment opens the composer; absent without feedback.
   onComment?: ReviewComments["onComment"]
   openFileReason: string
+  // stage is what the index holds of the file; undefined outside Uncommitted.
+  stage: StageState | undefined
+  stageBlocked: string
+  onStage?: CommittingState["stage"]
   onOpenChange(path: string, open: boolean): void
   onViewedChange(path: string, viewed: boolean): void
   onSelectLines(path: string, lines: SelectedLineRange | null): void
@@ -855,9 +871,9 @@ interface ReviewFileProps {
 
 // ReviewFile is one file's sticky header and collapsible diff.
 const ReviewFile = memo(function ReviewFile({
-  annotation, compare, composer, diffs, file, lines, narrow, open, openFileReason, options, outdated, project, renderThread, scrollRoot, stats,
+  annotation, compare, composer, diffs, file, lines, narrow, open, openFileReason, options, outdated, project, renderThread, scrollRoot, stage, stageBlocked, stats,
   threads, uncommitted, version, viewed,
-  onComment, onOpenChange, onOpenFile, onSelectLines, onShowOutdated, onStatus, onViewedChange,
+  onComment, onOpenChange, onOpenFile, onSelectLines, onShowOutdated, onStage, onStatus, onViewedChange,
 }: ReviewFileProps) {
   const threadZones = useMemo(() => threads.length && renderThread ? threads.map(renderThread) : noZones, [renderThread, threads])
   const zones = useMemo(() => composer ? [...threadZones, composer] : threadZones, [composer, threadZones])
@@ -908,6 +924,8 @@ const ReviewFile = memo(function ReviewFile({
   return (
     <section ref={section} className="review-file" data-review-path={file.path} aria-label={file.path}>
       <div className="review-file-header">
+        {stage && onStage && <Checkbox checked={stageChecked(stage)} label={`Stage ${file.path}`} title={stageTitle(stage)} disabledReason={stageBlocked || undefined}
+          aria-keyshortcuts={reviewKeyShortcuts.toggleStaged} onCheckedChange={(on) => onStage([file.path], on)} />}
         <Button variant="plain" size="inline" className="review-file-toggle" aria-expanded={open} aria-controls={bodyId}
           onClick={() => onOpenChange(file.path, !open)}>
           <Chevron />

@@ -209,6 +209,36 @@ func (c *HTTP) Changes(ctx context.Context, project string) (contract.ChangesRes
 	return response, c.getJSON(ctx, "/api/changes", url.Values{"project": {project}}, &response)
 }
 
+func (c *HTTP) Stage(ctx context.Context, request contract.StageRequest) (contract.ChangesResponse, error) {
+	var changes contract.ChangesResponse
+	return changes, c.postJSON(ctx, "/api/stage", request, &changes)
+}
+
+func (c *HTTP) CommitState(ctx context.Context, project string) (contract.CommitState, error) {
+	var state contract.CommitState
+	return state, c.getJSON(ctx, "/api/commit", url.Values{"project": {project}}, &state)
+}
+
+func (c *HTTP) Commit(ctx context.Context, request contract.CommitRequest) (contract.CommitState, error) {
+	var state contract.CommitState
+	return state, c.postJSON(ctx, "/api/commit", request, &state)
+}
+
+func (c *HTTP) CancelCommit(ctx context.Context, project string) (contract.CommitState, error) {
+	response, err := c.do(ctx, http.MethodDelete, "/api/commit", url.Values{"project": {project}}, nil)
+	if err != nil {
+		return contract.CommitState{}, err
+	}
+	defer func() { _ = response.Body.Close() }()
+	var state contract.CommitState
+	return state, answer(response, &state)
+}
+
+func (c *HTTP) UndoCommit(ctx context.Context, request contract.UndoCommitRequest) (contract.CommitState, error) {
+	var state contract.CommitState
+	return state, c.postJSON(ctx, "/api/undo-commit", request, &state)
+}
+
 func (c *HTTP) Diff(ctx context.Context, request contract.DiffRequest) (contract.DiffResponse, error) {
 	query := url.Values{"project": {request.Project}, "path": {request.Path}}
 	setNonEmpty(query, "oldPath", request.OldPath)

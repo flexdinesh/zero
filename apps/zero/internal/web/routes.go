@@ -212,6 +212,16 @@ func (a *App) newRoutes() *http.ServeMux {
 	write("POST /api/save", a.serveSave)
 	write("POST /api/buffer-diff", a.serveBufferDiff)
 
+	// Committing (decision 0209).
+	api("/api/commit", func(w http.ResponseWriter, r *http.Request, query url.Values) {
+		state, err := a.app.Committing.State(r.Context(), query.Get("project"))
+		writeResult(w, state, err)
+	})
+	write("POST /api/stage", a.serveStage)
+	write("POST /api/commit", a.serveCommit)
+	write("DELETE /api/commit", a.serveCancelCommit)
+	write("POST /api/undo-commit", a.serveUndoCommit)
+
 	// Served folders (decision 0146).
 	write("POST /api/roots", a.serveOpenRoot)
 	write("DELETE /api/roots", a.serveRemoveRoot)
