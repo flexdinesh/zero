@@ -26,6 +26,7 @@
   height: calc(var(--control-sm) - var(--space-1));
   place-items: center;
   border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-mark);
   color: var(--color-text-secondary);
   font-family: var(--font-mono);
   font-size: var(--text-xs);

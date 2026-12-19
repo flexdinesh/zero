@@ -45,7 +45,8 @@ export interface SourceControlLayout {
 
 export const defaultLayout: SourceControlLayout = {
   range: "branch",
-  weights: { working: 0.35, commits: 0.45, branches: 0.2 },
+  // Uncommitted also holds the commit composer, so it takes the most.
+  weights: { working: 0.45, commits: 0.35, branches: 0.2 },
   collapsed: {},
   changesView: "list",
   railWidth: defaultRailWidth,

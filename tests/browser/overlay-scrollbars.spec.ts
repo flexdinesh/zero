@@ -18,12 +18,20 @@ async function openApp(page: Page, url = `${apiOrigin}/?project=${rootParam}`) {
   await expect(page.locator(".ui-scrollbars")).toHaveCount(1)
 }
 
+// A lane sits inside its area's border.
+function innerBox(target: Locator) {
+  return target.evaluate((element) => {
+    const { left, top } = element.getBoundingClientRect()
+    return { x: left + element.clientLeft, y: top + element.clientTop, width: element.clientWidth, height: element.clientHeight }
+  })
+}
+
 // Target ownership is observable through lane placement and actual scrolling.
 async function expectLaneEdge(page: Page, axis: Axis, target: Locator) {
   await expect(bar(page, axis)).toHaveAttribute("data-visible", "")
   await expect.poll(async () => {
-    const [lane, area] = await Promise.all([bar(page, axis).boundingBox(), target.boundingBox()])
-    if (!lane || !area) return Infinity
+    const [lane, area] = await Promise.all([bar(page, axis).boundingBox(), innerBox(target)])
+    if (!lane) return Infinity
     return axis === "y"
       ? Math.max(Math.abs(lane.x + lane.width - area.x - area.width), Math.abs(lane.y - area.y))
       : Math.max(Math.abs(lane.y + lane.height - area.y - area.height), Math.abs(lane.x - area.x))

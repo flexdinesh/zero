@@ -498,11 +498,12 @@ test("a review's scrollbar runs only its pane's height and reserves no lane", as
     main.boundingBox(), review.boundingBox(), rail(page).boundingBox(), page.locator(".workspace-toolbar").boundingBox(),
   ])
   if (!mainBox || !reviewBox || !railBox || !toolbarBox) throw new Error("review panes are not laid out")
-  // The overlay scrollbar takes no space: file bands run to the pane's edge
-  // (decision 0140).
-  expect(await main.evaluate((pane) => pane instanceof HTMLElement ? pane.offsetWidth - pane.clientWidth : -1)).toBe(0)
-  expect(reviewBox.x + reviewBox.width).toBe(mainBox.x + mainBox.width)
-  expect(mainBox.y).toBe(toolbarBox.y + toolbarBox.height)
+  // The overlay scrollbar takes no space: file bands run to the page's border
+  // (decisions 0140, 0210).
+  const border = await main.evaluate((pane) => pane.clientLeft)
+  expect(await main.evaluate((pane) => pane instanceof HTMLElement ? pane.offsetWidth - pane.clientWidth : -1)).toBe(2 * border)
+  expect(reviewBox.x + reviewBox.width).toBe(mainBox.x + mainBox.width - border)
+  expect(mainBox.y).toBeGreaterThan(toolbarBox.y + toolbarBox.height)
   expect(railBox.y).toBe(mainBox.y)
   expect(railBox.y + railBox.height).toBe(mainBox.y + mainBox.height)
 })
@@ -522,15 +523,16 @@ test("overlay scrollbars show on hover and scroll, fade when idle, and drag", as
   const bar = verticalBar(page)
   const thumb = bar.locator(".ui-scrollbar-thumb")
 
-  // The lane runs the pane's height at its edge; off the pane it hides, and
+  // The lane runs the pane's height inside its border; off the pane it hides, and
   // a scroll shows it again.
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
   await expect(bar).toHaveAttribute("data-visible", "")
   const lane = await bar.boundingBox()
   if (!lane) throw new Error("the scrollbar is not laid out")
-  expect(lane.x + lane.width).toBeCloseTo(box.x + box.width, 0)
-  expect(lane.y).toBeCloseTo(box.y, 0)
-  expect(lane.height).toBeCloseTo(box.height, 0)
+  const border = await main.evaluate((pane) => pane.clientLeft)
+  expect(lane.x + lane.width).toBeCloseTo(box.x + box.width - border, 0)
+  expect(lane.y).toBeCloseTo(box.y + border, 0)
+  expect(lane.height).toBeCloseTo(box.height - 2 * border, 0)
   await page.mouse.move(box.x + box.width / 2, box.y + box.height + 12)
   await expect(bar).not.toHaveAttribute("data-visible", "")
   await main.evaluate((pane) => { pane.scrollTop = 400 })
@@ -702,11 +704,17 @@ test("a commit's details chevron adds no fill over its hovered row", async ({ pa
   expect(await toggle.evaluate((element) => getComputedStyle(element).backgroundColor)).toBe("rgba(0, 0, 0, 0)")
 })
 
-test("sidebar query fields rest on the panes' strong border; focus keeps the accent ring", async ({ page }) => {
+test("sidebar query fields are a fill without an edge; focus rings them in the accent", async ({ page }) => {
   await openSourceControl(page)
   const field = commitFilter(page).locator(".ui-field")
-  const divider = await pane(page, "Commits").evaluate((element) => getComputedStyle(element).borderTopColor)
-  expect(await field.evaluate((element) => getComputedStyle(element).borderTopColor)).toBe(divider)
+  const paint = () => field.evaluate((element) => {
+    const { borderTopColor, backgroundColor } = getComputedStyle(element)
+    return { borderTopColor, backgroundColor }
+  })
+  const clear = "rgba(0, 0, 0, 0)"
+  const rest = await paint()
+  expect(rest.borderTopColor).toBe(clear)
+  expect(rest.backgroundColor).not.toBe(clear)
   await commitQuery(page).focus()
   const focus = await page.evaluate(() => {
     const probe = document.createElement("div")
@@ -716,41 +724,52 @@ test("sidebar query fields rest on the panes' strong border; focus keeps the acc
     probe.remove()
     return color
   })
-  expect(await field.evaluate((element) => getComputedStyle(element).borderTopColor)).toBe(focus)
+  expect((await paint()).borderTopColor).toBe(focus)
 })
 
-test("every corner is square, inside Pierre's trees and diffs and on overlays", async ({ page }) => {
-  // roundedElements walks the page and its shadow roots for any curved corner.
-  const roundedElements = () => {
-    const rounded: string[] = []
-    const walk = (root: Document | ShadowRoot) => {
-      for (const element of root.querySelectorAll("*")) {
-        for (const pseudo of [null, "::before", "::after"]) {
-          const style = getComputedStyle(element, pseudo)
-          const corners = [style.borderTopLeftRadius, style.borderTopRightRadius, style.borderBottomRightRadius, style.borderBottomLeftRadius]
-          const curved = corners.find((value) => value !== "" && value !== "0px")
-          if (curved) rounded.push(`${element.tagName}.${element.getAttribute("class") ?? ""}${pseudo ?? ""}: ${curved}`)
-        }
-        if (element.shadowRoot) walk(element.shadowRoot)
-      }
-    }
-    walk(document)
-    return rounded
-  }
-
+test("the page, the panes, and the Files rail are cards a gap apart; trees and diffs stay square", async ({ page }) => {
   await openReview(page, "review=branch#f=clean.md")
   await expect(rail(page)).toBeVisible()
   await expect(reviewFile(page, "clean.md").locator(".diff-view")).toBeVisible()
-  expect(await page.evaluate(roundedElements)).toEqual([])
+  await page.keyboard.press("ControlOrMeta+Shift+g")
+  await expect(sourceControl(page)).toBeVisible()
+  const radius = (locator: Locator) => locator.evaluate((element) => Number.parseFloat(getComputedStyle(element).borderTopLeftRadius))
+  const box = async (locator: Locator) => {
+    const bounds = await locator.boundingBox()
+    if (!bounds) throw new Error("The card has no box")
+    return bounds
+  }
+  const document = page.locator(".workspace-body > main")
+  const files = rail(page).locator(".review-rail-panel")
+  const cards = [document, files, pane(page, "Uncommitted"), pane(page, "Commits"), pane(page, "Branches")]
+  for (const card of cards) expect(await radius(card)).toBeGreaterThan(0)
 
-  await page.getByRole("button", { name: "Settings" }).click()
-  await expect(page.getByRole("dialog", { name: "Settings" })).toBeVisible()
-  expect(await page.evaluate(roundedElements)).toEqual([])
-  await page.keyboard.press("Escape")
+  const [uncommitted, commits] = [await box(pane(page, "Uncommitted")), await box(pane(page, "Commits"))]
+  expect(commits.y - (uncommitted.y + uncommitted.height)).toBeGreaterThan(0)
+  const [read, side] = [await box(document), await box(files)]
+  expect(read.x - (commits.x + commits.width)).toBeGreaterThan(0)
+  expect(side.x - (read.x + read.width)).toBeGreaterThan(0)
+  expect(side.y).toBeCloseTo(read.y, 0)
 
-  await page.keyboard.press("ControlOrMeta+Shift+P")
-  await expect(page.getByRole("dialog", { name: /command palette/i })).toBeVisible()
-  expect(await page.evaluate(roundedElements)).toEqual([])
+  // A closed pane is a slim bar that keeps its summary and its corners.
+  await pane(page, "Commits").getByRole("button", { name: /^Commits/ }).first().click()
+  await expect.poll(async () => (await box(pane(page, "Commits"))).height).toBeLessThan(40)
+  expect(await radius(pane(page, "Commits"))).toBeGreaterThan(0)
+
+  // Pierre's shadow roots keep square rows and code.
+  const rounded = await page.evaluate(() => {
+    const found: string[] = []
+    const walk = (root: ShadowRoot) => {
+      for (const element of root.querySelectorAll("*")) {
+        const value = getComputedStyle(element).borderTopLeftRadius
+        if (value !== "" && value !== "0px") found.push(`${element.tagName}.${element.getAttribute("class") ?? ""}: ${value}`)
+        if (element.shadowRoot) walk(element.shadowRoot)
+      }
+    }
+    for (const element of window.document.querySelectorAll("*")) if (element.shadowRoot) walk(element.shadowRoot)
+    return found
+  })
+  expect(rounded).toEqual([])
 })
 
 test("phones stack the panes, open diffs from a tapped commit, and force Unified", async ({ page }) => {

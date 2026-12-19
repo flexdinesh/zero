@@ -22,8 +22,10 @@
   display: grid;
   height: calc(100dvh - var(--titlebar-height) - var(--status-height));
   min-height: 0;
-  /* Panes meet edge to edge; the middle column is the sidebar's hairline. */
-  grid-template-columns: calc(var(--activity-width) + var(--sidebar-width)) 1px minmax(0, 1fr);
+  /* The page floats on the ground (decision 0210); the middle column is the
+     gap beside it, which resizes the sidebar. */
+  grid-template-columns: calc(var(--activity-width) + var(--sidebar-width)) var(--pane-gap) minmax(0, 1fr);
+  padding: var(--space-1) var(--pane-gap) 0 0;
 }
 
 .layout[data-sidebar="hidden"] {
@@ -76,19 +78,13 @@ main.browser-mode {
   touch-action: none;
   -webkit-user-select: none;
   user-select: none;
-  background: var(--color-border);
 }
 
-/* The hairline stays 1px; the pointer target extends either side of it. */
-.sidebar-resizer::before {
-  position: absolute;
-  inset: 0 calc((1px - var(--separator-hit)) / 2);
-  content: "";
-}
-
+/* The gap is the pointer target; the accent line runs down its middle. */
 .sidebar-resizer::after {
   position: absolute;
-  inset: 0 calc(-1px / 2);
+  inset: 0 calc((100% - 2px) / 2);
+  border-radius: var(--radius-mark);
   content: "";
 }
 
@@ -107,13 +103,30 @@ main.browser-mode {
   min-width: 0;
   min-height: 0;
   grid-template-rows: var(--chrome-height) minmax(0, 1fr);
+  row-gap: var(--space-1);
   overflow: hidden;
   position: relative;
-  background: var(--color-surface);
 }
 
+/* The page and a review's Files rail sit side by side, a gap apart. */
 .workspace-body {
   position: relative;
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  gap: var(--pane-gap);
+}
+
+.workspace-body > main {
+  flex: 1;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-pane);
+}
+
+/* The desktop app paints a guest page square over the stage, so the page's
+   lower corners follow it. */
+.workspace-body > main.browser-mode {
+  border-radius: var(--radius-pane) var(--radius-pane) 0 0;
 }
 
 /* The document pane is a container: it takes focus to scroll and to receive
@@ -129,21 +142,6 @@ main.browser-mode {
   display: flex;
   min-width: 0;
   align-items: stretch;
-  background: var(--color-workspace-chrome);
-}
-
-/* The strip's hairline paints over its tabs; the active tab stacks above it
-   and joins the document surface. */
-.workspace-toolbar::after {
-  position: absolute;
-  z-index: 0;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  height: 1px;
-  background: var(--color-border);
-  content: "";
-  pointer-events: none;
 }
 
 /* Files and project toggles stand in for the sidebar on touch layouts. */
@@ -155,10 +153,18 @@ main.browser-mode {
   .layout,
   .layout[data-sidebar="hidden"] {
     grid-template-columns: minmax(0, 1fr);
+    padding: 0;
   }
 
+  /* Phones keep the page edge to edge. */
   .workspace {
     grid-column: 1;
+    row-gap: 0;
+  }
+
+  .workspace-body > main {
+    border-width: 1px 0;
+    border-radius: 0;
   }
 
   .sidebar-resizer {

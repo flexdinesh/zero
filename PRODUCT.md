@@ -23,4 +23,4 @@ Browse and search any local file in a directory through a Go CLI and embedded Re
 
 ## Brand Commitments
 
-The app name is Zero (command: `zero`). The interface follows VS Code conventions. Its visual language is sharp slate panes: square corners, panes on hairlines, sans chrome labels and file names, mono code. The logo is a Z inside a zero: the z of `zero` and the zero of Zero share one diagonal (decision 0104).
+The app name is Zero (command: `zero`). The interface follows VS Code conventions. Its visual language is a floating page: the document and Source Control's sections are rounded cards on one slate ground, with sans chrome labels and file names and mono code (decision 0210). The logo is a Z inside a zero: the z of `zero` and the zero of Zero share one diagonal (decision 0104).

@@ -8,6 +8,7 @@
   gap: var(--space-2);
   padding: 0;
   border: 1px solid transparent;
+  border-radius: var(--radius-mark);
   color: var(--color-text-secondary);
   background: transparent;
   cursor: pointer;
@@ -38,6 +39,7 @@
 .ui-toggle[data-size="text"] {
   width: auto;
   height: max(var(--control-md), var(--toggle-min, 0px));
+  border-radius: var(--radius-control);
   padding: 0 var(--space-2);
 }
 

@@ -1,6 +1,6 @@
 ---
 name: zero
-description: Compact, sharp-cornered workspace of slate panes for browsing local files, with VS Code conventions.
+description: Compact workspace for browsing local files, a floating page and cards on one quiet ground, with VS Code conventions.
 colors:
   bg: "#ffffff"
   canvas: "#f4f5f7"
@@ -163,6 +163,11 @@ typography:
     fontWeight: 400
 rounded:
   none: "0"
+  mark: "0.25rem"
+  control: "0.375rem"
+  card: "0.5rem"
+  pane: "0.625rem"
+  overlay: "0.75rem"
 spacing:
   space-1: "0.25rem"
   space-2: "0.5rem"
@@ -175,27 +180,27 @@ components:
   button-primary:
     backgroundColor: "{colors.accent}"
     textColor: "{colors.on-accent}"
-    rounded: "{rounded.none}"
+    rounded: "{rounded.control}"
     height: "1.75rem"
     padding: "0 0.75rem"
     typography: "{typography.label}"
   button-outline:
     backgroundColor: "{colors.surface-raised}"
     textColor: "{colors.text-secondary}"
-    rounded: "{rounded.none}"
+    rounded: "{rounded.control}"
     height: "1.75rem"
     padding: "0 0.75rem"
     typography: "{typography.label}"
   button-ghost:
     textColor: "{colors.text-secondary}"
-    rounded: "{rounded.none}"
+    rounded: "{rounded.control}"
     height: "1.75rem"
     padding: "0 0.75rem"
     typography: "{typography.label}"
   button-destructive:
     backgroundColor: "{colors.destructive-subtle}"
     textColor: "{colors.destructive}"
-    rounded: "{rounded.none}"
+    rounded: "{rounded.control}"
     height: "1.75rem"
     padding: "0 0.75rem"
     typography: "{typography.label}"
@@ -204,23 +209,23 @@ components:
     typography: "{typography.label}"
   icon-button:
     textColor: "{colors.text-secondary}"
-    rounded: "{rounded.none}"
+    rounded: "{rounded.control}"
     height: "1.5rem"
     width: "1.5rem"
   toggle-button:
     textColor: "{colors.text-secondary}"
-    rounded: "{rounded.none}"
+    rounded: "{rounded.mark}"
     height: "1.25rem"
     width: "1.25rem"
   segmented-control:
-    rounded: "{rounded.none}"
+    rounded: "{rounded.control}"
     height: "1.5rem"
     padding: "0.125rem"
     typography: "{typography.metadata}"
   text-field:
     backgroundColor: "{colors.surface}"
     textColor: "{colors.text-primary}"
-    rounded: "{rounded.none}"
+    rounded: "{rounded.control}"
     height: "1.75rem"
     padding: "0 0.125rem 0 0.5rem"
     typography: "{typography.label}"
@@ -231,7 +236,7 @@ components:
     typography: "{typography.list}"
   picker-row:
     textColor: "{colors.text-secondary}"
-    rounded: "{rounded.none}"
+    rounded: "{rounded.control}"
     height: "2rem"
     padding: "0 0.5rem"
     typography: "{typography.label}"
@@ -242,22 +247,22 @@ components:
   overlay:
     backgroundColor: "{colors.surface-raised}"
     textColor: "{colors.text-primary}"
-    rounded: "{rounded.none}"
+    rounded: "{rounded.overlay}"
   badge:
     backgroundColor: "{colors.border}"
     textColor: "{colors.text-primary}"
-    rounded: "{rounded.none}"
+    rounded: "{rounded.control}"
     height: "1.125rem"
     typography: "{typography.metadata}"
   document-tab:
-    backgroundColor: "{colors.workspace-chrome}"
     textColor: "{colors.text-secondary}"
-    height: "2rem"
+    rounded: "{rounded.control}"
+    height: "1.625rem"
     typography: "{typography.label}"
   code-block:
     backgroundColor: "{colors.surface-recessed}"
     textColor: "{colors.text-primary}"
-    rounded: "{rounded.none}"
+    rounded: "{rounded.control}"
     padding: "0.5rem 0.75rem"
     typography: "{typography.code}"
   site-button-primary:
@@ -299,16 +304,17 @@ components:
 
 ## Overview
 
-**Creative North Star: "Sharp slate panes"**
+**Creative North Star: "A floating page"**
 
-zero keeps VS Code's conventions and takes Zed's visual language (decision 0102): an activity bar, a compact explorer and search sidebar, document tabs, a readable preview, and a quiet status footer, as square panes meeting on 1px hairlines. Slate surfaces, flat rows, and restrained controls keep local files central.
+zero keeps VS Code's conventions (decision 0102): an activity bar, a compact explorer and search sidebar, document tabs, a readable preview, and a quiet status footer. The document is a rounded page floating on one ground that everything else sits on directly (decision 0210). Slate surfaces, flat rows, and restrained controls keep local files central.
 
 Workspace identity sits above the explorer as the project picker trigger. App identity, content search, process state, and the Settings gear sit in the footer; Ctrl/Cmd+Shift+P opens the command palette. There is no top app header; the logo sits in the footer and on Welcome. The macOS desktop app draws only a title band under its traffic lights (decision 0119). Mobile keeps the document visible and opens files in a drawer.
 
 **Key Characteristics:**
 
 - Compact editor navigation.
-- Square corners everywhere; panes meet on 1px hairlines, with no canvas gaps.
+- One floating page, with cards a 6px gap apart; chrome paints nothing over the ground (decision 0210).
+- Rounded panes, overlays, and controls; square rows, trees, diffs, and tables.
 - Left-aligned proportional prose and monospace code; sans chrome labels and file names (decision 0167).
 - Shared semantic roles across named editor themes.
 
@@ -317,17 +323,17 @@ Implementation authority (decision 0033): tokens in `apps/web/src/styles/tokens.
 ### Token tiers
 
 1. **Theme values**: `light-dark()` colors in Tailwind's `@theme`, resolved by the root `color-scheme`; named themes override them in `themes.css`.
-2. **Semantic roles**: state layers, selection, focus, field colors, type roles (`--text-badge` (10px), `--text-metadata`, `--text-label`, `--text-list` (14px sidebar rows), `--text-supporting`, `--text-code`, `--text-source` (`--text-code` × `--code-content-scale`, code in tabs), `--font-chrome`, `--text-chrome`, and `--text-tab` for chrome labels, `--font-file` and `--font-file-features` for file names), motion (`--duration-fast` 100ms, `--duration-base` 120ms, `--delay-progress` 150ms, `--duration-feedback` 1.6s), and z-index (`--z-behind`, `--z-raised`, `--z-sticky`, `--z-sash`, `--z-popover`, `--z-progress`, `--z-menu`). There are no radius tokens.
-3. **Component tokens**: controls (`--control-xs` 20, `sm` 24, `md` 28, `lg` 32, `touch` 44px), icons (`--icon-xs` 12, `sm` 14, `md` 16, `lg` 18px), rows (`--row-list` 26, `--row-menu` 28, `--row-pick` 32, `--row-drawer` 32px; list 32 and pick/menu 44px on narrow screens), `--chrome-height`, `--field-height`, `--field-height-palette` (40px; 44px narrow), `--status-height`.
+2. **Semantic roles**: state layers, selection, focus, field colors, type roles (`--text-badge` (10px), `--text-metadata`, `--text-label`, `--text-list` (14px sidebar rows), `--text-supporting`, `--text-code`, `--text-source` (`--text-code` × `--code-content-scale`, code in tabs), `--font-chrome`, `--text-chrome`, and `--text-tab` for chrome labels, `--font-file` and `--font-file-features` for file names), motion (`--duration-fast` 100ms, `--duration-base` 120ms, `--delay-progress` 150ms, `--duration-feedback` 1.6s), and z-index (`--z-behind`, `--z-raised`, `--z-sticky`, `--z-sash`, `--z-popover`, `--z-progress`, `--z-menu`). Corners take `--radius-mark` (4px), `--radius-control` (6px), `--radius-card` (8px), `--radius-pane` (10px), and `--radius-overlay` (12px).
+3. **Component tokens**: controls (`--control-xs` 20, `sm` 24, `md` 28, `lg` 32, `touch` 44px), icons (`--icon-xs` 12, `sm` 14, `md` 16, `lg` 18px), rows (`--row-list` 26, `--row-menu` 28, `--row-pick` 32, `--row-drawer` 32px; list 32 and pick/menu 44px on narrow screens), `--chrome-height`, `--field-height`, `--field-height-palette` (40px; 44px narrow), `--status-height`, `--pane-gap` (6px; 0 narrow), `--tab-inset` (3px).
 
-Feature CSS references tokens only; stylelint rejects color literals, raw font sizes, z-indexes, durations, px above 2, and any `border-radius` other than `0`. Raw `button`, `input`, `select`, `textarea`, and `dialog` elements live only in `apps/web/src/components/ui/`; oxlint rejects them elsewhere.
+Feature CSS references tokens only; stylelint rejects color literals, raw font sizes, z-indexes, durations, px above 2, and any `border-radius` other than a `--radius-*` token, `0`, or `inherit`. Raw `button`, `input`, `select`, `textarea`, and `dialog` elements live only in `apps/web/src/components/ui/`; oxlint rejects them elsewhere.
 
 ## Colors
 
-Base Light (Mist, decision 0143) uses a white document and sidebar in whisper-slate chrome, with functional blue. Named themes keep the same semantic roles.
+Base Light (Mist, decision 0143) uses a white document on a whisper-slate ground, with functional blue. Named themes keep the same semantic roles.
 
 - **Primary:** `accent`, `accent-hover`, `accent-subtle`, `on-accent` serve links, focus, view-mode state, selected files, and primary actions.
-- **Neutral:** `bg` is the theme base; `canvas` is a per-theme tone behind the panes that `workspace-chrome` derives from; `surface` is document and review; `surface-secondary` is explorer/code and the review's file bands; `surface-recessed` (= `surface-secondary`; `#f4f5f7` in Zero Light, where the `#f9fafb` sidebar tone barely reads on white) fills what is set into the document (active source line, code blocks, table headers, diff separators, image checkerboard); `workspace-chrome` mixes `surface` and `canvas` evenly for the activity rail, tab strip, and status bar, so the active tab stays distinct from the strip (Zero themes set it directly: `#f4f5f7` in Light, `#2e323b` in Dark; decisions 0102, 0143); Zero's greys are cool slate in both polarities; `surface-raised` is menus and floating controls. `text-primary`, `text-secondary`, and `text-muted` establish content, supporting labels, and metadata. `border` separates ordinary regions; `border-strong` emphasizes elevated boundaries; `overlay` is the drawer backdrop.
+- **Neutral:** `bg` is the theme base; `canvas` is a per-theme tone behind the panes; `surface` is the page, the review, and cards; `surface-secondary` is the review's file bands; `surface-recessed` (= `surface-secondary`; `#f4f5f7` in Zero Light, where `#f9fafb` barely reads on white) fills what is set into the document (active source line, code blocks, table headers, diff separators, image checkerboard); `workspace-chrome` is the ground under the activity rail, sidebar, tab strip, status bar, and title band: a dark theme's `canvas`, a light one's `surface-secondary`, where muted and status text keeps 4.5:1 (Zero Light uses its `canvas`; decision 0210); Zero's greys are cool slate in both polarities; `surface-raised` is menus and floating controls. `text-primary`, `text-secondary`, and `text-muted` establish content, supporting labels, and metadata. `border` separates regions inside a pane and edges overlays; `--color-line` (70% of `border`) edges the page and cards and rules the ground; `border-strong` emphasizes controls; `overlay` is the drawer backdrop.
 - **Status:** success, warning, destructive and subtle fills accompany text. `warning-subtle` also highlights search matches. `syntax-*` supplies code-token roles.
 
 Choices: Auto, Zero Light, Zero Dark, Dracula, Solarized Light, and Omarchy's 23 built-in themes (decision 0036): Catppuccin, Catppuccin Latte, Ethereal, Everforest, Flexoki Light, Gruvbox, Hackerman, Kanagawa, Last Horizon, Lumon, Lupine, Matte Black, Miasma, Nord, Osaka Jade, Retro 82, Ristretto, Rose Pine, Solitude, Starship, Tokyo Night, Vantablack, White. Zero Light, Solarized Light, Catppuccin Latte, Flexoki Light, Lupine, Rose Pine, and White resolve light; the rest and Zero Dark resolve dark. Auto follows `prefers-color-scheme`. Omarchy palettes map to roles by the rule in `themes.css`, readable first: text, links, status, and syntax hold 4.5:1 and comments 3:1 on `surface` and `surface-secondary`; monochrome palettes get quiet status hues so diffs keep red and green. Theme is chosen in Settings or the Color Theme quick pick and persists under `zero-theme`. Keep `color-scheme` synchronized with resolved polarity; Mermaid diagrams read theme tokens through `--ondine-*` properties.
@@ -336,12 +342,12 @@ Choices: Auto, Zero Light, Zero Dark, Dracula, Solarized Light, and Omarchy's 23
 
 **State roles** (VS Code conventions, shared by every interactive element):
 
-- `--color-hover` and `--color-active`: `text-primary` at 8% and 12%, layered over whatever surface the control sits on, so hover reads the same on panes and overlays. `--color-chrome-hover` is hover on the chrome bands (tabs, activity rows): `--color-hover` except in Zero Light, where it is halfway between chrome and `surface`, so a hovered tab or row never reads darker, and so more current, than the active one (decision 0044).
+- `--color-hover` and `--color-active`: `text-primary` at 8% and 12%, layered over whatever surface the control sits on, so hover reads the same on panes and overlays. `--color-active` also fills the open tab, the active activity row, and the pressed toolbar mode (decision 0210).
 - `--color-selected` (`text-primary` at 12%, the active layer) with `--color-selected-text` (= `text-primary`): active and selected rows, pressed toggles (including a pressed IconButton), highlighted menu items. The fill is neutral in every theme; the accent ring marks it (decision 0109). Palette matches on the selected row take `selected-text`. Content highlights keep the `accent-subtle` tint: text selection, selected source line ranges (numbers in `accent-hover`), and the settings flash.
 - `--color-focus` (= `accent`): keyboard focus.
-- `--color-field-bg` (= `surface`) and `--color-field-border`: text fields and selects. The border is `text-muted` mixed 90% into `surface` (`#7a808a` in Zero Light, decision 0046), so it holds 3:1 against the field and every surface around it (WCAG 1.4.11; decision 0045). Sidebar query fields rest on `border-strong` instead: `.sidebar` sets `--field-border`, which `.ui-field` reads before `field-border`; focus and invalid are unchanged (decision 0133).
+- `--color-field-bg` (= `--color-hover`): text fields, text areas, and selects are a fill with no edge; focus and invalid draw a border and ring (decision 0210). Placeholders, icons, and trailing text take `--color-field-ink` (60% `text-primary` in `text-secondary`), 4.5:1 on the fill in every theme. `--color-field-border` (`text-muted` mixed 90% into `surface`; `#7a808a` in Zero Light) is the 3:1 edge of checkboxes, and of fields under `prefers-contrast: more`.
 - `--color-row-selected` (16% ink, twice the hover layer): selected rows in lists and trees, a commit range's whole run included, are this fill alone, with no mark, as in Zed (decision 0204). Keyboard focus still draws its outline.
-- `--color-selected-border` (= `accent`): the selection mark on controls. The selection fill is under 3:1, so menus' highlighted item and a pressed IconButton or ToggleButton draw a 1px inset ring that holds 3:1 on it, while tabs use document-surface continuity without an accent mark (decision 0056). The active activity row takes a 2px accent edge (decision 0102).
+- `--color-selected-border` (= `accent`): the selection mark on controls. The selection fill is under 3:1, so menus' highlighted item and a pressed IconButton or ToggleButton draw a 1px inset ring that holds 3:1 on it. The open tab, the active activity row, and the pressed toolbar mode are a fill and darker ink, without an accent mark (decision 0210).
 
 ## Typography
 
@@ -367,33 +373,33 @@ The UI uses three steps, 12, 13, and 14px, and carries further hierarchy in weig
 
 ## Layout
 
-Desktop: square panes edge to edge, with no canvas gaps (decision 0102). The navigation pane groups a 2.5rem activity bar and the full-height sidebar (Explorer, Search, or Source Control); the document pane groups tabs and content. The full-width footer sits on `workspace-chrome` under a 1px top hairline, with its 28px controls centered. Document status aligns to the document pane. With the sidebar hidden the navigation pane becomes the activity rail and the footer's left section takes its natural width. No app header. In the macOS desktop app a title band takes the hidden native title bar's place (decisions 0119, 0185): the height mygo reports for macOS's hidden title bar, traffic lights where mygo puts them (none in browsers, on other platforms, and in full screen), on `workspace-chrome` closed by a 1px `border` hairline like the footer's. It drags the window and shows the window title centered in 12px chrome mono, `text-secondary`, `text-muted` while the window is in the background, clipped clear of the traffic lights. The window background follows the theme's canvas, and native menus and window controls its polarity. The sidebar defaults to 288px, keeps a 208px minimum, and resizes until the navigation pane including its activity rail reaches half the window width (decision 0156). Its preferred width persists locally; a narrower window clamps the displayed width without overwriting that preference. Separator double-click resets it. The separator is the 1px hairline between the panes with a 5px hit area; hover and keyboard focus reveal a centered 2px accent line. Explorer and document scroll independently.
+Desktop: the page floats on the ground, `--pane-gap` (6px) from the sidebar and the window's end and flush above the status bar (decision 0210). The navigation pane groups a 2.5rem activity bar and the full-height sidebar (Explorer, Search, or Source Control); the document pane groups tabs and content. The full-width footer sits on the ground, with its 28px controls centered. Document status aligns to the document pane. With the sidebar hidden the navigation pane becomes the activity rail and the footer's left section takes its natural width. No app header. In the macOS desktop app a title band takes the hidden native title bar's place (decisions 0119, 0185): the height mygo reports for macOS's hidden title bar, traffic lights where mygo puts them (none in browsers, on other platforms, and in full screen), on the ground. It drags the window and shows the window title centered in 12px chrome mono, `text-secondary`, `text-muted` while the window is in the background, clipped clear of the traffic lights. The window background follows the ground, and native menus and window controls its polarity. The sidebar defaults to 288px, keeps a 208px minimum, and resizes until the navigation pane including its activity rail reaches half the window width (decision 0156). Its preferred width persists locally; a narrower window clamps the displayed width without overwriting that preference. Separator double-click resets it. The separator is the gap beside the page; hover and keyboard focus reveal a centered 2px accent line. Explorer and document scroll independently.
 
-Tabs and explorer headers are 32px tall at every viewport width and share the workspace-chrome surface; a 1px hairline ends the tab strip. Activity rows fill the rail inside its hairline; header labels and actions center vertically in the 32px band. List rows (Explorer, Search, Source Control) are 24px on desktop. Preview uses a 32px inset, left alignment, and 75ch maximum. Article, errors, and empty-state containers share the measure; the empty state centers horizontally and vertically within the document pane. Source mode removes preview padding.
+Tabs and explorer headers are 32px tall at every viewport width and sit on the ground; tabs are 26px pills inset 3px in their band. Activity rows' fills are inset 4px in the rail; header labels and actions center vertically in the 32px band. List rows (Explorer, Search, Source Control) are 24px on desktop. Preview uses a 32px inset, left alignment, and 75ch maximum. Article, errors, and empty-state containers share the measure; the empty state centers horizontally and vertically within the document pane. Source mode removes preview padding.
 
-At `max-width: 48rem`, the document pane fills the workspace edge to edge. The sidebar opens in a native modal drawer (`DialogShell` drawer: overlay surface), `min(85vw, 22rem)` wide, full height against the leading edge, activity bar (32px items) at its left edge, toolbar trigger (a project picker trigger sits beside it), close control, backdrop, and 32px tree/search rows. Tabs and explorer headers stay 32px; footer controls remain 44px. Fields grow to 44px touch height; their trailing actions to 32px. Prose becomes 16px with 24px vertical / 16px horizontal insets. Footer keeps a compact app section and flexible document section; filename truncates while Find in files and the Settings gear remain visible. Size/count, type label, image details, process details, and shortcut hints hide. Print removes all workspace chrome. Touch sizes skip panels (pointer density; see Panels).
+At `max-width: 48rem`, the document pane fills the workspace edge to edge, square, between 1px lines. The sidebar opens in a native modal drawer (`DialogShell` drawer: overlay surface), `min(85vw, 22rem)` wide, full height against the leading edge, activity bar (32px items) at its left edge, toolbar trigger (a project picker trigger sits beside it), close control, backdrop, and 32px tree/search rows. Tabs and explorer headers stay 32px; footer controls remain 44px. Fields grow to 44px touch height; their trailing actions to 32px. Prose becomes 16px with 24px vertical / 16px horizontal insets. Footer keeps a compact app section and flexible document section; filename truncates while Find in files and the Settings gear remain visible. Size/count, type label, image details, process details, and shortcut hints hide. Print removes all workspace chrome. Touch sizes skip panels (pointer density; see Panels).
 
 Content palette (command palette, Quick Open, project picker, navigation results; `DialogShell` palette): 40rem wide, 12vh from top, transparent backdrop. The palette `TextField` is borderless and 40px tall (44px mobile), a step above its pick rows so the field leads the dialog, with a 14px input, 16px icon, and accent underline on focus; it never shrinks when results overflow. Rows are 32px picker rows (44px mobile). Mobile uses 8px outer gutters. File/path search is Quick Open; content search is the Search view.
 
 Spacing scale: 4, 8, 12, 16, 24, 32, 48px. Prose blocks use 12px margins; H1/H2 start with 32px above, H3/H4 with 24px. Wide code, tables, and diagrams scroll within their bounds.
 
-Scrollbars (decision 0140): overlay scrollbars that reserve no space, as in VS Code. For fine pointers native bars are hidden, in Pierre's trees too, and one fixed layer draws a 10px lane (`--scrollbar-size`) over the edge of the scroll area under the pointer, or the one being scrolled: no track or arrows, a square opaque thumb: scrollbar ink (`--scrollbar-thumb-ink`, more hovered and dragged) mixed over the scroll area's first opaque background, read when the bar shows, so row fills stay behind it (decision 0204), 6px inset 2px at rest (`--scrollbar-thumb-size`, `--scrollbar-inset`), the full lane under the pointer or while dragging, at least 20px long. It shows while its area scrolls and 800ms after, while the pointer is over the area or lane, and while dragging, then fades (none with reduced motion). Dragging scrolls; a lane press pages. Lanes keep to the visible edge of their area. Row state paint, in shared `ListRow` and `ListButton` and in Pierre's trees, runs edge to edge under the lane (decision 0204); trailing content still ends at `--row-inset-end`, 4px clear of the lane (decision 0149). Wide diff code keeps Pierre's native thin bar (square, inset 2px, shown while its file is hovered): hiding it changes Pierre's row layout in WebKit, and the overlay draws no second bar where a native one remains. The document pane's track runs from the tab strip's hairline to the status bar; file bands run to the pane's edge. Each Source Control pane owns one scroller (its list or tree; the pane body never scrolls), so every pane's thumb runs in the same lane at the sidebar's edge. The tab strip opts out (`data-scrollbar="none"`). Touch keeps the platform's own overlay bars.
+Scrollbars (decision 0140): overlay scrollbars that reserve no space, as in VS Code. For fine pointers native bars are hidden, in Pierre's trees too, and one fixed layer draws a 10px lane (`--scrollbar-size`) over the edge of the scroll area under the pointer, or the one being scrolled: no track or arrows, an opaque thumb with a mark corner: scrollbar ink (`--scrollbar-thumb-ink`, more hovered and dragged) mixed over the scroll area's first opaque background, read when the bar shows, so row fills stay behind it (decision 0204), 6px inset 2px at rest (`--scrollbar-thumb-size`, `--scrollbar-inset`), the full lane under the pointer or while dragging, at least 20px long. It shows while its area scrolls and 800ms after, while the pointer is over the area or lane, and while dragging, then fades (none with reduced motion). Dragging scrolls; a lane press pages. Lanes keep to the visible edge of their area. Row state paint, in shared `ListRow` and `ListButton` and in Pierre's trees, runs edge to edge under the lane (decision 0204); trailing content still ends at `--row-inset-end`, 4px clear of the lane (decision 0149). Wide diff code keeps Pierre's native thin bar (square, inset 2px, shown while its file is hovered): hiding it changes Pierre's row layout in WebKit, and the overlay draws no second bar where a native one remains. The document pane's track runs the page's height; file bands run to the pane's edge. Each Source Control pane owns one scroller (its list or tree; the pane body never scrolls), so every pane's thumb runs in the same lane at its card's edge. The tab strip opts out (`data-scrollbar="none"`). Touch keeps the platform's own overlay bars.
 
 ## Elevation & Depth
 
-Panes are flat and meet on 1px `border` hairlines, without shadows. Those hairlines, chrome bands, and the active tab's document fill establish structure. Shadows serve floating controls and overlays.
+The page and cards are flat: a surface, a faint 1px `--color-line` edge, and a gap set them off the ground, without shadows. `border` hairlines divide what is inside them. Shadows serve floating controls and overlays.
 
 - `--shadow-control`: `0 1px 2px rgb(15 18 23 / 8%)` in Light.
 - `--shadow-overlay`: `0 1.5rem 4rem rgb(15 18 23 / 22%)` in Light; every overlay.
 - Dark and named themes override shadows in CSS.
 
-**One overlay surface.** Dialogs, the drawer, popovers (status panels), and menus share `border-strong`, `surface-raised`, and `--shadow-overlay` (`.ui-dialog`, `.ui-popover`, `.ui-menu`).
+**One overlay surface.** Dialogs, the drawer, popovers (status panels), and menus share `border`, `surface-raised`, and `--shadow-overlay` (`.ui-dialog`, `.ui-popover`, `.ui-menu`).
 
 Motion is functional: state changes use `--duration-fast`, progress fades in after `--delay-progress` and sweeps every `--duration-loop`, copy feedback holds `--duration-feedback`. Honor reduced motion.
 
 ## Shapes
 
-**Every corner is square (decision 0102):** panes, overlays, controls, badges, marks, code blocks, and Pierre's trees and diffs. A base rule zeroes browser defaults, and stylelint allows only `border-radius: 0`. One exception: Mermaid node shapes (circles, stadiums) carry meaning and keep their geometry; other diagram corners are square.
+**Corners are named for what they round (decision 0210):** `--radius-mark` (checkboxes, chips, kbd, 20px controls, menu items, scrollbar thumbs), `--radius-control` (buttons, fields, tabs, segmented tracks, badges, notices, code blocks, rows in popovers and palettes), `--radius-card` (menus, the find bar), `--radius-pane` (the page, Source Control's cards, the Files rail, the narration), and `--radius-overlay` (dialogs, popovers, the top of a bottom sheet). A corner inside another takes a smaller step. List rows, Pierre's trees and diffs, tables, the drawer, and a Browser page's lower corners stay square; a base rule zeroes browser defaults. Mermaid node shapes carry meaning and keep their geometry.
 
 Icons: 16px in header and panel actions, 14px in bars, fields, and toggles, 12px in rows, tabs, and segmented items; rest ink `text-secondary`, `text-primary` on hover. Tabs show the explorer's Pierre colored file icon, mapped to theme tokens by hue family.
 
@@ -408,16 +414,16 @@ Icons: 16px in header and panel actions, 14px in bars, fields, and toggles, 12px
 Every view composes these from `apps/web/src/components/ui/`; a missing capability is added to the primitive, never forked in a feature. Variants are data attributes; behavior stays in features.
 
 - **Button**: primary, outline, ghost, plain, destructive, link. md 28px default, sm 24, lg 32, `inline` for text-flow actions; 44px on narrow screens. 13px 500 label. Outline and ghost hover add the state layer; plain is ghost without hover or press layers, its pointer cursor the only hover cue (review file headers); disabled is 50% opacity. Actions such as Retry, Open File, and Clear filter are outline md.
-- **IconButton**: icon-only, required `label` (also the tooltip). xs 20px (12px glyph) in rows and tabs, sm 24px (16px) in headers, toolbars, and fields, md 28px (16px) in panels, `bar` fills its band (`--bar-size`, 14px glyph) in the status bar, activity bar, and toolbar. The `gutter` variant floats over code: `surface-raised`, a strong border, and the control shadow. The `bare` variant takes no hover or press fill, only the ink change, for toggles inside rows that carry their own hover fill (the commit details chevron). `disabledReason` keeps it focusable and explains why. With `aria-pressed`, the pressed state takes the selection tint. `indicator` draws a square accent dot (`--indicator-size`) at the top end, inset `--space-1` and ringed 1px in `workspace-chrome`, for state the button hides (an applied filter behind the explorer's funnel). Dialogs raise targets to 44px on narrow screens.
+- **IconButton**: icon-only, required `label` (also the tooltip). xs 20px (12px glyph) in rows and tabs, sm 24px (16px) in headers, toolbars, and fields, md 28px (16px) in panels, `bar` fills its band (`--bar-size`, 14px glyph) in the status bar, activity bar, and toolbar. The `gutter` variant floats over code: `surface-raised`, a strong border, and the control shadow. The `bare` variant takes no hover or press fill, only the ink change, for toggles inside rows that carry their own hover fill (the commit details chevron). `disabledReason` keeps it focusable and explains why. With `aria-pressed`, the pressed state takes the selection tint. `indicator` draws an accent dot (`--indicator-size`) at the top end, inset `--space-1` and ringed 1px in the ground, for state the button hides (an applied filter behind the explorer's funnel). Dialogs raise targets to 44px on narrow screens.
 - **ToggleButton**: independent on/off options (match case, Show modified). Pressed uses an accent border with the selection fill and ink. **ToggleGlyph** sets a letter face (`Aa`, `ab`, `.*`) as type in the UI face at 12px 500, hidden from assistive technology; the toggle's label names it.
-- **SegmentedControl**: mutually exclusive modes (Preview/Source, zoom, diff layout, Branch/All). `sm` (view headers): a translucent `--color-hover` track; the pressed item lifts onto `surface` with the control shadow. `md` (document toolbar): square segments fill the 32px strip like tabs, hover takes `--color-chrome-hover`, and the pressed one takes `surface` as the active tab does (decision 0046). Icon-only items are square.
-- **Slider**: one value on a 2px `border-strong` track whose filled part is `accent`, with a square 12px thumb on `surface-raised` (accent border on hover and drag, 1px accent focus ring); the hit area is 24px tall, 44px with an 18px thumb on narrow screens. Base UI's slider: arrows step, Page Up/Down step by ten, Home/End jump to the ends; `label` names it and `valueText` reads its value (decision 0116).
-- **TextField** and **Select**: 28px fields with icon, leading, and trailing slots; the palette variant is borderless, 40px (44px mobile), with an accent underline. **TextArea** shares the field's border, focus, and selection, grows with its content to 16rem, and resizes vertically.
+- **SegmentedControl**: mutually exclusive modes (Preview/Source, zoom, diff layout, Branch/All). `sm` (view headers): a translucent `--color-hover` track; the pressed item lifts onto `surface` with the control shadow. `md` (document toolbar): 26px segments sit on the ground like tabs, and the pressed one takes the `--color-active` fill as the active tab does (decision 0210). Icon-only items are square.
+- **Slider**: one value on a 2px `border-strong` track whose filled part is `accent`, with a 12px thumb on `surface-raised` (accent border on hover and drag, 1px accent focus ring); the hit area is 24px tall, 44px with an 18px thumb on narrow screens. Base UI's slider: arrows step, Page Up/Down step by ten, Home/End jump to the ends; `label` names it and `valueText` reads its value (decision 0116).
+- **TextField** and **Select**: 28px fields with icon, leading, and trailing slots; the palette variant has no fill, 40px (44px mobile), on a faint underline that takes the accent on focus. **TextArea** shares the field's fill, focus, and selection, grows with its content to 16rem, and resizes vertically.
 - **ListRow** / **ListButton**: `text-primary` ink; list density 26px, pick 32px, menu, and drawer. They own their sideways insets (decision 0149): `indent` picks the leading inset by reason, `flush` 8px (default), `toggle` 4px (the row leads with its own chevron), `nested` 24px (under a pane or file header), `match` 40px (a search match under its file), each a `--row-indent-*` token; every row ends at `--row-inset-end` (the scrollbar lane plus 4px) so trailing content clears the overlay scrollbar. Features set no sideways padding on rows; two-line rows set `padding-block` only. Hover adds the state layer; active and selected rows use the row selection fill (`--color-row-selected`) and ink, with no mark; disabled (`aria-disabled`) rows take no hover.
   Hover, active, selection, and keyboard focus paint live on a noninteractive `::before` state layer behind content (`pointer-events: none`), edge to edge; overlay scrollbars draw opaque thumbs over it (decision 0204). Row width, click targets, leading/content insets, and the 4px trailing content clearance stay unchanged. A commit range is the selection fill across the run; a pending range anchor draws its dashed outline on this layer.
 - **SectionToggle** and **Chevron**: 26px disclosure rows (`--row-list`); the chevron rotates inside any `aria-expanded="true"` row.
 - **ViewHeader**: the 32px band naming a view or dialog: 12px 500 sans title (`--font-chrome`) in `text-secondary`, actions at the end.
-- **HoverCard**: details about a trigger on the overlay surface (Base UI Popover): a precise pointer resting 400 ms opens it and leaving closes it after 150 ms; a click or tap toggles it and moves focus to its first control or `initialFocus`; Escape closes it and returns focus. Square, the shared overlay surface (1px `border-strong`, overlay shadow). `tabbable={false}` keeps a trigger inside a one-stop composite (Source) out of the Tab order; it still needs `triggerLabel`.
+- **HoverCard**: details about a trigger on the overlay surface (Base UI Popover): a precise pointer resting 400 ms opens it and leaving closes it after 150 ms; a click or tap toggles it and moves focus to its first control or `initialFocus`; Escape closes it and returns focus. The shared overlay surface (1px `border`, overlay shadow). `tabbable={false}` keeps a trigger inside a one-stop composite (Source) out of the Tab order; it still needs `triggerLabel`.
 - **ChangeMark**: a line gutter's change marker filling the gutter's end inset: a 3px bar (`success` added, `accent` modified) or a `destructive` wedge between rows (deleted). It needs a label (title and accessible name), is no Tab stop, and keeps its presses out of the gutter.
 - **Badge** (neutral counts, accent activity), **Kbd**, **Notice** (info, warning, error; bar or block; errors are alerts), **StatusMessage**, **ProgressBar** (2px sweep, edge or page), **CopyButton** (plain, raised, chip, gutter; check or X feedback for 1.6s, announced), **DialogShell** (palette, panel, viewer, drawer), and the Menu class names for Base UI menus.
 
@@ -425,15 +431,15 @@ Activity bar, tab strip, Pierre trees and diffs, prose, and the Mermaid canvas a
 
 ### Activity bar
 
-A 2.5rem column on `workspace-chrome` with a 1px right border and 40px-tall rows from the top that fill the rail inside its border, so the active and hover fills never cover the hairline: Explorer (files icon, Cmd/Ctrl+Shift+E), Search (Cmd/Ctrl+Shift+F), then Source Control (git-branch icon, Cmd/Ctrl+Shift+G), then Walkthroughs (route icon, no shortcut), then Feedback (message-square icon, no shortcut). Source Control carries a count badge of pending changes (`99+` above 99), named “Source Control, 4 pending changes”; no badge at zero. Walkthroughs counts walkthroughs published since the view last showed, named “Walkthroughs, 2 new walkthroughs”. Feedback counts open threads for its selected branch, named “Feedback, 1 open thread” (decision 0156). The badge sits at the row's lower right: 16px tall, `accent` fill with `surface` text (contrast holds in every theme), 10px 600 tabular figures (decision 0122). Items show 18px icons in `text-secondary`; hover and the active item use `text-primary`, and the active item fills its whole row on `surface` with a 2px leading `accent` edge and `aria-pressed` (decision 0102); hover fills the row with the `--color-hover` layer. The full button remains the click target; keyboard focus draws the 1px inset outline. Clicking the active item, or Cmd/Ctrl+B, hides the sidebar on desktop (the resizer hides with it); clicking any item restores it. All views stay mounted so switching keeps tree, search, and change-list state. View and visibility persist under `zero-sidebar`. Mobile puts the bar inside the drawer with 32px-tall items; the drawer is named after the active view.
+A 2.5rem column on the ground with 40px-tall rows from the top, their fills inset 4px with a control corner: Explorer (files icon, Cmd/Ctrl+Shift+E), Search (Cmd/Ctrl+Shift+F), then Source Control (git-branch icon, Cmd/Ctrl+Shift+G), then Walkthroughs (route icon, no shortcut), then Feedback (message-square icon, no shortcut). Source Control carries a count badge of pending changes (`99+` above 99), named “Source Control, 4 pending changes”; no badge at zero. Walkthroughs counts walkthroughs published since the view last showed, named “Walkthroughs, 2 new walkthroughs”. Feedback counts open threads for its selected branch, named “Feedback, 1 open thread” (decision 0156). The badge sits at the row's lower right: 16px tall, `accent` fill with `surface` text (contrast holds in every theme), 10px 600 tabular figures (decision 0122). Items show 18px icons in `text-secondary`; hover and the active item use `text-primary`, and the active item takes the `--color-active` fill and `aria-pressed` (decision 0210); hover takes the `--color-hover` layer. The full button remains the click target; keyboard focus draws the 1px inset outline. Clicking the active item, or Cmd/Ctrl+B, hides the sidebar on desktop (the resizer hides with it); clicking any item restores it. All views stay mounted so switching keeps tree, search, and change-list state. View and visibility persist under `zero-sidebar`. Mobile puts the bar inside the drawer with 32px-tall items; the drawer is named after the active view.
 
 ### Explorer
 
 Pierre compact tree: complete built-in colored file icons, native folder expansion chevrons each followed by a two-tone folder icon (open or closed with the row, `text-muted` in every state, over its children's icons; `apps/web/src/lib/tree-icons.ts`, decision 0138; Source Control's trees share it), square rows running edge to edge (no sideways inset; the item padding keeps names in place, decision 0204), semantic token overrides, 14px Inter `text-primary` names (`--font-file`), 26px desktop / 32px narrow, both scaled by the Font Size setting. A name reads whole when it fits, else truncates once at the end with “…”; a compact folder chain reads as one “a/b/c” string and truncates the same way, with no tooltip (decision 0166; Source Control's trees share it). The header holds the project name (a trigger for the project picker), the branch, Search files (opens Quick Open; tooltip “Search files (⌘P)” / “Search files (Ctrl+P)”, `aria-haspopup` dialog), Filter files by name (funnel toggle), Collapse/Expand all, and Close (phones). Hover, selection, and focus use the shared state roles. Preserve editor keyboard selection, expansion, and Ctrl/Cmd-click semantics. The tree has no search of its own: file/path search is Quick Open (decision 0145). On phones Search files closes the drawer before the popup opens. Preserve expansion and the filter across the breakpoint.
 
-Below the header, a shelf on the same `workspace-chrome` band holds the explorer's
-filename filter (4px top, 8px bottom, 12px sides, 4px between fields) and ends in a
-1px `border` divider above the tree, so fields read as part of the header rather
+Below the header, a shelf on the ground holds the explorer's
+filename filter (4px top, 8px bottom, 8px sides, 4px between fields) and ends in a
+1px `--color-line` divider above the tree, so fields read as part of the header rather
 than pressed against it. The Search view's form uses the same shelf; its 2px
 progress bar overlays the divider.
 
@@ -548,7 +554,7 @@ scanned.”) with a link-style **Scan all**; the status bar's file count grows
 
 ### Tabs and view mode
 
-Filenames truncate at 12.5rem maximum tab width; titles expose paths. Tabs fill the strip's height without gaps or an active accent rule (decision 0056), in 14px Inter (`--text-tab`, decisions 0167, 0204) with a 1px `border` divider after each (decision 0102). The active tab is a flat, square block that cuts through the strip's hairline and joins the document surface; inactive tabs stay on workspace chrome and alone receive the chrome hover layer. With a precise hovering pointer, inactive close actions appear on hover or focus within the tab; their space stays reserved. Other devices keep all close actions visible, and the active close action is always visible. The strip reveals the whole active tab, including its close action, when it narrows. Keyboard focus retains an inset accent outline. Keyboard focus on the document draws a 2px accent ring around the visible pane, above the sticky gutter (decision 0046). Closing active selects nearest neighbour. Back and Forward (decision 0131) lead the strip as Zed's pane does: two `bar` IconButtons (arrow left and right) on workspace chrome, closed by a tab's 1px divider. A button whose direction has no entry is `aria-disabled` with “No earlier location” or “No later location”; otherwise its tooltip names the destination and key (“Back to tsconfig.json (Ctrl+Alt+-)”, adding “in <project>” for another project). Right-click, a 500 ms hold, or Shift+F10 lists up to 12 destinations, nearest first, on the shared menu (native in the desktop app). Phones hide them. Right-click or Shift+F10 on a tab opens a themed context menu: Close, Close Others, Close to the Right, and Close All; working-tree document tabs add Show File History (and Reveal in File Manager in the desktop app) after a separator (decision 0114). Unavailable actions are disabled. Right-click preserves the active document; dismissal returns focus to the tab, and closing returns focus to a surviving tab or the document pane. The Document view group follows declared capabilities: Markdown and SVG show [Preview][Source]; formattable types (JSON, YAML) show [Source][Format]; everything else shows no toggle. The mode group is an `md` `SegmentedControl` filling the 32px toolbar. Image zoom controls share the same `SegmentedControl`; icon-only items are 28px wide, so SVG view and zoom controls fit at 320px. View labels/defaults come from file-type metadata. Open tabs and the active document are remembered per project in browser storage and restored against the fresh tree; mode is remembered per open tab and resets on reload; URL/history remain authoritative for the document. Preview failures explain the problem and preserve access to Source.
+Filenames truncate at 12.5rem maximum tab width; titles expose paths. Tabs are 26px pills, 2px apart, in 14px Inter (`--text-tab`, decisions 0167, 0204), with no dividers, strip line, or accent rule (decision 0210). The active tab takes the `--color-active` fill; inactive tabs are bare on the ground and alone receive the hover layer. With a precise hovering pointer, inactive close actions appear on hover or focus within the tab; their space stays reserved. Other devices keep all close actions visible, and the active close action is always visible. The strip reveals the whole active tab, including its close action, when it narrows. Keyboard focus retains an inset accent outline. Keyboard focus on the document draws a 2px accent ring around the visible pane, above the sticky gutter (decision 0046). Closing active selects nearest neighbour. Back and Forward (decision 0131) lead the strip as Zed's pane does: two `bar` IconButtons (arrow left and right) on the ground. A button whose direction has no entry is `aria-disabled` with “No earlier location” or “No later location”; otherwise its tooltip names the destination and key (“Back to tsconfig.json (Ctrl+Alt+-)”, adding “in <project>” for another project). Right-click, a 500 ms hold, or Shift+F10 lists up to 12 destinations, nearest first, on the shared menu (native in the desktop app). Phones hide them. Right-click or Shift+F10 on a tab opens a themed context menu: Close, Close Others, Close to the Right, and Close All; working-tree document tabs add Show File History (and Reveal in File Manager in the desktop app) after a separator (decision 0114). Unavailable actions are disabled. Right-click preserves the active document; dismissal returns focus to the tab, and closing returns focus to a surviving tab or the document pane. The Document view group follows declared capabilities: Markdown and SVG show [Preview][Source]; formattable types (JSON, YAML) show [Source][Format]; everything else shows no toggle. The mode group is an `md` `SegmentedControl` in the 32px toolbar, its pressed item a pill as the active tab is. Image zoom controls share the same `SegmentedControl`; icon-only items are 28px wide, so SVG view and zoom controls fit at 320px. View labels/defaults come from file-type metadata. Open tabs and the active document are remembered per project in browser storage and restored against the fresh tree; mode is remembered per open tab and resets on reload; URL/history remain authoritative for the document. Preview failures explain the problem and preserve access to Source.
 
 Within the current project, opening a file selects its tab immediately, before its page response (decision 0154). The pane is busy, with “Loading file…” in quiet status text after 150ms; old file content and view controls disappear while the tree stays available. A failed read stays in its destination tab with Try again. Closing a loading tab or opening another file supersedes that navigation. Project switches still wait for their page before replacing the workspace.
 
@@ -621,7 +627,7 @@ Typing matches fuzzily: every space-separated term must match, case-insensitive.
 
 ### Content search
 
-Ctrl/Cmd+Shift+F or Find in files reveals the Search view and focuses its field, seeding it from a single-line document selection. The 32px header reads “Search” (12px, 600) with Refresh, Clear Search Results, and Collapse All/Expand All icon actions (Close on mobile). The field matches the filename filter (1.75rem, 1px border, accent focus ring; 28px at every viewport width), placeholder “Search”, with inline 20px toggles: Match Case, Match Whole Word, Use Regular Expression (Alt+C/W/R), whose faces are set as type (`ToggleGlyph`: `Aa`, underlined `ab`, `.*` in Inter 500 at 12px) rather than drawn icons; pressed toggles use the accent border with the selection fill and ink. A right-aligned “…” Toggle Search Details reveals “files to include” and “files to exclude” (12px labels, same field style, placeholders “e.g. *.ts, src/**/include”). Invalid regexes or globs mark the field `aria-invalid` with a destructive border and a 12px destructive message.
+Ctrl/Cmd+Shift+F or Find in files reveals the Search view and focuses its field, seeding it from a single-line document selection. The 32px header reads “Search” (12px, 600) with Refresh, Clear Search Results, and Collapse All/Expand All icon actions (Close on mobile). The field matches the filename filter (1.75rem, filled, accent focus ring; 28px at every viewport width), placeholder “Search”, with inline 20px toggles: Match Case, Match Whole Word, Use Regular Expression (Alt+C/W/R), whose faces are set as type (`ToggleGlyph`: `Aa`, underlined `ab`, `.*` in Inter 500 at 12px) rather than drawn icons; pressed toggles use the accent border with the selection fill and ink. A right-aligned “…” Toggle Search Details reveals “files to include” and “files to exclude” (12px labels, same field style, placeholders “e.g. *.ts, src/**/include”). Invalid regexes or globs mark the field `aria-invalid` with a destructive border and a 12px destructive message.
 
 A 2px accent progress bar runs after 150ms while searching; previous results stay until new ones arrive. A polite 12px message reads “3 results in 2 files” (“2,000+ results” when truncated), then any notice: “No results found[ in '…' excluding '…'].”, unreadable-file warnings, the truncation advice, or “Search is unavailable.” with Retry search.
 
@@ -629,7 +635,7 @@ Results are a `role="tree"` with 26px rows (32px narrow): file rows show a 12px 
 
 ### Find in file
 
-Ctrl/Cmd+F finds text in the view shown (decision 0172): Source, Format, Markdown Preview, or a review. A flat band docks under the document toolbar, as Zed's buffer search: `surface`, a 1px `border` hairline below, `space-1` block padding, so it pushes the document down and never covers text. In order: a 28px `TextField` (search icon, placeholder “Find”, up to 24rem, full width on phones) with the Search view's inline `Aa`, `ab`, `.*` toggles (Alt+C/W/R); a 12px `text-secondary` tabular count (“3 of 12”, “1 of 10,000+”, “No results”, “Searching 12 of 40 files…”, or the destructive “Invalid regular expression.” with the field `aria-invalid`), a polite status; sm IconButtons Previous Match and Next Match (`aria-disabled` “No matches”), and a 24px icon `ToggleButton` Find in Selection (Alt+L; `aria-disabled` at 50% with its reason where no lines are selected or the view has none); Close at the end. Enter/Shift+Enter, F3/Shift+F3, and Cmd+G/Shift+Cmd+G (macOS) step and wrap; Escape closes and returns focus to the document. Phones show a `bar` Search IconButton (“Find”) at the toolbar's end while the view has text; controls take 44px.
+Ctrl/Cmd+F finds text in the view shown (decision 0172): Source, Format, Markdown Preview, or a review. A card sits between the document toolbar and the page: `surface`, a `--color-line` edge, `space-1` block padding, so it pushes the document down and never covers text. In order: a 28px `TextField` (search icon, placeholder “Find”, up to 24rem, full width on phones) with the Search view's inline `Aa`, `ab`, `.*` toggles (Alt+C/W/R); a 12px `text-secondary` tabular count (“3 of 12”, “1 of 10,000+”, “No results”, “Searching 12 of 40 files…”, or the destructive “Invalid regular expression.” with the field `aria-invalid`), a polite status; sm IconButtons Previous Match and Next Match (`aria-disabled` “No matches”), and a 24px icon `ToggleButton` Find in Selection (Alt+L; `aria-disabled` at 50% with its reason where no lines are selected or the view has none); Close at the end. Enter/Shift+Enter, F3/Shift+F3, and Cmd+G/Shift+Cmd+G (macOS) step and wrap; Escape closes and returns focus to the document. Phones show a `bar` Search IconButton (“Find”) at the toolbar's end while the view has text; controls take 44px.
 
 Matches paint with the CSS Custom Highlight API: every match `--color-find-match` (= `warning-subtle`, the search-match tint), the current one `--color-find-current` (warning mixed 55% into `surface`) with `text-primary` ink. The current match lands in the pane's upper third when off screen, and clears Source's sticky line numbers sideways. A `--scrollbar-size` lane at the pane's right edge marks matches with 2px `--color-find-mark` ticks and the current one in `accent`; it takes no pointer, so the overlay thumb stays above it. Switching tabs closes find; switching Preview, Source, or Format keeps it and searches the new text.
 
@@ -637,17 +643,16 @@ Matches paint with the CSS Custom Highlight API: every match `--color-find-match
 
 Ctrl/Cmd+Shift+G or the activity item reveals the view (decision 0040). The
 32px header reads “Source Control” (12px, 600) with Refresh (rereads changes,
-commits, the stack, and branch files; Close on mobile), ending on a 1px
-`border` line as the Explorer and Search shelves do. Three panes stack
-below, always in this order: Uncommitted, Commits, Branches. Each opens on a
-26px header (32px narrow) whose heading holds a section toggle (12px chevron,
-the name in 12px 600), then a note and right-aligned 20px icon actions; panes
-divide with a 1px `border-strong` line, drawn whether or not a sash sits
-between them. Empty panes start closed (no changes, no
+commits, the stack, and branch files; Close on mobile). Three cards stack
+below, `--pane-gap` apart, always in this order: Uncommitted, Commits, Branches
+(decision 0210). Each opens on a 28px header whose heading holds a section
+toggle (12px chevron, the name in 12px `text-primary`), then a note and
+right-aligned 20px icon actions; closed, a card is that header alone, a slim
+bar with its summary. Empty panes start closed (no changes, no
 commits in the range, no stack layers) and open when content arrives; once
 the user toggles a pane, that choice persists. On desktop open panes split
-the height by weight; a 5px sash above each open pane that follows another
-resizes the pair (each keeps at least 15% of it), revealing a 2px accent line
+the height by weight; the gap above each open pane that follows another is a
+sash that resizes the pair (each keeps at least 15% of it), revealing a 2px accent line
 on hover and keyboard focus; arrow keys step 5% and double-click restores the
 default split. Phones stack panes at their natural height and the view
 scrolls. Pane state, weights, the list view, the commit range, the review
@@ -687,8 +692,9 @@ order: `s` toggles the focused row. A file changed after it was staged adds a
 12px `warning` “changed”. Boxes answer at once and settle on the server's
 list; where the checkout can't stage they are inert at 50% with the reason.
 
-The composer ends the pane under the list, above a `border` hairline, with
-`space-2` padding and gaps. Top to bottom: the last commit while it can be
+The composer ends the pane under the list as one filled box (field fill,
+control corner, `space-1` from the card's edge); focus in the message rings the
+whole box. Top to bottom: the last commit while it can be
 undone (hash in its hue, subject, Undo link); a failure (an error `Notice`
 titled “Commit failed” with the output's last 6 lines in 12px mono, Full
 Output, which opens a panel dialog, and Copy); the message `TextArea`
@@ -847,13 +853,12 @@ tooltip, and Unified is forced; below 30rem the layout group hides so tabs
 keep room.
 
 Commit, range, and branch reviews show a Files rail at the tab body's end:
-full height, 16rem by default (12–32rem, persisted). It docks on a 1px leading
-hairline, from the tab strip's line to the status bar. A 5px vertical separator
-on that edge resizes it, revealing a 2px accent line on hover and focus; Left
+as tall as the page, 16rem by default (12–32rem, persisted). It is a card
+beside the page (decision 0210). The gap between them is a vertical separator
+that resizes it, revealing a 2px accent line on hover and focus; Left
 and Right arrows step
-1rem and double-click restores 16rem. Its header matches a file header
-(`control-lg` tall on `surface-secondary`, 1px `border` rule below) and reads
-“Files” (12px, 600 sans) with a count badge, Collapse/Expand All Folders, and Hide Files.
+1rem and double-click restores 16rem. Its header (`control-lg` tall, with no band or
+rule) reads “Files” (12px sans, `text-primary`) with a count badge, Collapse/Expand All Folders, and Hide Files.
 Below it, on the tree's surface (8px inset, 4px below), a 28px “Filter files
 by path” field (funnel icon, “Filter files”) keeps files whose path or old
 path holds every term; its trailing slot shows a muted tabular “3 / 12” while
@@ -932,7 +937,7 @@ Closing the last review tab ends every diff worker.
 
 Agent-published tours (decision 0047). The view lists the project's walkthroughs newest first: route icon, title, and a muted “7 steps · 3 hours ago” line in two-line rows on the list row primitive. Choosing one shows its title, “Step 3 of 7 · 1 minute ago”, a Delete icon that turns into an inline warning Notice bar with Delete and Cancel, and a listbox of Overview then numbered steps: tabular number, a type icon (note, file, file at a commit, diff), title, and the muted target label (“src/app.ts:3–5”, `README.md:1–2 @ f34279d`, `Uncommitted · src/app.ts:1 (old)`). The current step takes the selection fill; read steps (remembered per browser, decision 0113) dim their title to `text-secondary` and show a `success` check in place of their number. A walkthrough not yet opened at its version ends its row with an 8px square accent dot, and its meta adds “3 read” or “finished”. The header's back arrow returns to the list. Opening a walkthrough link reveals the view on desktop only. The list's header reads Copy Prompt, Refresh; a walkthrough's reads Back, Present, Copy Prompt; the phone Close ends both. Copy Prompt (decisions 0049, 0202) copies a prompt naming this zero's origin, the project, the format, and the publish endpoint; its message-square-text icon, the icon of every copy meant for an agent, checks in success or crosses in destructive for `--duration-feedback`, announced, and its tooltip reads “Copy Prompt: teach your agent to publish walkthroughs”. The empty list reads “No walkthroughs for this project yet.” then “Copy the prompt into your agent, then ask it to explain a change or feature.” above an outline “Copy prompt” button whose label becomes “Copied” or “Copy failed”.
 
-A step opens its ordinary tab: Source with the lines selected, a snapshot, or a review at its file and lines, in Unified layout (a layout chosen during the walkthrough holds for it, unsaved). Its narration is one panel under the tab strip, above the document, for every kind of step (decision 0135): the same place on each step, outside the document's scroll, a full-width pane on `surface-secondary` with a 1px bottom `border`, set in the UI face, capped at 40% of the viewport height with the story scrolling inside. The header reads Collapse (a 28px chevron that turns right when folded), “Step 3 of 7”, the title in 14px 600, then Copy Step for Agent (a message icon with copy feedback), Steps (phones), Previous, Next (an outline sm “Finish” button on the last step), Stop Presenting (presenting), and Close (Cmd/Ctrl+Left and Right step from anywhere outside text fields). Under it a 2px progress line: one square mark per step with 2px gaps (`border` ahead, `text-muted` read, `accent` current), or one accent bar past 24 steps. Collapsed, the panel keeps its one-line header and progress line, remembered per browser across steps; phones start collapsed. On phones the title wraps under the count and controls. In the code a slim marker sits after the step's last line: a full-width band on `surface-secondary` with 1px `border` above and below, a 14px `accent` pin and “Step 3” in 12px; in Source it stays pinned to the visible width across horizontal scroll, in a diff it is a Pierre line annotation; steps without lines leave none. In Source, lines outside the step's range sit at 50% opacity until hovered or selected; a review opened at a step's file starts every other file closed. Steps open in the preview tab, whose italic name the next step replaces; double-click or Keep Open pins it. Prose follows the Markdown system at 14px, within the reading width. A step whose expected first line no longer matches shows a warning Notice in the panel: “This code changed after the step was written”, then Expected and Now with each line in mono. A diff step whose file left the compare says so.
+A step opens its ordinary tab: Source with the lines selected, a snapshot, or a review at its file and lines, in Unified layout (a layout chosen during the walkthrough holds for it, unsaved). Its narration is one panel under the tab strip, above the document, for every kind of step (decision 0135): the same place on each step, outside the document's scroll, a card on `surface` with a `--color-line` edge, set in the UI face, capped at 40% of the viewport height with the story scrolling inside. The header reads Collapse (a 28px chevron that turns right when folded), “Step 3 of 7”, the title in 14px 600, then Copy Step for Agent (a message icon with copy feedback), Steps (phones), Previous, Next (an outline sm “Finish” button on the last step), Stop Presenting (presenting), and Close (Cmd/Ctrl+Left and Right step from anywhere outside text fields). Under it a 2px progress line: one square mark per step with 2px gaps (`border` ahead, `text-muted` read, `accent` current), or one accent bar past 24 steps. Collapsed, the panel keeps its one-line header and progress line, remembered per browser across steps; phones start collapsed. On phones the title wraps under the count and controls. In the code a slim marker sits after the step's last line: a full-width band on `surface-secondary` with 1px `border` above and below, a 14px `accent` pin and “Step 3” in 12px; in Source it stays pinned to the visible width across horizontal scroll, in a diff it is a Pierre line annotation; steps without lines leave none. In Source, lines outside the step's range sit at 50% opacity until hovered or selected; a review opened at a step's file starts every other file closed. Steps open in the preview tab, whose italic name the next step replaces; double-click or Keep Open pins it. Prose follows the Markdown system at 14px, within the reading width. A step whose expected first line no longer matches shows a warning Notice in the panel: “This code changed after the step was written”, then Expected and Now with each line in mono. A diff step whose file left the compare says so.
 
 The walkthrough's own tab is its cover: muted “Walkthrough · 7 steps · updated …”, the title at the preview h1 size, the summary as prose, a primary “Start walkthrough” button (or “Resume at step N” with an outline “Start over”, or “Read again” once finished), and a numbered outline of link buttons with mono target labels, read steps' numbers in `success`. Finishing leads the cover with a completion block on `surface-secondary` with a 1px `border`: a `success` check, “You finished this walkthrough”, “6 steps of 7 read”, a primary “Next: <title>” for the newest walkthrough not yet opened, and an outline “All walkthroughs”. A note step's story is in the panel; its tab shows only a muted link back to the overview.
 
@@ -1018,15 +1023,15 @@ One prose system across documents. Tables: 14px, neutral headers, horizontal ove
 - Don't add a top app header or logo; keep workspace identity above the explorer and app identity in the footer.
 - Don't restore the mobile split; use the files drawer with 32px rows/toolbar and a 44px footer.
 - Don't hand-roll buttons, fields, rows, or overlays; don't add color, size, or motion literals outside the token files.
-- Don't round a corner, or separate panes with gaps; panes meet on 1px hairlines.
+- Don't paint chrome over the ground, or box a region that isn't the page or a card; don't round rows, trees, or diffs.
 - Don't center preview prose or substitute generic heading/body tokens for the preview scale.
-- Don't introduce decorative gradients, pill containers, heavy shadows, or cards around document sections.
+- Don't introduce decorative gradients, fully round containers, heavy shadows, or cards around document sections.
 - Don't rely on color alone for focus, errors, or status, or for selection outside rows; selected rows are a fill alone (decision 0204).
 - Don't require a CDN, frontend sidecar, or system JavaScript runtime in production; build and embed assets, never edit the generated web dist directory under `apps/zero/internal/web` directly.
 
 ## Site: landing and docs chrome
 
-The marketing landing (`/`, `apps/site/src/landing/`) and the Vocs docs chrome (`apps/site/src/pages/_root.css`) carry the same sharp slate world onto the web (decisions 0102, 0105, 0106, 0107, 0142). The landing is a column of feature rows: the hero, then browse, diffs, walkthroughs, remote, and lean, each with its copy on the left beside its own app pane on the right. Nothing here changes the app sections above; the site has no runtime theme set, only Vocs' light and dark.
+The marketing landing (`/`, `apps/site/src/landing/`) and the Vocs docs chrome (`apps/site/src/pages/_root.css`) carry 0102's sharp slate world onto the web, which the app has since left (decision 0210), (decisions 0102, 0105, 0106, 0107, 0142). The landing is a column of feature rows: the hero, then browse, diffs, walkthroughs, remote, and lean, each with its copy on the left beside its own app pane on the right. Nothing here changes the app sections above; the site has no runtime theme set, only Vocs' light and dark.
 
 **Key Characteristics:**
 

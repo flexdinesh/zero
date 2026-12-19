@@ -6,6 +6,7 @@
   align-items: stretch;
   gap: calc(var(--space-1) / 2);
   padding: calc(var(--space-1) / 2);
+  border-radius: var(--radius-control);
   background: var(--color-hover);
 }
 
@@ -13,12 +14,12 @@
   height: var(--control-xs);
 }
 
-/* md fills the document toolbar like tabs: square segments on the chrome, and
-   the pressed one takes the document surface, as the active tab does. */
+/* md sits in the document toolbar as tabs do: the pressed segment is a pill
+   on the ground, as the open tab is. */
 .ui-segmented[data-size="md"] {
   height: var(--chrome-height);
-  gap: 0;
-  padding: 0;
+  gap: 2px;
+  padding: var(--tab-inset) 0;
   background: transparent;
 }
 
@@ -30,6 +31,7 @@
   gap: var(--space-1);
   padding: 0 var(--space-2);
   border: 0;
+  border-radius: var(--radius-mark);
   color: var(--color-text-secondary);
   background: transparent;
   cursor: pointer;
@@ -74,13 +76,13 @@
   aspect-ratio: auto;
 }
 
-.ui-segmented[data-size="md"] .ui-segmented-item:hover:not(:disabled, [aria-disabled="true"]) {
-  background: var(--color-chrome-hover);
+.ui-segmented[data-size="md"] .ui-segmented-item {
+  border-radius: var(--radius-control);
 }
 
 .ui-segmented[data-size="md"] .ui-segmented-item:is([aria-pressed="true"], [data-popup-open]),
 .ui-segmented[data-size="md"] .ui-segmented-item:is([aria-pressed="true"], [data-popup-open]):hover:not(:disabled, [aria-disabled="true"]) {
-  background: var(--color-surface);
+  background: var(--color-active);
   box-shadow: none;
 }
 
@@ -100,6 +102,11 @@
 }
 
 @media (max-width: 48rem) {
+  /* Segments touch so view and zoom controls fit at 320px. */
+  .ui-segmented[data-size="md"] {
+    gap: 0;
+  }
+
   :where(:root:not([data-density="pointer"])) .ui-segmented[data-size="sm"] {
     height: var(--control-md);
   }

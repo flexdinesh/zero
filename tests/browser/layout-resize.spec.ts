@@ -84,7 +84,7 @@ function record(value: unknown): Record<string, unknown> {
 async function savedLayout(page: Page) {
   const raw = await page.evaluate(() => localStorage.getItem("zero-source-control"))
   // Reading defaults does not itself persist a preference.
-  if (raw === null) return record({ weights: { working: 0.35, commits: 0.45, branches: 0.2 }, railWidth: 16 })
+  if (raw === null) return record({ weights: { working: 0.45, commits: 0.35, branches: 0.2 }, railWidth: 16 })
   const value: unknown = JSON.parse(raw)
   return record(value)
 }
@@ -562,27 +562,27 @@ test("StrictMode cleanup preserves an active split across keyed project changes 
   await page.goto("/test-fixtures/resize-lifecycle.html")
   const sash = page.getByRole("separator", { name: "Resize working and commits", exact: true })
   const committed = page.getByLabel("Committed working weight")
-  await expect(committed).toHaveText("0.35")
+  await expect(committed).toHaveText("0.45")
   await trackWrites(page)
   for (const action of ["Switch project", "Toggle panes"]) {
     const initial = Number(await committed.textContent())
     const height = (await resizeBox(page.locator(".scm-panes"))).height
     const drag = await beginResize(page, sash)
-    await sash.dispatchEvent("pointermove", { pointerId: drag.pointerId, isPrimary: true, buttons: 1, clientY: drag.y + 40 })
+    await sash.dispatchEvent("pointermove", { pointerId: drag.pointerId, isPrimary: true, buttons: 1, clientY: drag.y - 40 })
     const before = await writes(page)
     await page.getByRole("button", { name: action, exact: true }).press("Enter")
     if (action === "Switch project") await expect(page.getByLabel("Current project")).toHaveText("second")
     else await expect(sash).toHaveCount(0)
     // The new keyed provider renders before the old owner's cleanup commits.
-    await expect.poll(async () => Number(await committed.textContent())).toBeCloseTo(initial + 40 / height, 6)
+    await expect.poll(async () => Number(await committed.textContent())).toBeCloseTo(initial - 40 / height, 6)
     expect(await writes(page)).toBe(before + 1)
     await page.mouse.up()
     if (action === "Toggle panes") await page.getByRole("button", { name: action, exact: true }).press("Enter")
     await expect(sash).toBeVisible()
     await frames(page)
     expect(await writes(page)).toBe(before + 1)
-    await sash.press("ArrowDown")
-    await expect.poll(async () => Number(await committed.textContent())).toBeCloseTo(initial + 40 / height + 0.05, 6)
+    await sash.press("ArrowUp")
+    await expect.poll(async () => Number(await committed.textContent())).toBeCloseTo(initial - 40 / height - 0.05, 6)
     expect(await writes(page)).toBe(before + 2)
   }
 })

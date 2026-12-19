@@ -161,22 +161,23 @@ export function applyResolvedTheme(resolvedTheme: ResolvedTheme): void {
   root.classList.toggle("dark", resolvedTheme === "dark")
   root.style.colorScheme = resolvedTheme
 
-  // The active theme-color is the canvas, so phone browser chrome follows
-  // named themes too.
-  const canvas = canvasColor()
+  // The active theme-color is the ground the panes float on, so phone
+  // browser chrome and desktop windows follow named themes too.
+  const ground = groundColor()
   const themeColors = document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')
   for (const meta of themeColors) {
     const scheme = themeColorScheme(meta)
     if (!scheme) continue
     meta.media = scheme === resolvedTheme ? "all" : "not all"
-    if (canvas && scheme === resolvedTheme) meta.content = canvas
+    if (ground && scheme === resolvedTheme) meta.content = ground
   }
 }
 
-// canvasColor resolves --color-canvas for the applied theme as #rrggbb.
-function canvasColor(): string | null {
+// groundColor resolves --color-workspace-chrome for the applied theme as
+// #rrggbb.
+function groundColor(): string | null {
   const probe = document.createElement("meta")
-  probe.style.color = "var(--color-canvas)"
+  probe.style.color = "var(--color-workspace-chrome)"
   document.head.append(probe)
   const color = hexColor(getComputedStyle(probe).color)
   probe.remove()

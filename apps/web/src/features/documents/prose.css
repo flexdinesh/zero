@@ -120,6 +120,7 @@ article pre {
   overflow: auto;
   padding: var(--space-2) var(--space-3);
   border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
   background: var(--color-surface-recessed);
   line-height: 1.6;
 }
@@ -184,6 +185,7 @@ article code,
 article :not(pre) > code {
   padding: 0.15em 0.35em;
   border: 1px solid var(--color-border);
+  border-radius: var(--radius-mark);
   background: var(--color-surface-recessed);
   white-space: nowrap;
 }

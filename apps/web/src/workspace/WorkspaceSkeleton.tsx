@@ -31,7 +31,9 @@ export function WorkspaceSkeleton() {
         <div className="sidebar-resizer" aria-hidden="true" />
         <div className="workspace">
           <div className="workspace-toolbar" />
-          <main aria-busy="true" aria-label="Document" />
+          <div className="workspace-body">
+            <main aria-busy="true" aria-label="Document" />
+          </div>
         </div>
       </div>
       <div ref={status} className="status-bar workspace-skeleton-status" />

@@ -1,6 +1,6 @@
 # 0045: Selection marks and 3:1 field edges
 
-- Status: Accepted
+- Status: Accepted; field edges amended by [0210](0210-floating-page-and-cards.md)
 - Date: 2026-10-26
 - Amends: [0044](0044-srcz-light-state-contrast.md)'s field border and tint-only states
 

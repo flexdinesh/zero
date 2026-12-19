@@ -1,9 +1,10 @@
-/* Overlays share one surface: raised fill, strong border, and shadow. Popovers
-   and menus use the same recipe. */
+/* Overlays share one surface: raised fill, border, shadow, and round corners.
+   Popovers and menus use the same recipe. Edge-docked ones stay square. */
 .ui-dialog,
 .ui-popover,
 .ui-menu {
-  border: 1px solid var(--color-border-strong);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-overlay);
   color: var(--color-text-primary);
   background: var(--color-surface-raised);
   box-shadow: var(--shadow-overlay);
@@ -44,6 +45,7 @@
   height: calc(100dvh - var(--titlebar-height));
   max-height: none;
   margin: 0;
+  border-radius: 0;
 }
 
 .ui-dialog[data-variant="sheet"] {
@@ -52,6 +54,7 @@
   height: min(70dvh, 32rem);
   max-width: none;
   margin: 0;
+  border-radius: var(--radius-overlay) var(--radius-overlay) 0 0;
 }
 
 .ui-dialog[data-backdrop="transparent"]::backdrop {
@@ -68,6 +71,21 @@
 
 .ui-popover {
   padding: var(--space-1);
+}
+
+/* Rows in a floating list are inset and round, clear of its corners. */
+.ui-popover .ui-row::before,
+.ui-dialog[data-variant="palette"] .ui-row::before {
+  border-radius: var(--radius-control);
+}
+
+.ui-dialog[data-variant="palette"] .ui-row::before {
+  inset-inline: var(--space-1);
+}
+
+/* Their text lines up with the field's. */
+.ui-dialog[data-variant="palette"] .ui-row {
+  --row-indent-flush: var(--space-3);
 }
 
 @media (max-width: 48rem) {

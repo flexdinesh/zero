@@ -1,6 +1,6 @@
 # 0133: Sidebar field edges
 
-- Status: Accepted
+- Status: Superseded by [0210](0210-floating-page-and-cards.md)
 - Date: 2026-11-12
 - Amends: [0045](0045-selection-marks-and-field-edges.md) (the 3:1 field edge
   no longer applies to sidebar query fields)

@@ -60,6 +60,15 @@ function hue(hex: string): number {
   return (sector * 60 + 360) % 360
 }
 
+// ground is --color-workspace-chrome, which the rail, sidebar, tabs, and
+// status bar sit on (decision 0210): Zero's canvas, else a dark theme's
+// canvas and a light one's secondary surface.
+function ground(name: string, values: Map<string, string>): string {
+  const value = (key: string) => values.get(`--color-${key}`) ?? ""
+  const light = luminance(value("surface")) > 0.5
+  return light && name !== "light" ? value("surface-secondary") : value("canvas")
+}
+
 const textRoles = [
   "text-primary", "text-secondary", "text-muted", "accent", "success", "warning", "destructive",
   "syntax-keyword", "syntax-type", "syntax-function", "syntax-variable", "syntax-string", "syntax-number", "syntax-operator",
@@ -102,6 +111,31 @@ test("every theme keeps additions and deletions distinct hues", () => {
   }
 })
 
+test("every theme keeps sidebar, tab, and status text readable on the ground", () => {
+  for (const [name, values] of allThemes()) {
+    for (const role of ["text-primary", "text-secondary", "text-muted", "accent", "success", "warning", "destructive"]) {
+      const ratio = contrast(values.get(`--color-${role}`) ?? "", ground(name, values))
+      assert.ok(ratio >= 4.5, `${name}: ${role} on the ground is ${ratio.toFixed(2)}:1`)
+    }
+  }
+})
+
+// Fields are a hover fill without an edge (decision 0210); the ink their
+// placeholders take holds 4.5:1 on it, wherever a field sits.
+test("every theme keeps field text readable on the field fill", () => {
+  const fill = Number(/--color-hover:\s*color-mix\(in srgb, var\(--color-text-primary\) (\d+)%, transparent\)/.exec(tokensCSS)?.[1])
+  const ink = Number(/--color-field-ink:\s*color-mix\(in srgb, var\(--color-text-primary\) (\d+)%, var\(--color-text-secondary\)\)/.exec(tokensCSS)?.[1])
+  assert.ok(fill > 0 && ink > 0, "fields are a hover fill with a primary-leaning ink")
+  for (const [name, values] of allThemes()) {
+    const value = (key: string) => values.get(`--color-${key}`) ?? ""
+    const text = mix(value("text-primary"), value("text-secondary"), ink / 100)
+    for (const [under, color] of [["the ground", ground(name, values)], ["surface", value("surface")], ["surface-raised", value("surface-raised")]]) {
+      const ratio = contrast(text, mix(value("text-primary"), color, fill / 100))
+      assert.ok(ratio >= 4.5, `${name}: field text over ${under} is ${ratio.toFixed(2)}:1`)
+    }
+  }
+})
+
 // mix is CSS color-mix(in srgb, a p, b) for 6-digit hex colors.
 function mix(a: string, b: string, p: number): string {
   const [ca, cb] = [channels(a), channels(b)]
@@ -117,7 +151,7 @@ test("every theme's selection fill keeps its mark and text readable", () => {
   assert.ok(share > 0, "--color-selected is a text-primary ink layer")
   for (const [name, values] of allThemes()) {
     const value = (key: string) => (name === "light" ? zeroLight(key) : undefined) ?? values.get(`--color-${key}`) ?? ""
-    const chrome = value("workspace-chrome") || mix(value("surface"), value("canvas"), 0.5)
+    const chrome = ground(name, values)
     for (const [ground, color] of [["surface", value("surface")], ["surface-secondary", value("surface-secondary")], ["surface-raised", value("surface-raised")], ["workspace-chrome", chrome]]) {
       const fill = mix(value("text-primary"), color, share / 100)
       const mark = contrast(value("accent"), fill)
@@ -128,12 +162,12 @@ test("every theme's selection fill keeps its mark and text readable", () => {
   }
 })
 
-test("every theme's selection mark and field edges hold 3:1 against their grounds", () => {
+test("every theme's selection mark and checkbox edges hold 3:1 against their grounds", () => {
   const zero = /:root:is\(\[data-theme="system"\][^{]*\{([^}]*)\}/.exec(themesCSS)?.[1] ?? ""
   const zeroLight = (key: string) => new RegExp(`--color-${key}:\\s*light-dark\\((#[0-9a-f]{6})`).exec(zero)?.[1]
   for (const [name, values] of allThemes()) {
     const value = (key: string) => (name === "light" ? zeroLight(key) : undefined) ?? values.get(`--color-${key}`) ?? ""
-    const chrome = value("workspace-chrome") || mix(value("surface"), value("canvas"), 0.5)
+    const chrome = ground(name, values)
     const field = value("field-border") || mix(value("text-muted"), value("surface"), 0.9)
     for (const [ground, color] of [["surface", value("surface")], ["surface-secondary", value("surface-secondary")], ["surface-raised", value("surface-raised")], ["workspace-chrome", chrome]]) {
       const edge = contrast(field, color)

@@ -13,6 +13,7 @@
   min-height: 0;
   overflow: hidden;
   border: 0;
+  background: transparent;
   box-shadow: none;
 }
 
@@ -23,17 +24,13 @@
   min-height: 0;
   flex-direction: column;
   overflow: hidden;
-  background: var(--color-surface-secondary);
 }
 
 .sidebar-view {
   flex: 1;
 }
 
-/* Sidebar query fields rest on border-strong, not the 3:1 field edge
-   (decision 0133); focus keeps the accent ring. */
 .sidebar {
-  --field-border: var(--color-border-strong);
   flex: 1;
 }
 
@@ -54,5 +51,6 @@
 
   .sidebar-drawer[open] {
     display: flex;
+    background: var(--color-workspace-chrome);
   }
 }
