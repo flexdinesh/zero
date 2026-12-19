@@ -53,7 +53,7 @@ main.edit-mode {
 
 .edit-compare-header {
   border-bottom: 1px solid var(--color-border);
-  background: var(--color-workspace-chrome);
+  background: var(--color-surface-secondary);
 }
 
 .edit-compare-sides {

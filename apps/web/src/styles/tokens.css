@@ -55,7 +55,7 @@
   --text-lg: 1.125rem;
   --text-lg--line-height: 1.625rem;
 
-  /* Every corner is square (decision 0102): no radius utilities. */
+  /* Corners take the semantic --radius tokens below: no radius utilities. */
   --radius-*: initial;
   --shadow-control: 0 1px 2px light-dark(rgb(15 18 23 / 8%), rgb(0 0 0 / 24%));
   --shadow-overlay: 0 1.5rem 4rem light-dark(rgb(15 18 23 / 22%), rgb(0 0 0 / 42%));
@@ -64,16 +64,17 @@
 :root {
   color-scheme: light dark;
 
-  /* Surfaces derived from theme values. Chrome sits halfway between the
-     document surface and the canvas, so the active tab reads against it. */
-  --color-workspace-chrome: color-mix(in srgb, var(--color-surface), var(--color-canvas) 50%);
+  /* The ground every pane floats on (decision 0210): the rail, sidebar, tabs,
+     and status bar paint nothing over it. Dark themes take their canvas;
+     light ones the lighter secondary surface, where text keeps 4.5:1. */
+  --color-workspace-chrome: light-dark(var(--color-surface-secondary), var(--color-canvas));
+  /* The page's and cards' edge, and rules on the ground: a faint border. */
+  --color-line: color-mix(in srgb, var(--color-border) 70%, transparent);
   /* The logo's rails (decision 0104): one brand color in every theme, by polarity. */
   --color-brand-mark: light-dark(#f2502e, #ff6b4a);
   /* Fills set into the document surface: the active source line, code
      blocks, table headers, diff separators, the image checkerboard. */
   --color-surface-recessed: var(--color-surface-secondary);
-  /* Hover on the chrome bands (tab strip, activity rail). */
-  --color-chrome-hover: var(--color-hover);
 
   /* State roles. Hover and pressed layers are translucent ink, so they read on
      any surface. Selected rows and pressed toggles share the active layer;
@@ -90,8 +91,12 @@
      surface. Rows do not (decision 0204). */
   --color-selected-border: var(--color-accent);
   --color-focus: var(--color-accent);
-  --color-field-bg: var(--color-surface);
-  /* Field edges hold 3:1 against the field and its surroundings (WCAG 1.4.11). */
+  /* Fields are a fill without an edge (decision 0210); their placeholder and
+     trailing text lean toward primary to keep 4.5:1 on it. */
+  --color-field-bg: var(--color-hover);
+  --color-field-ink: color-mix(in srgb, var(--color-text-primary) 60%, var(--color-text-secondary));
+  /* Checkbox edges, and fields' under prefers-contrast, hold 3:1 against
+     their surroundings (WCAG 1.4.11). */
   --color-field-border: color-mix(in srgb, var(--color-text-muted) 90%, var(--color-surface));
   /* Source Control hues (decision 0129), mapped onto roles every theme sets:
      the commit hash in git log's amber, and the stack's lanes. HEAD's layer
@@ -132,6 +137,16 @@
   --space-5: 1.5rem;
   --space-6: 2rem;
   --space-7: 3rem;
+
+  /* Corners (decision 0210), by what they round: marks inside a control,
+     controls and tabs, cards and menus, panes, dialogs and popovers. A
+     corner inside another takes the step below it. Rows, trees, and diffs
+     stay square. */
+  --radius-mark: 0.25rem;
+  --radius-control: 0.375rem;
+  --radius-card: 0.5rem;
+  --radius-pane: 0.625rem;
+  --radius-overlay: 0.75rem;
 
   /* The Font Size setting. Every size is in rem, so 1rem tracks it; the
      scale is authored at 13px, where 1rem is 16px. */
@@ -250,8 +265,10 @@
   --separator-hit: 5px;
   --border-quote: 3px;
 
-  /* Workspace layout. */
+  /* Workspace layout. Panes float a gap apart; tabs sit inset in their band. */
   --activity-width: 2.5rem;
+  --pane-gap: 0.375rem;
+  --tab-inset: 0.1875rem;
 }
 
 /* Narrow screens change the layout. Touch sizes follow them except in a
@@ -262,6 +279,7 @@
   :root {
     --preview-font-size: 0.9375rem;
     --activity-width: var(--chrome-height);
+    --pane-gap: 0px;
   }
 
   :root:not([data-density="pointer"]) {

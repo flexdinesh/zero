@@ -39,6 +39,7 @@
   position: absolute;
   top: 0;
   left: 0;
+  border-radius: var(--radius-mark);
   background: color-mix(in srgb, var(--color-text-primary) var(--scrollbar-thumb-ink), var(--scrollbar-backdrop, transparent));
   transition:
     width var(--duration-base) var(--ease-out-expo),

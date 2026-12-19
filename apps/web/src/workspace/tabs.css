@@ -2,9 +2,10 @@
   display: flex;
   min-width: 0;
   flex: 1;
+  gap: 2px;
+  padding-block: var(--tab-inset);
   overflow-x: auto;
   overflow-y: hidden;
-  background: var(--color-workspace-chrome);
   scrollbar-width: none;
 }
 
@@ -20,21 +21,19 @@
   max-width: min(12.5rem, 100%);
   flex: none;
   align-items: center;
-  border-right: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
   color: var(--color-text-secondary);
-  background: var(--color-workspace-chrome);
 }
 
 .buffer-tab:not(.active):hover {
   color: var(--color-text-primary);
-  background-image: linear-gradient(var(--color-chrome-hover), var(--color-chrome-hover));
+  background: var(--color-hover);
 }
 
-/* Selection joins the tab to the document surface; focus keeps its own outline. */
+/* The open tab is a filled pill (decision 0210); focus keeps its own outline. */
 .buffer-tab.active {
-  z-index: var(--z-raised);
   color: var(--color-text-primary);
-  background: var(--color-surface);
+  background: var(--color-active);
 }
 
 /* The tab owns hover; the target and close action only lay out inside it. */
@@ -42,6 +41,7 @@
   min-width: 0;
   height: 100%;
   flex: 0 1 auto;
+  border-radius: inherit;
   gap: var(--space-1);
   padding: 0 var(--space-1) 0 var(--space-2);
   color: inherit;
@@ -84,12 +84,11 @@
 }
 
 /* Back and Forward lead the strip as Zed's pane does (decision 0131): bar
-   squares on workspace chrome, closed by a tab's divider. Phones keep the
-   room for tabs; the OS and browser have their own back. */
+   squares on the ground. Phones keep the room for tabs; the OS and browser
+   have their own back. */
 .history-buttons {
   display: flex;
   flex: none;
-  border-right: 1px solid var(--color-border);
 }
 
 @media (max-width: 48rem) {

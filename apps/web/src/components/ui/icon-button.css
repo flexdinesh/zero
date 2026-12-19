@@ -12,6 +12,7 @@
   place-items: center;
   padding: 0;
   border: 0;
+  border-radius: var(--radius-control);
   color: var(--color-text-secondary);
   background: transparent;
   cursor: pointer;
@@ -20,6 +21,7 @@
 .ui-icon-button[data-size="xs"] {
   --icon-button-size: var(--control-xs);
   --icon-button-glyph: var(--icon-xs);
+  border-radius: var(--radius-mark);
 }
 
 .ui-icon-button[data-size="md"] {
@@ -69,14 +71,15 @@
   box-shadow: inset 0 0 0 1px var(--color-selected-border);
 }
 
-/* indicator: a square accent dot at the top end, ringed in the chrome band's
-   surface so it parts from the glyph beneath it. */
+/* indicator: an accent dot at the top end, ringed in the ground so it parts
+   from the glyph beneath it. */
 .ui-icon-button[data-indicator]::after {
   position: absolute;
   top: var(--space-1);
   right: var(--space-1);
   width: var(--indicator-size);
   height: var(--indicator-size);
+  border-radius: var(--radius-mark);
   background: var(--color-accent);
   box-shadow: 0 0 0 1px var(--color-workspace-chrome);
   content: "";

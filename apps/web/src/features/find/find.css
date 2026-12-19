@@ -1,6 +1,5 @@
-/* Find in file (decision 0172): a flat band under the document toolbar, on
-   the toolbar's hairline and its own, as Zed's buffer search. It pushes the
-   document down rather than covering it. */
+/* Find in file (decision 0172): a card between the toolbar and the page
+   (decision 0210). It pushes the document down rather than covering it. */
 .workspace:has(> .find-bar) {
   grid-template-rows: var(--chrome-height) auto minmax(0, 1fr);
 }
@@ -23,7 +22,8 @@
   align-items: center;
   gap: var(--space-2);
   padding: var(--space-1) var(--space-1) var(--space-1) var(--space-2);
-  border-bottom: 1px solid var(--color-border);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
   background: var(--color-surface);
   font-size: var(--text-label);
 }
@@ -119,6 +119,8 @@
 
   .find-bar {
     gap: var(--space-1);
+    border-width: 1px 0 0;
+    border-radius: 0;
   }
 
   .find-field {

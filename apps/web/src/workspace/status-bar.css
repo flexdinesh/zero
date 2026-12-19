@@ -1,15 +1,12 @@
 .status-bar {
-  /* Metadata needs stronger contrast on the chrome than inside the panels. */
+  /* Metadata needs stronger contrast on the ground than inside the panes. */
   --color-text-muted: var(--color-text-secondary);
   display: grid;
-  grid-template-columns: calc(var(--activity-width) + var(--sidebar-width) + 1px) minmax(0, 1fr);
+  grid-template-columns: calc(var(--activity-width) + var(--sidebar-width) + var(--pane-gap)) minmax(0, 1fr);
   min-width: 0;
   align-items: center;
   --bar-size: var(--status-height);
   color: var(--color-text-muted);
-  background: var(--color-workspace-chrome);
-  /* Inset, so the band's flush controls keep the full status height. */
-  box-shadow: inset 0 1px 0 var(--color-border);
   height: var(--status-height);
   font-family: var(--font-sans);
   font-size: var(--text-xs);
@@ -167,6 +164,7 @@
   align-items: center;
   margin-inline: calc(-1 * var(--space-1));
   padding-inline: var(--space-1);
+  border-radius: var(--radius-control);
   color: var(--color-text-secondary);
 }
 
@@ -180,7 +178,7 @@
   outline-offset: -1px;
 }
 
-/* Band items fill the status height, square and flush like the bar icon buttons. */
+/* Band items fill the status height, as the bar icon buttons do. */
 .status-search {
   height: var(--status-height);
   gap: var(--space-2);
@@ -225,6 +223,7 @@
   height: var(--status-height);
   align-items: center;
   padding: 0 var(--space-2);
+  border-radius: var(--radius-control);
   cursor: pointer;
   list-style: none;
 }

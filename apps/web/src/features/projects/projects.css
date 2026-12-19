@@ -233,6 +233,7 @@
   overflow: hidden;
   padding: 0 var(--space-1);
   color: var(--color-text-secondary);
+  border-radius: var(--radius-mark);
   background: var(--color-surface-secondary);
   font-size: var(--text-xs);
   text-overflow: ellipsis;
@@ -244,12 +245,6 @@
 }
 
 @media (max-width: 48rem) {
-  /* The project switcher sits after the files toggle, before the tabs. */
-
-  .project-toggle {
-    border-left: 1px solid var(--color-border);
-  }
-
   .project-forget {
     opacity: 1;
   }

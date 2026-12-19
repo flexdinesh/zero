@@ -264,10 +264,6 @@
   font-size: var(--text-list);
 }
 
-.browser-view > .explorer-header {
-  box-shadow: inset 0 -1px var(--color-border);
-}
-
 .browser-view-scroll {
   min-height: 0;
   flex: 1;

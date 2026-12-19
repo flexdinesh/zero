@@ -1,6 +1,7 @@
 // Design-token enforcement (decision 0033). Raw colors, type sizes, depth, and
 // motion values belong in styles/tokens.css and styles/themes.css; everything
-// else references them through var(). Corners are square (decision 0102).
+// else references them through var(). Corners take a --radius token or 0
+// (decision 0210).
 const tokenOnly = [
   "/color$/",
   "background",
@@ -25,8 +26,8 @@ export default {
       message: "Use a token from styles/tokens.css for ${property} (got ${value}).",
     }],
     "declaration-property-value-allowed-list": [{
-      "/^border(-[a-z]+)*-radius$/": ["0"],
-    }, { message: "Corners are square: border radius may only be 0 (decision 0102)." }],
+      "/^border(-[a-z]+)*-radius$/": ["inherit", "/^(0|var\\(--radius-[a-z]+\\))( (0|var\\(--radius-[a-z]+\\))){0,3}$/"],
+    }, { message: "Use a --radius token from styles/tokens.css, or 0 (decision 0210)." }],
     "declaration-property-value-disallowed-list": [{
       "/^(transition|animation)/": ["/\\b\\d+(\\.\\d+)?m?s\\b/"],
       "/.*/": ["/(^|[^\\w.-])([3-9]|\\d{2,})(\\.\\d+)?px\\b/"],

@@ -1,5 +1,5 @@
-/* Every corner is square (decision 0102), including browser defaults on
-   fields, buttons, and details. */
+/* Corners are square until a rule rounds them (decision 0210), browser
+   defaults on fields, buttons, and details included. */
 *,
 ::before,
 ::after {
@@ -26,7 +26,7 @@ body {
   overflow: hidden;
   overscroll-behavior: none;
   color: var(--color-text-primary);
-  background: var(--color-canvas);
+  background: var(--color-workspace-chrome);
   font-size: var(--text-base);
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;

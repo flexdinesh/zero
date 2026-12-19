@@ -50,7 +50,7 @@ rewriting history; update `Status` on the old record.
 | [0042](0042-expandable-commit-rows.md) | Expandable commit rows | Accepted; click and request-free details superseded by 0112 |
 | [0043](0043-grey-document-surface-srcz-light.md) | Grey document surface for Source Zero Light | Accepted; Source Zero Light values amended by 0044; grey document surface superseded by 0046 |
 | [0044](0044-srcz-light-state-contrast.md) | Source Zero Light state and boundary contrast | Accepted; field border and tint-only states amended by 0045; Source Zero Light values amended by 0046, superseded by 0102 |
-| [0045](0045-selection-marks-and-field-edges.md) | Selection marks and 3:1 field edges | Accepted; activity rail bar removed by 0046 |
+| [0045](0045-selection-marks-and-field-edges.md) | Selection marks and 3:1 field edges | Accepted; activity rail bar removed by 0046; field edges amended by 0210 |
 | [0046](0046-slate-greys-and-flat-tabs.md) | Slate greys for Source Zero Light, flat tabs and toolbar | Accepted; Source Zero Light values and activity tile superseded by 0102 |
 | [0047](0047-walkthroughs.md) | Walkthroughs | Accepted; publishing without a server added by 0065; application layer by 0087; narration zone superseded by 0135 |
 | [0048](0048-kept-review-tab.md) | The last review tab stays mounted behind other tabs | Accepted |
@@ -105,7 +105,7 @@ rewriting history; update `Status` on the old record.
 | [0099](0099-desktop-notifications.md) | Desktop notifications | Accepted |
 | [0100](0100-rename-to-srcz.md) | Rename to srcz (Source Zero) | Accepted |
 | [0101](0101-install-script-installs-cli-and-desktop.md) | Install script installs the CLI and the desktop app | Accepted; edge script replaced by `install-dev.sh` in 0134; macOS install signing revised by 0199 |
-| [0102](0102-sharp-slate-panes.md) | Sharp slate panes | Accepted; system mono stack superseded by 0130; review gutter hairline by 0140; Zero Light values by 0143; mono chrome labels by 0167 |
+| [0102](0102-sharp-slate-panes.md) | Sharp slate panes | Accepted; system mono stack superseded by 0130; review gutter hairline by 0140; Zero Light values by 0143; mono chrome labels by 0167; square corners, hairline panes, and active tab superseded by 0210 |
 | [0103](0103-site-on-workers-static-assets.md) | Site on Workers Static Assets | Accepted |
 | [0104](0104-source-zero-logo.md) | Source Zero logo | Accepted; mark geometry and macOS icon revised by 0108; wordmark face by 0130, restored by 0138 |
 | [0105](0105-walkthrough-landing.md) | Walkthrough landing and framed docs | Accepted; landing structure superseded by 0106; docs frame superseded by 0142 |
@@ -134,7 +134,7 @@ rewriting history; update `Status` on the old record.
 | [0129](0129-base-row-picker-inline-commit-filter-and-lanes.md) | Base row picker, inline commit filter, and stack lanes | Accepted; supersedes 0035 and 0123 base picker trigger, 0114 filter toggle; extends 0040, 0042, 0123; rails and chip borders superseded by 0130 |
 | [0130](0130-ibm-plex-mono-quiet-scm-chrome-and-container-focus.md) | IBM Plex Mono, quieter Source Control chrome, and no container focus rings | Accepted; supersedes 0102 and 0104 mono faces, 0123 pane action row, 0129 rails and chip borders; revises 0122; Plex Mono face superseded by 0138; mono file names and chrome by 0167 |
 | [0131](0131-back-forward-navigation.md) | Back and forward navigation | Accepted; amends 0056, 0097 |
-| [0133](0133-sidebar-field-edges.md) | Sidebar field edges | Accepted; amends 0045 |
+| [0133](0133-sidebar-field-edges.md) | Sidebar field edges | Superseded by 0210 |
 | [0134](0134-dev-installs-build-from-source.md) | Development installs build any branch or commit from source | Accepted; dev identity revised by 0199; supersedes 0079 edge, 0093; revises 0101, 0125, 0127 |
 | [0135](0135-walkthrough-narration-panel-and-one-way-review-scroll.md) | Walkthrough narration panel and one-way review scroll | Accepted; supersedes 0047's narration zone and 0113's step bar; extends 0034, 0048, 0111; file in view superseded by 0137 |
 | [0136](0136-installs-stop-the-running-daemon.md) | Installs stop the running daemon | Accepted; extends 0061, 0101, 0134 |
@@ -208,3 +208,4 @@ rewriting history; update `Status` on the old record.
 | [0207](0207-zero-dev-amber-icon.md) | Zero Dev icon is amber with a DEV band | Accepted; supersedes 0199's launcher icon |
 | [0208](0208-guide-demos.md) | Task demos and consolidated guides | Accepted, extends 0141, 0142, 0144 and 0164 |
 | [0209](0209-stage-and-commit.md) | Stage and commit | Accepted; extends 0024, 0040, 0117, 0196; supersedes 0023 and 0024 on never running git, for writes |
+| [0210](0210-floating-page-and-cards.md) | Floating page and cards | Accepted; supersedes 0102's square corners and hairline panes, 0056's tab fill, 0133; amends 0045, 0119, 0135, 0172, 0185, 0209 |

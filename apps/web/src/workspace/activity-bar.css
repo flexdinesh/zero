@@ -5,12 +5,9 @@
   min-height: 0;
   flex: none;
   flex-direction: column;
-  border-right: 1px solid var(--color-border);
-  background: var(--color-workspace-chrome);
 }
 
-/* Items are bar icon buttons whose state layers fill the row. The row fills
-   the rail inside its border, so fills never cover the hairline. */
+/* Items are bar icon buttons whose state layers sit inset in the row. */
 .activity-item {
   --icon-button-glyph: var(--icon-lg);
   position: relative;
@@ -32,22 +29,22 @@
 
 .activity-item::before {
   position: absolute;
-  inset: 0;
+  inset: var(--space-1);
+  border-radius: var(--radius-control);
   content: "";
 }
 
 .activity-item:hover::before {
-  background: var(--color-chrome-hover);
+  background: var(--color-hover);
 }
 
 .activity-item:active::before {
   background: var(--color-active);
 }
 
-/* The active row joins the document surface and carries the accent edge. */
+/* The active view is a fill, as the open tab is (decision 0210). */
 .activity-item[aria-pressed="true"]::before {
-  background: var(--color-surface);
-  box-shadow: inset 2px 0 0 var(--color-accent);
+  background: var(--color-active);
 }
 
 /* Pending-change count at the row's lower right, as in VS Code. Surface text
@@ -59,6 +56,7 @@
   min-width: 1rem;
   height: 1rem;
   padding: 0 0.1875rem;
+  border-radius: var(--radius-mark);
   color: var(--color-surface);
   background: var(--color-accent);
   /* 10px: the type ramp starts at 12px, too large for the row (decision 0122). */
