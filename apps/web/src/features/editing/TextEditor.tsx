@@ -135,7 +135,7 @@ const theme = EditorView.theme({
     // No "calt": the editor shows the characters typed, as Source does.
     fontFeatureSettings: "\"zero\" 1, \"cv02\" 1, \"cv08\" 1, \"ss01\" 1",
   },
-  ".cm-content": { padding: "0", caretColor: "var(--color-text-primary)" },
+  ".cm-content": { padding: "var(--source-padding-block) 0", caretColor: "var(--color-text-primary)" },
   ".cm-line": { padding: "0 var(--source-line-end) 0 0" },
   ".cm-gutters": { color: "var(--color-text-muted)", backgroundColor: "var(--color-surface)", border: "none" },
   ".cm-lineNumbers .cm-gutterElement": {

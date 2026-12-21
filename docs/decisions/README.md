@@ -209,4 +209,5 @@ rewriting history; update `Status` on the old record.
 | [0208](0208-guide-demos.md) | Task demos and consolidated guides | Accepted, extends 0141, 0142, 0144 and 0164 |
 | [0209](0209-stage-and-commit.md) | Stage and commit | Accepted; extends 0024, 0040, 0117, 0196; supersedes 0023 and 0024 on never running git, for writes |
 | [0210](0210-floating-page-and-cards.md) | Floating page and cards | Accepted; supersedes 0102's square corners and hairline panes, 0056's tab fill, 0133; amends 0045, 0119, 0135, 0172, 0185, 0209 |
+| [0211](0211-scrollbar-corner-clearance-and-source-padding.md) | Scrollbar corner clearance, Source padding, and level cards | Accepted; amends 0140, 0210 |
 | [0212](0212-validation-on-the-hosts-architecture.md) | Validation runs on the host's architecture | Accepted; amends 0110 |

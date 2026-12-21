@@ -237,6 +237,18 @@ test("Source Control lists every pending change and reviews them in one tab", as
   await expect(diffLines(page, "change-addition", "README.md").filter({ hasText: "Four" })).toBeVisible()
 })
 
+test("Source Control's first card starts level with the page", async ({ page }) => {
+  await page.goto(`${gitApiOrigin}/?project=${project}`)
+  await page.keyboard.press("ControlOrMeta+Shift+g")
+  const first = pane(page, "Uncommitted")
+  await expect(first).toBeVisible()
+  // Decision 0211: the cards and the page share one top line.
+  await expect.poll(async () => {
+    const [card, main] = await Promise.all([first.boundingBox(), page.getByRole("main").boundingBox()])
+    return card && main ? Math.abs(card.y - main.y) : Infinity
+  }).toBeLessThan(1)
+})
+
 test("large diffs keep the page responsive and render only rows near the viewport @extended", async ({ page }) => {
   test.skip(process.env.ZERO_BROWSER_EXTENDED !== "1", "requires the full extended git fixture")
   test.setTimeout(60_000)
@@ -523,16 +535,19 @@ test("overlay scrollbars show on hover and scroll, fade when idle, and drag", as
   const bar = verticalBar(page)
   const thumb = bar.locator(".ui-scrollbar-thumb")
 
-  // The lane runs the pane's height inside its border; off the pane it hides, and
-  // a scroll shows it again.
+  // The lane runs the pane's height inside its border, clear of its rounded
+  // corners (decision 0211); off the pane it hides, and a scroll shows it again.
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
   await expect(bar).toHaveAttribute("data-visible", "")
   const lane = await bar.boundingBox()
   if (!lane) throw new Error("the scrollbar is not laid out")
-  const border = await main.evaluate((pane) => pane.clientLeft)
+  const { border, corner } = await main.evaluate((pane) => {
+    const style = getComputedStyle(pane)
+    return { border: pane.clientLeft, corner: Math.max(0, Number.parseFloat(style.borderTopRightRadius) - pane.clientTop) }
+  })
   expect(lane.x + lane.width).toBeCloseTo(box.x + box.width - border, 0)
-  expect(lane.y).toBeCloseTo(box.y + border, 0)
-  expect(lane.height).toBeCloseTo(box.height - 2 * border, 0)
+  expect(lane.y).toBeCloseTo(box.y + border + corner, 0)
+  expect(lane.height).toBeCloseTo(box.height - 2 * border - 2 * corner, 0)
   await page.mouse.move(box.x + box.width / 2, box.y + box.height + 12)
   await expect(bar).not.toHaveAttribute("data-visible", "")
   await main.evaluate((pane) => { pane.scrollTop = 400 })

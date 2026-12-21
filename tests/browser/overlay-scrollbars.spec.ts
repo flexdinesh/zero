@@ -27,15 +27,25 @@ function innerBox(target: Locator) {
 }
 
 // Target ownership is observable through lane placement and actual scrolling.
-async function expectLaneEdge(page: Page, axis: Axis, target: Locator) {
+// start is how far the lane begins past the area's edge: a rounded corner's
+// clearance (decision 0211).
+async function expectLaneEdge(page: Page, axis: Axis, target: Locator, start = 0) {
   await expect(bar(page, axis)).toHaveAttribute("data-visible", "")
   await expect.poll(async () => {
     const [lane, area] = await Promise.all([bar(page, axis).boundingBox(), innerBox(target)])
     if (!lane) return Infinity
     return axis === "y"
-      ? Math.max(Math.abs(lane.x + lane.width - area.x - area.width), Math.abs(lane.y - area.y))
-      : Math.max(Math.abs(lane.y + lane.height - area.y - area.height), Math.abs(lane.x - area.x))
+      ? Math.max(Math.abs(lane.x + lane.width - area.x - area.width), Math.abs(lane.y - area.y - start))
+      : Math.max(Math.abs(lane.y + lane.height - area.y - area.height), Math.abs(lane.x - area.x - start))
   }).toBeLessThan(1)
+}
+
+// pageCorner is the floating page's corner curve inside its border.
+function pageCorner(main: Locator) {
+  return main.evaluate((element) => {
+    const style = getComputedStyle(element)
+    return Number.parseFloat(style.borderTopRightRadius) - Number.parseFloat(style.borderTopWidth)
+  })
 }
 
 async function dragThumb(page: Page, axis: Axis) {
@@ -206,7 +216,8 @@ test("Settings owns the scrollbar while open and returns it to the document afte
   const main = page.getByRole("main")
   await expect(main.getByText("Line 300 of the long document.")).toBeAttached()
   await main.hover({ position: { x: 100, y: 100 } })
-  await expectLaneEdge(page, "y", main)
+  const corner = await pageCorner(main)
+  await expectLaneEdge(page, "y", main, corner)
   await dragThumb(page, "y")
   await expect.poll(async () => (await offsets(main)).y).toBeGreaterThan(0)
   const pageBeforeSettings = await offsets(main)
@@ -225,8 +236,30 @@ test("Settings owns the scrollbar while open and returns it to the document afte
   await dialog.getByRole("button", { name: "Close settings" }).click()
   await expect(dialog).toBeHidden()
   await main.hover({ position: { x: 100, y: 100 } })
-  await expectLaneEdge(page, "y", main)
+  await expectLaneEdge(page, "y", main, corner)
   await expect(page.locator("body > .ui-scrollbars")).toHaveCount(1)
   await dragThumb(page, "y")
   await expect.poll(async () => (await offsets(main)).y).toBeGreaterThan(pageBeforeSettings.y)
+})
+
+test("the floating page's lane keeps clear of its rounded corners, and phones' square page gives it the edge", async ({ page, live }) => {
+  await page.setViewportSize({ width: 1280, height: 480 })
+  const query = new URLSearchParams({ project: live.root, path: "long.md" })
+  await openApp(page, `${live.origin}/view?${query}`)
+  const main = page.getByRole("main")
+  await expect(main.getByText("Line 300 of the long document.")).toBeAttached()
+  await main.hover({ position: { x: 100, y: 100 } })
+  const corner = await pageCorner(main)
+  expect(corner).toBeGreaterThan(0)
+  await expectLaneEdge(page, "y", main, corner)
+  await expect.poll(async () => {
+    const [lane, area] = await Promise.all([bar(page, "y").boundingBox(), innerBox(main)])
+    return lane ? Math.abs(area.y + area.height - corner - lane.y - lane.height) : Infinity
+  }).toBeLessThan(1)
+
+  // Under 48rem the page runs edge to edge with square corners.
+  await page.setViewportSize({ width: 700, height: 480 })
+  await expect.poll(() => pageCorner(main)).toBeLessThanOrEqual(0)
+  await main.hover({ position: { x: 100, y: 100 } })
+  await expectLaneEdge(page, "y", main)
 })

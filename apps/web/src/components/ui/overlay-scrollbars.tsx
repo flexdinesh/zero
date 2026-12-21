@@ -1,7 +1,8 @@
 import { useEffect } from "react"
 
 import { opaqueBackdrop } from "../../lib/scrollbar-backdrop.ts"
-import { intersect, overflows, scrollForDrag, scrollForPage, thumbFor, type Box, type ScrollMetrics } from "../../lib/scrollbar-geometry.ts"
+import { cornersOf, paddingBox, type Corners } from "../../lib/rounded-box.ts"
+import { cornerClearance, intersect, overflows, scrollForDrag, scrollForPage, thumbFor, type Box, type ScrollMetrics } from "../../lib/scrollbar-geometry.ts"
 
 // Overlay scrollbars (decision 0140): native bars are hidden for fine
 // pointers, and one fixed layer draws a thumb over the edge of the scroll
@@ -27,6 +28,9 @@ interface Bar {
   target: Element | null
   // clippers are the target's ancestors that clip it, nearest first.
   clippers: Element[]
+  // rounded are the target and clippers with rounded corners, read when the
+  // target changes or the viewport resizes (decision 0211).
+  rounded: { element: Element; corners: Corners }[]
   hovered: boolean
   overTrack: boolean
   scrolledAt: number
@@ -82,6 +86,15 @@ function backdropOf(element: Element): string | null {
   return opaqueBackdrop(colors)
 }
 
+function roundedOf(target: Element | null, clippers: Element[]): Bar["rounded"] {
+  const rounded: Bar["rounded"] = []
+  for (const element of target ? [target, ...clippers] : []) {
+    const corners = cornersOf(element)
+    if (corners) rounded.push({ element, corners })
+  }
+  return rounded
+}
+
 function box(rect: DOMRect): Box {
   return { left: rect.left, top: rect.top, right: rect.right, bottom: rect.bottom }
 }
@@ -99,7 +112,7 @@ function createBar(layer: HTMLElement, axis: Axis): Bar {
   thumb.className = "ui-scrollbar-thumb"
   track.append(thumb)
   layer.append(track)
-  return { axis, track, thumb, target: null, clippers: [], hovered: false, overTrack: false, scrolledAt: 0, drag: null, lane: null, length: 0, backdropOf: null }
+  return { axis, track, thumb, target: null, clippers: [], rounded: [], hovered: false, overTrack: false, scrolledAt: 0, drag: null, lane: null, length: 0, backdropOf: null }
 }
 
 // mountOverlayScrollbars starts the layer and returns its cleanup.
@@ -109,7 +122,14 @@ function mountOverlayScrollbars(): () => void {
   layer.setAttribute("aria-hidden", "true")
   document.body.append(layer)
   const bars = [createBar(layer, "y"), createBar(layer, "x")]
-  const resize = new ResizeObserver(() => schedule())
+  // An area resizing can cross a breakpoint where its corners square off,
+  // and its observer runs after layout, when styles are current.
+  const resize = new ResizeObserver((entries) => {
+    for (const bar of bars) {
+      if (entries.some((entry) => entry.target === bar.target)) bar.rounded = roundedOf(bar.target, bar.clippers)
+    }
+    schedule()
+  })
   let frame = 0
   let idleTimer = 0
 
@@ -151,8 +171,15 @@ function mountOverlayScrollbars(): () => void {
     }
     bar.target = target
     bar.clippers = target ? clippersOf(target) : []
+    bar.rounded = roundedOf(target, bar.clippers)
     target?.addEventListener("scroll", onTargetScroll, { passive: true })
     observe()
+  }
+
+  // A resize can cross the phone breakpoint, where corners square off.
+  const onResize = () => {
+    for (const bar of bars) bar.rounded = roundedOf(bar.target, bar.clippers)
+    schedule()
   }
 
   const scrolled = () => {
@@ -179,28 +206,28 @@ function mountOverlayScrollbars(): () => void {
       const shown = bar.drag !== null || bar.hovered || bar.overTrack || now - bar.scrolledAt < idleDelay
       if (!shown || !overflows(current)) return null
       const size = bar.axis === "y" ? bar.track.offsetWidth : bar.track.offsetHeight
-      const rect = target.getBoundingClientRect()
-      const left = rect.left + target.clientLeft
-      const top = rect.top + target.clientTop
-      const right = left + target.clientWidth
-      const bottom = top + target.clientHeight
-      // Both bars on one area leave each other the corner.
-      const other = bars.find((candidate) => candidate !== bar)
-      const corner = other?.target === target && overflows(metrics(target, other.axis)) ? size : 0
-      const length = Math.max(0, (bar.axis === "y" ? bottom - top : right - left) - corner)
+      const { left, top, right, bottom } = paddingBox(target)
       // region is the part of the area in view; a lane keeps to its edge, so
       // a tall diff's horizontal bar rides the bottom of the pane.
       let region: Box | null = intersect({ left, top, right, bottom }, viewport)
       for (const clipper of bar.clippers) {
         if (!region) break
-        const clip = clipper.getBoundingClientRect()
-        region = intersect(region, { left: clip.left + clipper.clientLeft, top: clip.top + clipper.clientTop,
-          right: clip.left + clipper.clientLeft + clipper.clientWidth, bottom: clip.top + clipper.clientTop + clipper.clientHeight })
+        region = intersect(region, paddingBox(clipper))
       }
       if (!region) return null
+      // A lane's ends keep clear of rounded corners at them (decision 0211);
+      // both bars on one area leave each other the corner.
+      const edge = bar.axis === "y"
+        ? { left: region.right - size, top, right: region.right, bottom }
+        : { left, top: region.bottom - size, right, bottom: region.bottom }
+      const clearance = cornerClearance(edge, bar.axis, bar.rounded.map(({ element, corners }) => ({ box: paddingBox(element), ...corners })))
+      const other = bars.find((candidate) => candidate !== bar)
+      const corner = other?.target === target && overflows(metrics(target, other.axis)) ? size : 0
+      const end = Math.max(corner, clearance.end)
+      const length = Math.max(0, (bar.axis === "y" ? bottom - top : right - left) - clearance.start - end)
       const lane = bar.axis === "y"
-        ? { left: region.right - size, top, right: region.right, bottom: top + length }
-        : { left, top: region.bottom - size, right: left + length, bottom: region.bottom }
+        ? { left: edge.left, top: top + clearance.start, right: edge.right, bottom: top + clearance.start + length }
+        : { left: left + clearance.start, top: edge.top, right: left + clearance.start + length, bottom: edge.bottom }
       const visible = intersect(lane, region)
       if (!visible) return null
       // The backdrop is read when a bar shows or changes area, so a theme
@@ -351,14 +378,14 @@ function mountOverlayScrollbars(): () => void {
   document.addEventListener("pointerout", onPointerOut, listen)
   document.addEventListener("wheel", hover, listen)
   document.addEventListener("scroll", onScroll, listen)
-  window.addEventListener("resize", schedule)
+  window.addEventListener("resize", onResize)
 
   return () => {
     document.removeEventListener("pointerover", onPointerOver, listen)
     document.removeEventListener("pointerout", onPointerOut, listen)
     document.removeEventListener("wheel", hover, listen)
     document.removeEventListener("scroll", onScroll, listen)
-    window.removeEventListener("resize", schedule)
+    window.removeEventListener("resize", onResize)
     for (const bar of bars) bar.target?.removeEventListener("scroll", onTargetScroll)
     resize.disconnect()
     window.cancelAnimationFrame(frame)

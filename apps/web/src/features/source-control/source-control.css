@@ -15,7 +15,14 @@
   flex: 1;
   flex-direction: column;
   gap: var(--pane-gap);
-  padding: 0 calc(var(--space-1) / 2) 0 var(--space-1);
+  /* The first card's top lines up with the page's, a toolbar row and its
+     gap below the band (decision 0211). */
+  padding: var(--space-1) calc(var(--space-1) / 2) 0 var(--space-1);
+}
+
+/* The progress sweep shows in that gap and takes no room of its own. */
+.source-control-view > .ui-progress {
+  margin-block: -1px;
 }
 
 /* Phones stack panes at their natural height and the view scrolls. */

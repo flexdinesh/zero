@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState, useSyncExternalStore, type RefObject } from "react"
 
+import { cornersOf, paddingBox } from "../../lib/rounded-box.ts"
 import { useFindTicks } from "./FindProvider.tsx"
 
 interface Lane {
@@ -24,8 +25,13 @@ export function FindRuler({ pane }: { pane: RefObject<HTMLElement | null> }) {
     if (!shown || !root || !(parent instanceof HTMLElement)) return
     const measure = () => {
       const outer = parent.getBoundingClientRect()
-      const inner = root.getBoundingClientRect()
-      setBox({ top: inner.top - outer.top, height: root.clientHeight, right: outer.right - inner.right })
+      // Ticks share the overlay thumb's track: inside the page's border and
+      // clear of its rounded corners (decision 0211).
+      const inner = paddingBox(root)
+      const corners = cornersOf(root)
+      const start = corners?.topRight.y ?? 0
+      const end = corners?.bottomRight.y ?? 0
+      setBox({ top: inner.top - outer.top + start, height: Math.max(0, inner.bottom - inner.top - start - end), right: outer.right - inner.right })
     }
     measure()
     const observer = new ResizeObserver(measure)
