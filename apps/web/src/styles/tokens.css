@@ -252,6 +252,9 @@
   /* Source rows and gutter geometry (Pierre and the copy control align to it).
      24px rows at 14.5px code, about 1.66 (decision 0204). */
   --source-line-height: 1.5rem;
+  /* Source and Edit mode keep their first and last lines off the page's
+     edge (decision 0211). */
+  --source-padding-block: var(--space-3);
   --source-gutter-start: 22px;
   --source-gutter-end: 14px;
   --source-line-end: 40px;

@@ -12,10 +12,13 @@
   tab-size: 4;
 }
 
+/* Lines start and end a step clear of the page's rounded edge (decision
+   0211); Edit mode pads its content the same, so switching never jumps. */
 .source-document > code {
   display: block;
   width: max-content;
   min-width: 100%;
+  padding-block: var(--source-padding-block);
   font: inherit;
   line-height: var(--source-line-height);
 }
