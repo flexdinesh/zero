@@ -41,7 +41,11 @@ type Store struct {
 	summaries map[string]cachedSummary
 }
 
+// cachedSummary is valid while its file is the same one, unchanged. Every
+// write renames a new file into place, so a rewrite within one timestamp tick
+// at the same size is still seen.
 type cachedSummary struct {
+	file     os.FileInfo
 	modified time.Time
 	size     int64
 	summary  Summary
@@ -147,13 +151,13 @@ func (s *Store) list(project string) ([]Summary, error) {
 			continue
 		}
 		cached, ok := s.summaries[name]
-		if !ok || !cached.modified.Equal(info.ModTime()) || cached.size != info.Size() {
+		if !ok || !os.SameFile(cached.file, info) || !cached.modified.Equal(info.ModTime()) || cached.size != info.Size() {
 			w, err := readWalkthrough(name)
 			if err != nil || w.Project != project || w.ID != id {
 				// Unreadable or foreign files are skipped, not fatal.
 				continue
 			}
-			cached = cachedSummary{modified: info.ModTime(), size: info.Size(), summary: Summary{ID: w.ID, Title: w.Title, StepCount: len(w.Steps), UpdatedAt: w.UpdatedAt}}
+			cached = cachedSummary{file: info, modified: info.ModTime(), size: info.Size(), summary: Summary{ID: w.ID, Title: w.Title, StepCount: len(w.Steps), UpdatedAt: w.UpdatedAt}}
 			s.summaries[name] = cached
 		}
 		summaries = append(summaries, cached.summary)

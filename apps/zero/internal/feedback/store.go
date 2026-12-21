@@ -73,7 +73,11 @@ type Store struct {
 	repositories map[string]cachedRepository
 }
 
+// cachedSummary is valid while its file is the same one, unchanged. Writes
+// rename a new file into place, so a rewrite within one timestamp tick at the
+// same size is still seen.
 type cachedSummary struct {
+	file     os.FileInfo
 	modified time.Time
 	size     int64
 	summary  Summary
@@ -123,13 +127,13 @@ func (s *Store) List(repository string) ([]Summary, error) {
 			continue
 		}
 		cached, ok := s.summaries[name]
-		if !ok || !cached.modified.Equal(info.ModTime()) || cached.size != info.Size() {
+		if !ok || !os.SameFile(cached.file, info) || !cached.modified.Equal(info.ModTime()) || cached.size != info.Size() {
 			f, err := readFeedback(name)
 			if err != nil || f.Repository != repository || f.ID != id {
 				// Unreadable or foreign files are skipped, not fatal.
 				continue
 			}
-			cached = cachedSummary{modified: info.ModTime(), size: info.Size(), summary: summarize(f)}
+			cached = cachedSummary{file: info, modified: info.ModTime(), size: info.Size(), summary: summarize(f)}
 			s.summaries[name] = cached
 		}
 		summaries = append(summaries, cached.summary)
@@ -252,12 +256,12 @@ func (s *Store) summaryOf(name string, entry fs.DirEntry, id string) (string, Su
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	cached, ok := s.repositories[name]
-	if !ok || !cached.modified.Equal(info.ModTime()) || cached.size != info.Size() {
+	if !ok || !os.SameFile(cached.file, info) || !cached.modified.Equal(info.ModTime()) || cached.size != info.Size() {
 		f, err := readFeedback(name)
 		if err != nil || f.ID != id {
 			return "", Summary{}, false
 		}
-		cached = cachedRepository{cachedSummary: cachedSummary{modified: info.ModTime(), size: info.Size(), summary: summarize(f)}, repository: f.Repository}
+		cached = cachedRepository{cachedSummary: cachedSummary{file: info, modified: info.ModTime(), size: info.Size(), summary: summarize(f)}, repository: f.Repository}
 		s.repositories[name] = cached
 	}
 	return cached.repository, cached.summary, true
