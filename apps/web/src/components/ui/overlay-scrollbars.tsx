@@ -208,6 +208,15 @@ function mountOverlayScrollbars(): () => void {
       const backdrop = bar.lane === null || bar.backdropOf !== target ? { color: backdropOf(target) } : null
       return { bar, lane, visible, length, thumb: thumbFor(current, length), backdrop }
     })
+    // A bar held only by its recent scroll checks again when that ends: the
+    // idle timer can fire a hair early by performance.now's clock, and the bar
+    // would then stay until the next event.
+    const idle = bars.filter((bar, index) => plans[index] !== null && bar.drag === null && !bar.hovered && !bar.overTrack)
+    if (idle.length > 0) {
+      const remaining = Math.max(...idle.map((bar) => idleDelay - (now - bar.scrolledAt)))
+      window.clearTimeout(idleTimer)
+      idleTimer = window.setTimeout(schedule, Math.max(0, remaining) + 1)
+    }
     for (const [index, bar] of bars.entries()) {
       const plan = plans[index]
       if (!plan) {
@@ -221,8 +230,13 @@ function mountOverlayScrollbars(): () => void {
       const { track } = bar
       if (backdrop) {
         bar.backdropOf = bar.target
+        // A new backdrop applies at once: the thumb's ink transition is for
+        // hover and drag, and would otherwise fade it in from translucent.
+        bar.thumb.style.transition = "none"
         if (backdrop.color) track.style.setProperty("--scrollbar-backdrop", backdrop.color)
         else track.style.removeProperty("--scrollbar-backdrop")
+        void getComputedStyle(bar.thumb).backgroundColor
+        bar.thumb.style.removeProperty("transition")
       }
       track.dataset.visible = ""
       track.style.transform = `translate(${lane.left}px, ${lane.top}px)`

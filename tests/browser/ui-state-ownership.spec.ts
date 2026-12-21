@@ -120,8 +120,12 @@ test("switching projects clears transient search and ignores a late previous-pro
     await picker.getByRole("combobox").fill("guides")
     await picker.getByRole("option", { name: /^guides/ }).click()
     await expect.poll(() => new URL(page.url()).searchParams.get("project")).toBe(guides)
-    await page.keyboard.press("ControlOrMeta+Shift+f")
-    await expect(input).toBeFocused()
+    // The URL moves before the new project's workspace mounts and takes keys,
+    // so a press can land between them; press again until it is there.
+    await expect(async () => {
+      await page.keyboard.press("ControlOrMeta+Shift+f")
+      await expect(input).toBeFocused({ timeout: 500 })
+    }).toPass()
     await expect(input).toHaveValue("")
     await expect(results).toHaveCount(0)
     await input.fill("exercise GitHub")

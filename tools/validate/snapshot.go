@@ -20,7 +20,18 @@ import (
 	"strings"
 )
 
-const policy = "zero-validation-v4-suites-host-and-linux-amd64-compose"
+const policy = "zero-validation-v5-suites-host-and-native-linux-compose"
+
+// containerPlatform is the Linux platform validation images build and run
+// for: the host's own architecture, never emulated (decision 0212). Emulated
+// amd64 on Apple Silicon crashed Go and Node and slowed timing tests tenfold.
+func containerPlatform() (string, error) {
+	switch runtime.GOARCH {
+	case "amd64", "arm64":
+		return "linux/" + runtime.GOARCH, nil
+	}
+	return "", fmt.Errorf("validation containers need an amd64 or arm64 host, not %s", runtime.GOARCH)
+}
 
 type entry struct {
 	Path    string
@@ -376,9 +387,14 @@ func manifest(s snapshot, group, task string, args []string, host *hostProfile) 
 		args = nil
 	}
 	m := inputManifest{Policy: policy, Group: group, Task: task, Args: args}
-	m.Platform = "linux/amd64"
 	if isHostGroup(group) {
 		m.Platform = runtime.GOOS + "/" + runtime.GOARCH
+	} else {
+		platform, err := containerPlatform()
+		if err != nil {
+			return inputManifest{}, "", err
+		}
+		m.Platform = platform
 	}
 	for _, e := range s.Entries {
 		if selected(group, e.Path) {

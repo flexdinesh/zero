@@ -1331,7 +1331,9 @@ test("HEAD's branch review adds uncommitted changes in place and marks their fil
   await expect(diffLines(page, "change-addition", "clean.md").filter({ hasText: "Edited on the feature branch." })).toBeVisible()
   await expect(rail(page).locator('[data-item-path="README.md"] [title^="Has uncommitted changes"]')).toBeVisible()
   await expect(rail(page).locator('[data-item-path="clean.md"] [title^="Has uncommitted changes"]')).toHaveCount(0)
-  await reviewFile(page, "README.md").scrollIntoViewIfNeeded()
+  // The rail reveals it; a script scroll would lose to the review's reveal pin
+  // while files above still load (decision 0135).
+  await railFile(page, "README.md").click()
   await expect(diffLines(page, "change-addition", "README.md").filter({ hasText: "Two, changed" })).toBeVisible()
 
   // The scope survives a reload, and switching back restores the tab.

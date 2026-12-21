@@ -102,7 +102,11 @@ func (j containerJob) build(ctx context.Context) (string, error) {
 		return "", err
 	}
 	idFile := filepath.Join(j.Out, "image.id")
-	args := []string{"buildx", "build", "--builder", "default", "--progress=plain", "--platform", "linux/amd64",
+	platform, err := containerPlatform()
+	if err != nil {
+		return "", err
+	}
+	args := []string{"buildx", "build", "--builder", "default", "--progress=plain", "--platform", platform,
 		"--file", filepath.Join(j.Contexts, "ctx-src", "tools", "validate", "Dockerfile"),
 		"--target", target, "--tag", imageTag(j.Slot, target), "--iidfile", idFile, "--load"}
 	names := append([]string{}, targetContexts[target]...)

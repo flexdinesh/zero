@@ -182,6 +182,20 @@ test("Cmd/Ctrl+Shift+F reveals content search and loads documents only once", as
   assert.deepEqual(harness.calls.filter((name) => name === "open" || name === "focus"), ["open", "focus", "open", "focus"])
 })
 
+test("a query typed before Search opens loads documents and then runs", async () => {
+  const harness = setup()
+  harness.handlers().onInput(query("guide"))
+  await flushPromises()
+  assert.equal(harness.fetchCount(), 1)
+  assert.equal(harness.statuses.at(-1)?.kind, "loading")
+  harness.worker.emit({ type: "ready" })
+  nextTimer(harness.timers)
+  assert.deepEqual(lastSearchRequest(harness.worker).query, query("guide"))
+  harness.handlers().onInput(query("guides"))
+  await flushPromises()
+  assert.equal(harness.fetchCount(), 1)
+})
+
 test("file shortcuts and unmodified Find do not open content search", () => {
   const harness = setup()
   for (const event of [

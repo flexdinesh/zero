@@ -135,14 +135,16 @@ profile. RSS files and their settling waits belong to extended artifacts.
 ## Containers and admission
 
 Docker Engine with the Compose and buildx plugins is the only prerequisite
-(decision 0110). There is no engine to provision. `tools/validate` builds
+(decision 0110). There is no engine to provision. Images build and run for the
+host's own architecture, `linux/amd64` or `linux/arm64`, never emulated, and
+results certify only for the platform they ran on (decision 0212). `tools/validate` builds
 `tools/validate/Dockerfile` on the default builder and runs each group in its
 own Compose project from `tools/validate/compose.yaml`, both taken from the
 validated snapshot.
 
 | Stage | Contents |
 | --- | --- |
-| `base` | Pinned Debian digest and snapshot; every apt package (common, desktop e2e, the locked Playwright's Debian 12 list); mise |
+| `base` | Pinned multi-arch Debian digest and snapshot; every apt package (common, desktop e2e, the locked Playwright's Debian 12 list); mise |
 | `toolchain` | Locked go, node, and pnpm only |
 | `node-deps`, `browsers` | Frozen pnpm install (store cache mount); Chromium and WebKit |
 | `go-deps`, `desktop-deps` | Module downloads (cache mount, then an offline copy of the exact build list); Go 1.27.3 for `apps/desktop` |

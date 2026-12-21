@@ -8,6 +8,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"runtime"
 	"slices"
 	"strings"
 	"sync"
@@ -140,7 +141,7 @@ func TestBuildUsesSnapshotDockerfileAndNamedContexts(t *testing.T) {
 	call, _, _ := d.find("buildx build")
 	args := strings.Join(call.args, " ")
 	for _, want := range []string{
-		"--target browser", "--tag zero-check:s1-browser", "--load", "--platform linux/amd64",
+		"--target browser", "--tag zero-check:s1-browser", "--load", "--platform linux/" + runtime.GOARCH,
 		"--file " + filepath.Join(job.Contexts, "ctx-src", "tools", "validate", "Dockerfile"),
 		"--build-context ctx-bin=" + filepath.Join(job.Contexts, "ctx-bin"),
 		"--build-context ctx-src=" + filepath.Join(job.Contexts, "ctx-src"),

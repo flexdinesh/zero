@@ -1,7 +1,7 @@
 // Each feature row's visual: a Stageshow scene of the app (decision 0141).
 // Every file, branch, and message in them is synthetic demo content.
 
-import type { FeatureId } from './features'
+import type { FeatureId } from './feature-rows'
 import { BrowseScene } from './scenes/BrowseScene'
 import { DiffsScene } from './scenes/DiffsScene'
 import { FeedbackScene } from './scenes/FeedbackScene'

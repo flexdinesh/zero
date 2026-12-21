@@ -159,8 +159,12 @@ export function createSearchController({
       renderEmptyQuery()
       return
     }
+    // A query typed before Search was opened, as when a project switch
+    // remounts a visible Search view, loads the documents itself; the worker's
+    // ready message then runs it.
     if (!ready) {
       view.setStatus({ kind: "loading", message: "Preparing search…" })
+      void ensureLoaded()
       return
     }
 

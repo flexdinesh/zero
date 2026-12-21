@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { type FeatureId, features } from './features'
+import { type FeatureId, features } from './feature-rows'
 import { ArrowRight } from './icons'
 import { InstallTabs } from './InstallTabs'
 import { links } from './links'
