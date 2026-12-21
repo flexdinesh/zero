@@ -29,6 +29,12 @@ async function mockProjects(page: Page) {
   })
 }
 
+// A projects handler can still be fetching when a test ends; its late error
+// is not the test's.
+test.afterEach(async ({ page }) => {
+  await page.unrouteAll({ behavior: "ignoreErrors" })
+})
+
 // welcomed matches a switched-to project with nothing to restore, which opens
 // on Welcome (decision 0052).
 const welcomed = (project: string) => endsWith(`/view?project=${project}&welcome=1`)
