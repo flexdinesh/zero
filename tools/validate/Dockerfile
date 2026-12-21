@@ -50,7 +50,11 @@ printf '{"exitCode":%s}\n' "$status" > /out/status.json
 exit 0
 EOF
 
-FROM debian:bookworm-slim@sha256:a3bba7dc7dbcc1f37c2856c51fc9a7fac96608f50cb87b1b4e4d8b8c85ae988e AS base
+# bookworm-20261027-slim's multi-arch index, matching the apt snapshot: images
+# build for the host's own architecture, amd64 or arm64, never emulated
+# (decision 0212). Its amd64 image is the one pinned before.
+FROM debian:bookworm-slim@sha256:99c0b25c46d0214d5a2091092e7908907dcaecd6a962cde0ac700acee222b6f3 AS base
+ARG TARGETARCH
 ENV HOME=/home/runner \
     XDG_CACHE_HOME=/home/runner/.cache \
     XDG_CONFIG_HOME=/home/runner/.config \
@@ -104,8 +108,13 @@ DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends \
   libhyphen0 libicu72 libjpeg62-turbo liblcms2-2 libmanette-0.2-0 libnotify4 libopengl0 libopenjp2-7 libopus0 \
   libpng16-16 libproxy1v5 libsecret-1-0 libwayland-client0 libwayland-egl1 libwayland-server0 libwebp7 \
   libwebpdemux2 libwoff1 libxml2 libxslt1.1 libatomic1 libevent-2.1-7 libavif15
-curl -fsSL https://github.com/jdx/mise/releases/download/v2026.10.18/mise-v2026.10.18-linux-x64.tar.xz -o /tmp/mise.tar.xz
-printf '%s\n' 'f4fbb6c4d89648f789b8d909e95ae52de941b085f7a8f14bab233dabf406ef02  /tmp/mise.tar.xz' | sha256sum -c -
+case "$TARGETARCH" in
+  amd64) mise_arch=x64 mise_sum=f4fbb6c4d89648f789b8d909e95ae52de941b085f7a8f14bab233dabf406ef02 ;;
+  arm64) mise_arch=arm64 mise_sum=36866014bde6c3f17e4550833fda0185d6da579967e358059dc9a426f36b3e41 ;;
+  *) echo "unsupported architecture: $TARGETARCH" >&2; exit 1 ;;
+esac
+curl -fsSL "https://github.com/jdx/mise/releases/download/v2026.10.18/mise-v2026.10.18-linux-$mise_arch.tar.xz" -o /tmp/mise.tar.xz
+printf '%s\n' "$mise_sum  /tmp/mise.tar.xz" | sha256sum -c -
 tar -xJf /tmp/mise.tar.xz -C /tmp
 install /tmp/mise/bin/mise /usr/local/bin/mise
 rm -rf /tmp/mise /tmp/mise.tar.xz
@@ -143,11 +152,17 @@ EOF
 
 # apps/desktop is its own Go 1.27 module outside go.work (mygo v0.7.4).
 FROM toolchain AS desktop-deps
+ARG TARGETARCH
 ENV GOWORK=off ZERO_DESKTOP_GOROOT=/usr/local/go1.27
 RUN <<'EOF'
 set -eu
-curl -fsSL https://go.dev/dl/go1.27.3.linux-amd64.tar.gz -o /tmp/go.tar.gz
-printf '%s\n' '65efbc80fdc1fa2cd2631cad5b481777a68e8725f34e89f50fc6ac714e379b40  /tmp/go.tar.gz' | sha256sum -c -
+case "$TARGETARCH" in
+  amd64) go_sum=65efbc80fdc1fa2cd2631cad5b481777a68e8725f34e89f50fc6ac714e379b40 ;;
+  arm64) go_sum=a06e99309dbcbdca1a8ccd2282c3ee146e55930886e26b4f1193269587165f49 ;;
+  *) echo "unsupported architecture: $TARGETARCH" >&2; exit 1 ;;
+esac
+curl -fsSL "https://go.dev/dl/go1.27.3.linux-$TARGETARCH.tar.gz" -o /tmp/go.tar.gz
+printf '%s\n' "$go_sum  /tmp/go.tar.gz" | sha256sum -c -
 mkdir -p /usr/local/go1.27
 tar -xzf /tmp/go.tar.gz -C /usr/local/go1.27 --strip-components=1
 rm /tmp/go.tar.gz

@@ -11,6 +11,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -36,11 +37,11 @@ func TestComposeIsolationAcceptance(t *testing.T) {
 		t.Fatal(err)
 	}
 	build := exec.CommandContext(ctx, "go", "build", "-o", probe, filepath.Join(root, "probe.go"))
-	build.Env = append(os.Environ(), "GOOS=linux", "GOARCH=amd64", "CGO_ENABLED=0", "GOWORK=off")
+	build.Env = append(os.Environ(), "GOOS=linux", "GOARCH="+runtime.GOARCH, "CGO_ENABLED=0", "GOWORK=off")
 	if output, err := build.CombinedOutput(); err != nil {
 		t.Fatalf("build probe: %v\n%s", err, output)
 	}
-	dockerfile := "FROM debian:bookworm-slim@sha256:a3bba7dc7dbcc1f37c2856c51fc9a7fac96608f50cb87b1b4e4d8b8c85ae988e\nCOPY probe /probe\n"
+	dockerfile := "FROM debian:bookworm-slim@sha256:99c0b25c46d0214d5a2091092e7908907dcaecd6a962cde0ac700acee222b6f3\nCOPY probe /probe\n"
 	if err := os.WriteFile(filepath.Join(root, "image", "Dockerfile"), []byte(dockerfile), 0600); err != nil {
 		t.Fatal(err)
 	}
