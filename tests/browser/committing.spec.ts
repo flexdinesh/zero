@@ -59,6 +59,8 @@ test("staging one file and committing leaves the rest, and Undo brings it back s
   await message(page).fill("docs: add fresh\n\n# a heading, kept")
   await message(page).press("ControlOrMeta+Enter")
   const done = pane(page).getByRole("status").filter({ hasText: "docs: add fresh" })
+  // HEAD is the new commit only once the commit is done.
+  await expect(done).toBeVisible()
   await expect(done).toContainText(git(live.root, "rev-parse", "HEAD").slice(0, 7))
   await expect(message(page)).toHaveValue("")
   await expect(row(page, "docs/fresh.md")).toHaveCount(0)

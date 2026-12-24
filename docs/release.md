@@ -49,6 +49,8 @@ Only the manual workflow publishes.
    marks it latest, and publishes the amd64/arm64 image to
    `ghcr.io/flexdinesh/zero:<version>` and `ghcr.io/flexdinesh/zero:latest`.
    Publishing uses the workflow's `GITHUB_TOKEN`.
+4. Read the run's summary page. It names the outcome and tag, the commit, and
+   its full commit message, including when nothing new was released.
 
 Re-running a published commit preserves its release assets. To ship a fix,
 merge the fix to `main` and dispatch the next patch release.

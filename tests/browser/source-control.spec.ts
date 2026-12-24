@@ -238,8 +238,7 @@ test("Source Control lists every pending change and reviews them in one tab", as
 })
 
 test("Source Control's first card starts level with the page", async ({ page }) => {
-  await page.goto(`${gitApiOrigin}/?project=${project}`)
-  await page.keyboard.press("ControlOrMeta+Shift+g")
+  await openSourceControl(page)
   const first = pane(page, "Uncommitted")
   await expect(first).toBeVisible()
   // Decision 0211: the cards and the page share one top line.
@@ -1038,8 +1037,8 @@ test("a settled reveal never pulls the pane back, and choosing the file again re
   await expect(page).toHaveURL(/review=working.*#f=untracked\.txt$/)
   await expect(fileToggle(page, "untracked.txt")).toBeInViewport()
   const main = page.locator("main")
-  const pinnedTop = await main.evaluate((pane) => pane.scrollTop)
-  expect(pinnedTop).toBeGreaterThan(await main.evaluate((pane) => pane.clientHeight))
+  // The file is in view before the diffs above it load; the pin then follows it down.
+  await expect.poll(() => main.evaluate((pane) => pane.scrollTop / pane.clientHeight)).toBeGreaterThan(1)
   const historyLength = await page.evaluate(() => window.history.length)
 
   // Past the longest a pin holds (3 s), a scroll with no input event, then

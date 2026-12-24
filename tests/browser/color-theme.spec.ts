@@ -76,6 +76,8 @@ test("the Color Theme pick previews on arrows, reverts on Escape, and keeps on E
 
   await page.reload()
   await expect(html).toHaveAttribute("data-theme", "tokyo-night")
+  // Keys reach the workspace once its page loads (decision 0192).
+  await expect(page.getByRole("navigation", { name: "Views" })).toBeVisible()
   await page.keyboard.press("ControlOrMeta+Shift+P")
   await expect(page.getByRole("option", { name: "Preferences: Color Theme, Tokyo Night" })).toBeVisible()
   await page.keyboard.press("Escape")
