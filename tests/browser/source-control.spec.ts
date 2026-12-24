@@ -238,8 +238,7 @@ test("Source Control lists every pending change and reviews them in one tab", as
 })
 
 test("Source Control's first card starts level with the page", async ({ page }) => {
-  await page.goto(`${gitApiOrigin}/?project=${project}`)
-  await page.keyboard.press("ControlOrMeta+Shift+g")
+  await openSourceControl(page)
   const first = pane(page, "Uncommitted")
   await expect(first).toBeVisible()
   // Decision 0211: the cards and the page share one top line.
