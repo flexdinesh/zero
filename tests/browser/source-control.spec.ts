@@ -1038,8 +1038,8 @@ test("a settled reveal never pulls the pane back, and choosing the file again re
   await expect(page).toHaveURL(/review=working.*#f=untracked\.txt$/)
   await expect(fileToggle(page, "untracked.txt")).toBeInViewport()
   const main = page.locator("main")
-  const pinnedTop = await main.evaluate((pane) => pane.scrollTop)
-  expect(pinnedTop).toBeGreaterThan(await main.evaluate((pane) => pane.clientHeight))
+  // The file is in view before the diffs above it load; the pin then follows it down.
+  await expect.poll(() => main.evaluate((pane) => pane.scrollTop / pane.clientHeight)).toBeGreaterThan(1)
   const historyLength = await page.evaluate(() => window.history.length)
 
   // Past the longest a pin holds (3 s), a scroll with no input event, then
