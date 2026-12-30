@@ -1,0 +1,51 @@
+{
+  "roots": [
+    "/home/user/markdown"
+  ],
+  "sessionKey": "/home/user/markdown",
+  "viewOnly": false,
+  "project": "/home/user/markdown",
+  "projectUnavailable": false,
+  "broad": false,
+  "rootName": "markdown",
+  "repository": "",
+  "identity": "",
+  "projectKind": "folder",
+  "branch": "",
+  "worktrees": 0,
+  "selected": "logs/enormous.log",
+  "at": "",
+  "content": "",
+  "source": "",
+  "fileSize": 41943040,
+  "hasFile": true,
+  "error": "",
+  "documentType": {
+    "id": "text",
+    "label": "Plain text",
+    "extensions": [
+      ".txt",
+      ".log",
+      ".adoc"
+    ],
+    "filenames": [
+      ".gitignore",
+      ".dockerignore"
+    ],
+    "language": "text",
+    "previewKind": "",
+    "previewLabel": "",
+    "defaultMode": "source",
+    "formattable": false
+  },
+  "binary": false,
+  "tooLarge": true,
+  "previewDisabled": true,
+  "highlightDisabled": true,
+  "searchExcluded": true,
+  "previewError": "",
+  "editable": false,
+  "editBlocked": "tooLarge",
+  "revision": "",
+  "navigationSupported": false
+}

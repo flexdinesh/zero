@@ -1,0 +1,16 @@
+# Test the installed packages without mounting a user's home or Docker socket.
+services:
+  smoke:
+    build:
+      context: .
+      dockerfile_inline: |
+        FROM ubuntu:24.04
+        RUN apt-get update && apt-get install -y --no-install-recommends \
+              git jq procps xdg-utils && rm -rf /var/lib/apt/lists/*
+    init: true
+    network_mode: none
+    working_dir: /src
+    volumes:
+      - ../..:/src:ro
+      - ${ZERO_SMOKE_MISE:?path to the mise binary}:/usr/local/bin/mise:ro
+    entrypoint: ["sh", "apps/desktop/scripts/packaging-smoke.sh"]

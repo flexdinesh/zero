@@ -1,0 +1,132 @@
+.ui-button {
+  display: inline-flex;
+  height: var(--control-md);
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  padding: 0 var(--space-3);
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  color: var(--color-text-secondary);
+  background-color: transparent;
+  cursor: pointer;
+  font: inherit;
+  font-size: var(--text-label);
+  font-weight: 500;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  user-select: none;
+  transition: background-color var(--duration-fast) ease-out, border-color var(--duration-fast) ease-out,
+    color var(--duration-fast) ease-out;
+}
+
+.ui-button svg {
+  width: var(--icon-sm);
+  height: var(--icon-sm);
+  flex: none;
+}
+
+.ui-button[data-size="sm"] {
+  height: var(--control-sm);
+  padding: 0 var(--space-2);
+  font-size: var(--text-label);
+}
+
+.ui-button[data-size="lg"] {
+  height: var(--control-lg);
+}
+
+.ui-button[data-size="inline"] {
+  height: auto;
+  padding: 0;
+  border: 0;
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: inherit;
+}
+
+.ui-button[data-variant="primary"] {
+  border-color: var(--color-accent);
+  color: var(--color-on-accent);
+  background-color: var(--color-accent);
+  box-shadow: var(--shadow-control);
+}
+
+.ui-button[data-variant="outline"] {
+  border-color: var(--color-border-strong);
+  background-color: var(--color-surface-raised);
+  box-shadow: var(--shadow-control);
+}
+
+.ui-button[data-variant="destructive"] {
+  border-color: var(--color-destructive);
+  color: var(--color-destructive);
+  background-color: var(--color-destructive-subtle);
+}
+
+.ui-button[data-variant="link"] {
+  border-color: transparent;
+  color: var(--color-accent);
+  text-underline-offset: 0.16em;
+}
+
+/* Hover and press layer translucent ink over the variant's own fill. Plain
+   takes neither: the pointer cursor is its only hover cue. */
+.ui-button:is([data-variant="outline"], [data-variant="ghost"]):hover:not(:disabled, [aria-disabled="true"]) {
+  color: var(--color-text-primary);
+  background-image: linear-gradient(var(--color-hover), var(--color-hover));
+}
+
+.ui-button:is([data-variant="outline"], [data-variant="ghost"]):active:not(:disabled, [aria-disabled="true"]) {
+  background-image: linear-gradient(var(--color-active), var(--color-active));
+}
+
+.ui-button[data-variant="primary"]:hover:not(:disabled, [aria-disabled="true"]) {
+  border-color: var(--color-accent-hover);
+  background-color: var(--color-accent-hover);
+}
+
+.ui-button[data-variant="destructive"]:hover:not(:disabled, [aria-disabled="true"]) {
+  color: var(--color-on-accent);
+  background-color: var(--color-destructive);
+}
+
+.ui-button[data-variant="link"]:hover:not(:disabled, [aria-disabled="true"]) {
+  color: var(--color-accent-hover);
+  text-decoration: underline;
+}
+
+/* A copy action reports itself in place (decision 0203): success or
+   destructive ink on the edge and label; the icon changes too. */
+.ui-button[data-variant="outline"][data-status="copied"] {
+  border-color: var(--color-success);
+  color: var(--color-success);
+}
+
+.ui-button[data-variant="outline"][data-status="failed"] {
+  border-color: var(--color-destructive);
+  color: var(--color-destructive);
+}
+
+.ui-button:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 1px;
+}
+
+.ui-button[data-size="inline"]:focus-visible {
+  outline-width: 1px;
+}
+
+.ui-button:disabled,
+.ui-button[aria-disabled="true"] {
+  cursor: default;
+  opacity: 0.5;
+}
+
+@media (max-width: 48rem) {
+  :where(:root:not([data-density="pointer"])) .ui-button:not([data-size="inline"]) {
+    height: var(--control-touch);
+  }
+}

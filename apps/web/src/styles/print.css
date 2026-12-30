@@ -1,0 +1,45 @@
+@media print {
+  .file-explorer,
+  .explorer-drawer,
+  .search-dialog,
+  .settings-dialog {
+    display: none;
+  }
+
+  .layout {
+    display: block;
+    height: auto;
+  }
+
+  .workspace {
+    display: block;
+    overflow: visible;
+  }
+
+  body,
+  main {
+    height: auto;
+    overflow: visible;
+  }
+
+  .sidebar-resizer,
+  .workspace-toolbar,
+  .title-bar,
+  .status-bar {
+    display: none;
+  }
+
+  main {
+    padding: 0;
+  }
+
+  article {
+    max-width: none;
+  }
+}
+
+@media print {
+  .sidebar-drawer:not([open]) {
+    display: none;
+  }
+}

@@ -1,0 +1,72 @@
+.ui-toggle {
+  display: inline-flex;
+  width: max(var(--control-xs), var(--toggle-min, 0px));
+  height: max(var(--control-xs), var(--toggle-min, 0px));
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius-mark);
+  color: var(--color-text-secondary);
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+}
+
+.ui-toggle > svg {
+  width: var(--icon-sm);
+  height: var(--icon-sm);
+  flex: none;
+}
+
+/* Letters in the UI face, metadata size, medium weight (decision 0122). */
+.ui-toggle-glyph {
+  font-family: var(--font-sans);
+  font-size: var(--text-metadata);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  line-height: 1;
+}
+
+.ui-toggle-glyph[data-underline] {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+}
+
+.ui-toggle[data-size="text"] {
+  width: auto;
+  height: max(var(--control-md), var(--toggle-min, 0px));
+  border-radius: var(--radius-control);
+  padding: 0 var(--space-2);
+}
+
+.ui-toggle:hover:not(:disabled, [aria-disabled="true"]) {
+  color: var(--color-text-primary);
+  background: var(--color-hover);
+}
+
+.ui-toggle[aria-pressed="true"] {
+  border-color: var(--color-accent);
+  color: var(--color-selected-text);
+  background: var(--color-selected);
+}
+
+.ui-toggle:focus-visible {
+  outline: 1px solid var(--color-focus);
+  outline-offset: -1px;
+}
+
+.ui-toggle:disabled,
+.ui-toggle[aria-disabled="true"] {
+  cursor: default;
+  opacity: 0.5;
+}
+
+@media (max-width: 48rem) {
+  :where(:root:not([data-density="pointer"])) .ui-toggle {
+    --toggle-min: var(--control-lg);
+  }
+}

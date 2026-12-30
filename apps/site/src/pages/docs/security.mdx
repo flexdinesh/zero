@@ -1,0 +1,84 @@
+---
+showAskAi: false
+---
+
+# Security
+
+Zero reads the folders you give it. By default only programs on your own computer can
+reach it.
+
+## What it can change
+
+Zero writes a file when you save an edit, and Git when you stage or commit. Commits run
+the repository's Git hooks. `--read-only` blocks all of it.
+
+```sh
+zero . --read-only
+```
+
+It never adds a folder on its own. A folder inside a repository opens the whole repository,
+including its linked worktrees.
+
+## What it runs
+
+Go to definition uses a language server, and a language server can run code from the
+project it opens, such as build scripts and plugins. Zero asks before it starts one in a
+project you haven't trusted. **Not now** starts nothing.
+
+Your browser remembers the answer for each project. **Settings › Language Servers** turns
+them off, or on everywhere without asking.
+
+Zero runs language servers from your `PATH`. Those published on npm can also come from the
+project's own `node_modules`, never from a folder above it.
+
+## Who can reach it
+
+| Started with | Reachable from | Protected by | Can write |
+| --- | --- | --- | --- |
+| `zero .` | Your user account | A private socket | Yes |
+| `zero browser .` | Every user of this computer | **Nothing** | Yes |
+| `zero browser . --host IP` | That network | **Nothing** | No |
+| `zero . --remote` | Your network | Pinned TLS and a token | Yes |
+| `zero . --tailscale` | Your tailnet | The tailnet's access rules | Yes |
+| `zero attach …` | The desktop app | Docker's own access | Yes |
+
+:::danger
+`zero browser --host IP` serves plain HTTP with no password. Anyone who can reach the
+address can read your files. It's view only: no edits, commits, comments, or language
+servers. Use `--remote` instead.
+:::
+
+`zero browser .` has no password either. On a computer you share, other users can open its
+address and edit your files. Use the desktop app there, or add `--read-only`.
+
+## Remote access
+
+The string from `--remote` holds a token and pins the server's certificate. Treat it as a
+password for your user account on that machine. Whoever has it can read files, open any
+folder you can read, and commit, which runs hooks.
+
+- `zero remote rotate` makes every old string stop working. Stopping doesn't.
+- `zero <path> --remote --read-only` blocks writes.
+- `--no-copy` keeps the string out of your clipboard history.
+- `--tailscale` has no password. Everyone your tailnet lets in gets the same access. Other
+  users of the host can reach its local port too.
+
+Remote windows can't open files on your own computer or read another window's data.
+
+## What agents receive
+
+Agents read feedback from your disk through the CLI or MCP. Zero uploads nothing, but your
+agent may send what it reads to its model.
+
+Screenshots from [browser feedback](/docs/browser-feedback) show whatever is on the page
+around your selection. URL parameters and form values are hidden. What a page says about
+itself reaches the agent marked as unverified, because a page can contain instructions you
+didn't write.
+
+## What Zero sends out
+
+There's no telemetry. Zero goes online only for these.
+
+- A daily check for a new release on GitHub. `ZERO_NO_UPDATE_CHECK=1` turns it off.
+- `zero update` and the image `zero attach` needs the first time.
+- Web images in a Markdown file, when you open its Preview.

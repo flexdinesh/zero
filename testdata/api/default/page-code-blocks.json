@@ -1,0 +1,47 @@
+{
+  "roots": [
+    "/home/user/markdown"
+  ],
+  "sessionKey": "/home/user/markdown",
+  "viewOnly": false,
+  "project": "/home/user/markdown",
+  "projectUnavailable": false,
+  "broad": false,
+  "rootName": "markdown",
+  "repository": "",
+  "identity": "",
+  "projectKind": "folder",
+  "branch": "",
+  "worktrees": 0,
+  "selected": "guides/code-blocks.md",
+  "at": "",
+  "content": "<h1>Code block examples</h1>\n<p>Use these samples to verify language labels, syntax highlighting, horizontal overflow, and copying.</p>\n<h2>JSON</h2>\n<pre><code class=\"language-json\">{\n  &quot;host&quot;: &quot;localhost&quot;,\n  &quot;port&quot;: 8080,\n  &quot;features&quot;: [&quot;search&quot;, &quot;themes&quot;]\n}\n</code></pre>\n<h2>Bash</h2>\n<pre><code class=\"language-bash\">#!/usr/bin/env bash\nset -euo pipefail\nzero ./docs --port 8080\n</code></pre>\n<h2>Shell</h2>\n<pre><code class=\"language-shell\">zero ./docs --no-open\n</code></pre>\n<h2>Unknown language</h2>\n<pre><code class=\"language-custom-format\">unknown &lt;syntax&gt; remains safely escaped\n</code></pre>\n<h2>Unlabelled</h2>\n<pre><code>plain text still supports copying\n</code></pre>\n",
+  "source": "# Code block examples\n\nUse these samples to verify language labels, syntax highlighting, horizontal overflow, and copying.\n\n## JSON\n\n```json\n{\n  \"host\": \"localhost\",\n  \"port\": 8080,\n  \"features\": [\"search\", \"themes\"]\n}\n```\n\n## Bash\n\n```bash\n#!/usr/bin/env bash\nset -euo pipefail\nzero ./docs --port 8080\n```\n\n## Shell\n\n```shell\nzero ./docs --no-open\n```\n\n## Unknown language\n\n```custom-format\nunknown <syntax> remains safely escaped\n```\n\n## Unlabelled\n\n```\nplain text still supports copying\n```\n",
+  "fileSize": 498,
+  "hasFile": true,
+  "error": "",
+  "documentType": {
+    "id": "markdown",
+    "label": "Markdown",
+    "extensions": [
+      ".md",
+      ".markdown"
+    ],
+    "filenames": [],
+    "language": "markdown",
+    "previewKind": "markdown",
+    "previewLabel": "Preview",
+    "defaultMode": "source",
+    "formattable": false
+  },
+  "navigationSupported": false,
+  "binary": false,
+  "tooLarge": false,
+  "previewDisabled": false,
+  "highlightDisabled": false,
+  "searchExcluded": false,
+  "previewError": "",
+  "editable": true,
+  "editBlocked": "",
+  "revision": "e3979b4f3f215e513ac38905d7ef95ec75d83a67cd7358f3ab3f50350659c8e4"
+}

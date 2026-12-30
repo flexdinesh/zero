@@ -1,0 +1,32 @@
+/* Desktop title band (decision 0119): the ground continues under macOS's
+   hidden title bar. Its
+   height is the room mygo reports for the window controls, so browsers and
+   other platforms render nothing. The band drags the window; the title
+   centers on the window, clipped clear of the controls. */
+.title-bar {
+  --title-bar-reserve: calc(max(var(--mygo-titlebar-inset-left, 0px), var(--mygo-titlebar-inset-right, 0px)) + var(--space-3));
+  --app-region: drag;
+  position: relative;
+  height: var(--titlebar-height);
+  overflow: hidden;
+  color: var(--color-text-secondary);
+  font-family: var(--font-chrome);
+  font-size: var(--text-chrome);
+  line-height: var(--titlebar-height);
+  user-select: none;
+}
+
+.title-bar[data-window-focused="false"] {
+  color: var(--color-text-muted);
+}
+
+.title-bar-title {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  max-width: calc(100vw - 2 * var(--title-bar-reserve));
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  translate: -50% 0;
+}

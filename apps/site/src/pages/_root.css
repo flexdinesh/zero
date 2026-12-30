@@ -1,0 +1,1033 @@
+/*
+ * The docs take the app's slate and radii (decisions 0102, 0210, 0213) in a
+ * sidebar-led layout (decision 0142): one full-height sidebar holds the logo,
+ * search, navigation, GitHub, and theme; a 56px content bar holds the
+ * breadcrumb and the edit link; the article and its outline sit on one page
+ * color with hairlines between the panes. Code, tables, and the pager are small
+ * app panes. Vocs loads this file on every page, after its own styles. Its ramp
+ * runs dark to light: gray2 and gray14 are the page, gray6 and gray12 borders
+ * and text. The `vocs@2.10.3` patch places the sidebar's search and footer, the
+ * breadcrumb, and the edit link.
+ */
+
+/* JetBrains Mono, bundled: the one mono face of the app, site, and brand
+   (decision 0138). */
+@import "@fontsource-variable/jetbrains-mono";
+
+:root {
+  --vocs-color-gray1: #1d2026;
+  --vocs-color-gray2: #272b32;
+  --vocs-color-gray3: #2e323b;
+  --vocs-color-gray4: #343944;
+  --vocs-color-gray5: #383e49;
+  --vocs-color-gray6: #3e444f;
+  --vocs-color-gray7: #5a616e;
+  --vocs-color-gray8: #6b7280;
+  --vocs-color-gray9: #868d9a;
+  --vocs-color-gray10: #a2a8b4;
+  --vocs-color-gray11: #c9ccd1;
+  --vocs-color-gray12: #dce0e5;
+  --vocs-color-gray13: #f4f5f7;
+  --vocs-color-gray14: #ffffff;
+  --vocs-spacing-topNav: 3.25rem;
+  --vocs-spacing-content-px: 1rem;
+
+  --sz-bg: light-dark(#ffffff, #272b32);
+  --sz-side: light-dark(#f9fafb, #2b2f37);
+  --sz-chrome: light-dark(#f4f5f7, #2e323b);
+  --sz-surface: light-dark(#ffffff, #2e323b);
+  --sz-surface-2: light-dark(#f4f5f7, #343944);
+  --sz-border: light-dark(#e3e5e9, #3e444f);
+  --sz-hairline: light-dark(#dfe2e6, #3a404b);
+  --sz-hover: light-dark(rgb(36 39 44 / 6%), rgb(220 224 229 / 7%));
+  --sz-text: light-dark(#24272c, #dce0e5);
+  --sz-text-2: light-dark(#4b515b, #b0b6c2);
+  --sz-muted: light-dark(#5b616c, #a2a8b4);
+  --sz-accent: light-dark(#325dc8, #74ade8);
+  --sz-accent-hover: light-dark(#2348ac, #a8cdf5);
+  --sz-accent-subtle: light-dark(#dbe5fa, #2f4563);
+  --sz-tint-blue: light-dark(#b7c6ea, #3f5373);
+  --sz-tint-green: light-dark(#a9d3b7, #3d5a47);
+  --sz-tint-coral: light-dark(#efc3b6, #6a4339);
+  --sz-wash-blue: light-dark(#eef2fb, #2c3445);
+  --sz-wash-green: light-dark(#eef7f1, #2c3a31);
+  --sz-wash-coral: light-dark(#fcf1ee, #3d302d);
+  --sz-mark: light-dark(#f2502e, #ff6b4a);
+  --sz-mark-ink: light-dark(#2b2d33, #ffffff);
+  --sz-scrim: light-dark(rgb(20 24 30 / 28%), rgb(0 0 0 / 50%));
+  --sz-shadow: 0 1.5rem 4rem rgb(15 18 23 / 22%);
+  --sz-radius-control: 0.375rem;
+  --sz-radius-pane: 0.625rem;
+  --sz-mono: 'JetBrains Mono Variable', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --vocs-font-family-mono: var(--sz-mono);
+  --vocs-text-color-heading: var(--sz-text);
+  --vocs-text-color-link: var(--sz-accent);
+  --vocs-text-color-link-hover: var(--sz-accent-hover);
+  /* Code shows the characters typed: no ligatures (decision 0138). */
+  font-variant-ligatures: none;
+}
+
+/* Desktop: the sidebar is anchored to the left edge, not centered with the
+   content, so every gutter Vocs derives collapses to the sidebar's width. */
+@media (min-width: 1080px) {
+  :root {
+    --vocs-spacing-topNav: 3.5rem;
+    --vocs-spacing-sidebar: 17.5rem;
+    --vocs-spacing-sidebar-px: 0.875rem;
+    --vocs-spacing-gutter: var(--vocs-spacing-sidebar);
+    --vocs-spacing-logo: var(--vocs-spacing-sidebar);
+    --vocs-spacing-content-px: 2.5rem;
+    --vocs-spacing-content: calc(45rem + var(--vocs-spacing-content-px) * 2);
+  }
+}
+
+/* Panes clip their bands and cells to the app's pane radius; controls take its
+   control radius. */
+html :is([data-v-code-container], [data-v-callout], [data-v-pagination], [data-v-table-wrapper] table, .guide-demo) {
+  border-radius: var(--sz-radius-pane);
+  overflow: hidden;
+}
+
+html :is([data-v-sidebar-search], [data-v-gutter-top-left]) button[aria-haspopup='dialog'],
+html [role='radiogroup']:has(> [role='radio']),
+.sz-button {
+  border-radius: var(--sz-radius-control);
+}
+
+html [role='radiogroup']:has(> [role='radio']) {
+  overflow: hidden;
+}
+
+html [role='radiogroup'] > [role='radio'],
+html [data-v-pagination] > a {
+  border-radius: 0;
+}
+
+::selection {
+  background: var(--sz-accent-subtle);
+}
+
+html body {
+  background: var(--sz-bg);
+}
+
+/* One page color: no surface panel, no frame. */
+
+html [data-v-surface-bg] {
+  display: none;
+}
+
+/* Sidebar: logo row, search, navigation, then GitHub and the theme. */
+
+html [data-v-gutter-logo] {
+  height: var(--vocs-spacing-topNav);
+  background: var(--sz-bg);
+  border-right: 1px solid var(--sz-hairline);
+  border-bottom: 1px solid var(--sz-hairline);
+}
+
+html [data-v-gutter-logo] > [data-v-logo] {
+  display: flex;
+  align-items: center;
+  padding: 0 1.25rem;
+}
+
+/* The mark is 20px tall, as on the landing; the outlined wordmark scales with it. */
+html [data-v-logo-image] {
+  height: 1.4375rem;
+  max-height: 1.4375rem;
+}
+
+html [data-v-gutter-left] {
+  background: var(--sz-bg);
+  border-right: 1px solid var(--sz-hairline);
+}
+
+html [data-v-sidebar-container] {
+  padding-bottom: 0;
+}
+
+html [data-v-sidebar-curtain] {
+  display: none;
+}
+
+html [data-v-sidebar-search] {
+  padding: 1rem 0 0.75rem;
+}
+
+html [data-v-sidebar-container] > [data-v-sidebar] {
+  padding-top: 0.5rem;
+}
+
+html [data-v-sidebar-footer] {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-inline: calc(var(--vocs-spacing-sidebar-px) * -1);
+  padding: 0.75rem var(--vocs-spacing-sidebar-px) 0.75rem 1.25rem;
+  border-top: 1px solid var(--sz-hairline);
+  background: var(--sz-bg);
+}
+
+html [data-v-sidebar-footer] nav a {
+  padding: 0;
+  border: 0;
+  font-family: var(--sz-mono);
+  font-size: 0.8125rem;
+  font-weight: 400;
+  color: var(--sz-text-2);
+}
+
+html [data-v-sidebar-footer] nav a:hover {
+  color: var(--sz-text);
+}
+
+html [data-v-sidebar-footer] nav a svg {
+  display: none;
+}
+
+/* Search fields: mono boxes, in the sidebar and the tablet bar. */
+
+html [data-v-sidebar-search] button[aria-haspopup='dialog'],
+html [data-v-gutter-top-left] button[aria-haspopup='dialog'] {
+  height: 2rem;
+  border: 1px solid var(--sz-border);
+  background: var(--sz-surface);
+  font-family: var(--sz-mono);
+  font-size: 0.75rem;
+  color: var(--sz-muted);
+}
+
+html [data-v-sidebar-search] button[aria-haspopup='dialog'] > div:last-child > *,
+html [data-v-gutter-top-left] button[aria-haspopup='dialog'] > div:last-child > * {
+  border: 1px solid var(--sz-border);
+  background: var(--sz-side);
+  font-family: var(--sz-mono);
+}
+
+/* Theme: Vocs' light, dark, and system radios as square cells on one hairline. */
+
+html [role='radiogroup']:has(> [role='radio']) {
+  gap: 0;
+  padding: 0;
+  border: 1px solid var(--sz-border);
+  background: transparent;
+}
+
+html [role='radiogroup'] > [role='radio'] {
+  width: 1.75rem;
+  height: 1.625rem;
+  border: 0;
+  color: var(--sz-muted);
+}
+
+html [role='radiogroup'] > [role='radio'] + [role='radio'] {
+  border-left: 1px solid var(--sz-border);
+}
+
+html [role='radiogroup'] > [role='radio']:hover {
+  color: var(--sz-text);
+}
+
+html [role='radiogroup'] > [role='radio'][data-checked] {
+  border-color: var(--sz-border);
+  background: var(--sz-accent-subtle);
+  color: var(--sz-accent-hover);
+}
+
+html [role='radiogroup'] > [role='radio'] svg {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+/* Navigation: mono section labels over 14px sans rows, like the app's sidebar.
+   The current page takes the accent wash. */
+
+html [data-v-sidebar-section-header] {
+  height: 1.75rem;
+  margin-inline: 0;
+  padding-inline: 0.625rem;
+  font-family: var(--sz-mono);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--sz-muted);
+}
+
+html [data-v-sidebar-section] + [data-v-sidebar-section] {
+  margin-top: 0.75rem;
+}
+
+html [data-v-sidebar-item] {
+  margin: 0;
+  padding: 0.3125rem 0.625rem;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 400;
+  color: var(--sz-text-2);
+}
+
+html [data-v-sidebar-item][data-link]:hover {
+  background: var(--sz-hover);
+  color: var(--sz-text);
+}
+
+html [data-v-sidebar-item][data-active='true'],
+html [data-v-sidebar-item][data-active='true']:hover {
+  /* Vocs sets this item's color with !important in a layer, which wins here. */
+  --vocs-color-accent8: var(--sz-accent-hover);
+  background: var(--sz-accent-subtle);
+  font-weight: 500;
+}
+
+/* Content bar (desktop): the breadcrumb, then the edit link, on one hairline. */
+
+html [data-v-gutter-top] {
+  height: var(--vocs-spacing-topNav);
+  align-items: center;
+  background: var(--sz-bg);
+  border-bottom: 1px solid var(--sz-hairline);
+}
+
+html [data-v-gutter-top-left] {
+  height: 100%;
+  padding-block: 0;
+  align-items: center;
+}
+
+html [data-v-gutter-top-left] > div:has(> button) {
+  height: 2rem;
+}
+
+html [data-v-breadcrumb] ol {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--sz-mono);
+  font-size: 0.75rem;
+  color: var(--sz-muted);
+}
+
+html [data-v-breadcrumb] li + li::before {
+  content: '/';
+  margin-right: 0.5rem;
+  color: var(--sz-border);
+}
+
+html [data-v-breadcrumb] li[aria-current='page'] {
+  color: var(--sz-accent);
+}
+
+html [data-v-gutter-top-right] {
+  align-items: center;
+  height: 100%;
+}
+
+html [data-v-gutter-top-right] [data-v-edit-link],
+html [data-v-content-footer] [data-v-edit-link],
+html [data-v-last-updated] {
+  font-family: var(--sz-mono);
+  font-size: 0.75rem;
+  color: var(--sz-muted);
+}
+
+html [data-v-gutter-top-right] [data-v-edit-link] {
+  color: var(--sz-text-2);
+}
+
+html [data-v-gutter-top-right] [data-v-edit-link]:hover,
+html [data-v-content-footer] [data-v-edit-link]:hover {
+  color: var(--sz-text);
+}
+
+html [data-v-gutter-top-right] [data-v-edit-link] svg {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+html [data-v-content-footer] [data-v-edit-link] svg {
+  display: none;
+}
+
+@media (min-width: 1080px) {
+  html [data-v-sidebar] > [data-v-gutter-top] {
+    padding-inline: var(--vocs-spacing-content-px);
+  }
+
+  html [data-v-top-search],
+  html [data-v-breadcrumb='content'] {
+    display: none;
+  }
+
+  /* The article and its footer center in the space the sidebar and outline leave. */
+  html [data-v-sidebar] [data-v-content],
+  html [data-v-sidebar] [data-v-footer] {
+    margin-inline: auto;
+  }
+
+  /* Vocs' tablet outline bar sits under the content bar with no side edge. */
+  html [data-v-outline-mobile] {
+    border-left: 0;
+    border-top: 0;
+  }
+}
+
+/*
+ * Vocs renders the outline only in the browser, from the article's headings.
+ * The layout asks for those headings, not the outline, so the first paint
+ * already has the outline's room and nothing moves when it appears.
+ */
+@media (min-width: 1376px) {
+  html [data-v-sidebar] > [data-v-main]:has(> [data-v-content] > :is(h2, h3)[id]) {
+    padding-right: var(--vocs-spacing-gutter);
+  }
+}
+
+@media (max-width: 1375.98px) {
+  html [data-v-outline-mobile],
+  html [data-v-main]:has(> [data-v-content] > :is(h2, h3)[id]):not(:has(> [data-v-outline-mobile]))::before {
+    height: 43px;
+  }
+
+  html [data-v-main]:has(> [data-v-content] > :is(h2, h3)[id]):not(:has(> [data-v-outline-mobile]))::before {
+    content: '';
+    display: block;
+  }
+}
+
+/* Pages without an outline (the 404) take a wider column. */
+@media (min-width: 1080px) {
+  html [data-v-sidebar] > [data-v-main]:not(:has(> [data-v-content] > :is(h2, h3)[id])) > [data-v-content],
+  html [data-v-sidebar] > [data-v-main]:not(:has(> [data-v-content] > :is(h2, h3)[id])) > [data-v-footer] {
+    max-width: calc(63.25rem + var(--vocs-spacing-content-px) * 2);
+  }
+}
+
+@media (max-width: 1079px) {
+  html [data-v-breadcrumb='bar'] {
+    display: none;
+  }
+
+  html [data-v-gutter-top] {
+    padding-left: 1rem;
+  }
+
+  html [data-v-breadcrumb='content'] {
+    margin-bottom: 0.75rem;
+  }
+}
+
+/*
+ * Outline: a muted mono label over 13px rows on a 1px track; the current
+ * section's accent bar slides along it. The column is the sidebar's width.
+ */
+
+html [data-v-gutter-right] {
+  padding-left: 1.5rem;
+  padding-right: 2rem;
+}
+
+html [data-v-outline-nav] {
+  gap: 0.625rem;
+}
+
+html [data-v-outline-nav] > :first-child {
+  height: 1.375rem;
+  font-family: var(--sz-mono);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--sz-muted);
+}
+
+html [data-v-outline-nav] > :first-child svg {
+  display: none;
+}
+
+html [data-v-outline-mobile] {
+  background: var(--sz-bg);
+  border-color: var(--sz-hairline);
+}
+
+html [data-v-outline-mobile] button {
+  font-family: var(--sz-mono);
+  font-size: 0.75rem;
+  color: var(--sz-text-2);
+}
+
+@media (min-width: 1376px) {
+  html [data-v-outline-items] {
+    border-left-width: 1px !important;
+    border-color: var(--sz-hairline);
+  }
+}
+
+html [data-v-outline-indicator] {
+  left: -1px;
+  width: 2px;
+  background: var(--sz-accent);
+}
+
+html [data-v-outline-item] a {
+  font-size: 0.8125rem;
+  line-height: 1.125rem;
+  padding-block: 0.25rem;
+  color: var(--sz-muted);
+}
+
+html [data-v-outline-item] a:hover {
+  color: var(--sz-text);
+}
+
+html [data-v-outline-item][data-active='true']:not(:has(~ [data-active='true'])) > a {
+  color: var(--sz-accent);
+}
+
+/* Article: no rules under the H1 or above each H2; the first paragraph is the lede. */
+
+html article[data-v-content] {
+  background: var(--sz-bg);
+}
+
+html article[data-v-content] > h1 {
+  padding-bottom: 0;
+  border-bottom: 0;
+  font-weight: 650;
+  letter-spacing: -0.03em;
+}
+
+html article[data-v-content] > h1 + p,
+html article[data-v-content] > h1 + .guide-demo + p {
+  margin-top: 0.875rem;
+  font-size: 1.125rem;
+  line-height: 1.6;
+  color: var(--sz-text-2);
+}
+
+html article[data-v-content] > h2 {
+  padding-top: 0;
+  border-top: 0;
+  margin-top: 3rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+/*
+ * Code: each fence is a small app pane. A 28px band names it and holds Copy;
+ * the band and Copy sit on the container, so they stay put while long lines
+ * scroll. Vocs does not pass a fence's language, so shell fences say "shell"
+ * and the rest "code". The landing styles its own code.
+ */
+
+html [data-v-code-container] {
+  position: relative;
+  border: 1px solid var(--sz-border);
+  background: var(--sz-bg);
+}
+
+html [data-v-code-container]:not(:has([data-v-code-header]))::before {
+  content: 'code';
+  display: flex;
+  align-items: center;
+  height: 1.75rem;
+  padding: 0 0.875rem;
+  border-bottom: 1px solid var(--sz-border);
+  background: var(--sz-side);
+  font-family: var(--sz-mono);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--sz-muted);
+}
+
+html [data-v-code-container]:has(pre[data-v-shell])::before {
+  content: 'shell';
+}
+
+html article[data-v-content] li > [data-v-code-container] {
+  margin-block: 0.75rem 1rem;
+}
+
+html article[data-v-content] [data-v-code-container] pre[data-v] {
+  position: static;
+  margin-inline: 0;
+  padding-block: 0.625rem;
+  border: 0;
+  background: var(--sz-bg) !important;
+}
+
+html article[data-v-content] [data-v-code-container] pre[data-v] > code {
+  font-size: 0.8125rem;
+  line-height: 1.6;
+}
+
+html article[data-v-content] [data-v-code-container] pre[data-v] > code > .line {
+  padding-inline: 0.875rem;
+}
+
+html [data-v-code-container] pre[data-v] > button[data-copied] {
+  top: 0;
+  right: 0;
+  height: 1.75rem;
+  padding: 0 0.75rem;
+  border-left: 1px solid var(--sz-border);
+  opacity: 1;
+  translate: none;
+  background: transparent;
+  font-family: var(--sz-mono);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--sz-muted);
+}
+
+html [data-v-code-container] pre[data-v] > button[data-copied]:hover,
+html [data-v-code-container] pre[data-v] > button[data-copied]:focus-visible {
+  background: var(--sz-surface-2);
+  color: var(--sz-text);
+}
+
+html [data-v-code-container] pre[data-v] > button[data-copied] svg {
+  display: none;
+}
+
+html [data-v-code-container] pre[data-v] > button[data-copied]::after {
+  content: 'Copy';
+}
+
+html [data-v-code-container] pre[data-v] > button[data-copied='true']::after {
+  content: 'Copied';
+}
+
+html article[data-v-content] :not(pre) > code:not(.landing code) {
+  padding: 0 0.25rem;
+  border: 1px solid var(--sz-border);
+  background: var(--sz-surface-2);
+}
+
+/* Tables: panes flush with the prose, with the code band as their header. */
+
+html article[data-v-content] [data-v-table-wrapper] {
+  margin-inline: 0;
+  border: 0;
+}
+
+html article[data-v-content] [data-v-table-wrapper] table {
+  width: 100%;
+  border: 1px solid var(--sz-border);
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+html article[data-v-content] [data-v-table-wrapper] th {
+  height: 1.75rem;
+  padding: 0 0.875rem;
+  border-bottom: 1px solid var(--sz-border);
+  background: var(--sz-side);
+  font-family: var(--sz-mono);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--sz-muted);
+  text-align: left;
+}
+
+html article[data-v-content] [data-v-table-wrapper] td {
+  padding: 0.5rem 0.875rem;
+  border-color: var(--sz-hairline);
+}
+
+html article[data-v-content] [data-v-table-wrapper] tr:last-child td {
+  border-bottom: 0;
+}
+
+/* 404 (`404.tsx`): a label, the heading, two ways on, and the search shortcut. */
+
+.sz-nf {
+  padding: 10vh 0 4rem;
+}
+
+/* No edit link or pager for a page that is not there. */
+article[data-v-content]:has(> .sz-nf) > [data-v-content-footer] {
+  display: none;
+}
+
+.sz-nf-code {
+  font-family: var(--sz-mono);
+  font-size: 0.8125rem;
+  letter-spacing: 0.08em;
+  color: var(--sz-accent);
+}
+
+.sz-nf h1 {
+  margin-top: 0.75rem;
+  font-size: 2.25rem;
+  line-height: 1.15;
+  font-weight: 650;
+  letter-spacing: -0.03em;
+  color: var(--sz-text);
+}
+
+.sz-nf p {
+  margin-top: 0.875rem;
+  font-size: 1.125rem;
+  line-height: 1.6;
+  color: var(--sz-text-2);
+}
+
+.sz-nf-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.625rem;
+  margin-top: 1.5rem;
+}
+
+.sz-button {
+  display: inline-flex;
+  align-items: center;
+  height: 2.25rem;
+  padding: 0 0.875rem;
+  border: 1px solid var(--sz-border);
+  background: var(--sz-surface);
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--sz-text);
+  text-decoration: none;
+  transition: background-color 120ms, border-color 120ms;
+}
+
+.sz-button:hover {
+  border-color: var(--sz-muted);
+}
+
+.sz-button-primary {
+  border-color: var(--sz-accent);
+  background: var(--sz-accent);
+  color: light-dark(#ffffff, #1d2026);
+}
+
+.sz-button-primary:hover {
+  border-color: var(--sz-accent-hover);
+  background: var(--sz-accent-hover);
+}
+
+.sz-button:focus-visible {
+  outline: 2px solid var(--sz-accent);
+  outline-offset: 1px;
+}
+
+.sz-nf p.sz-nf-hint {
+  margin-top: 1.75rem;
+  font-family: var(--sz-mono);
+  font-size: 0.75rem;
+  color: var(--sz-muted);
+}
+
+.sz-nf kbd {
+  padding: 0.0625rem 0.3125rem;
+  border: 1px solid var(--sz-border);
+  background: var(--sz-side);
+  font-family: var(--sz-mono);
+  font-size: 0.6875rem;
+}
+
+@media (max-width: 767px) {
+  .sz-button {
+    height: 2.75rem;
+  }
+}
+
+/* Search dialog: a 640px pane under a light scrim, a 52px query row, results
+   with a mono trail and the selected row in the accent wash, and a hint footer. */
+
+[role='presentation'][data-open]:has(~ [role='dialog'] #search-results) {
+  background: var(--sz-scrim);
+  backdrop-filter: none;
+}
+
+[role='dialog']:has(#search-results) {
+  top: 12vh;
+  width: min(40rem, calc(100vw - 2rem));
+  border: 1px solid var(--sz-border);
+  background: var(--sz-bg);
+  box-shadow: var(--sz-shadow);
+}
+
+[role='dialog']:has(#search-results) > div:has(> [role='combobox']) {
+  flex: none;
+  height: 3.25rem;
+  padding-block: 0;
+  border-color: var(--sz-hairline);
+}
+
+[role='dialog'] [role='combobox'] {
+  font-size: 1rem;
+}
+
+#search-results > [role='option'] {
+  padding: 0.5rem 1rem;
+  font-size: 0.875rem;
+}
+
+#search-results > [role='option'][data-selected='true'] {
+  background: var(--sz-accent-subtle);
+}
+
+#search-results > [role='option'][data-selected='true'] svg {
+  color: var(--sz-accent);
+}
+
+#search-results [role='option'] .vocs\:text-xs {
+  font-family: var(--sz-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.02em;
+  color: var(--sz-muted);
+}
+
+#search-results [role='option'] .vocs\:line-clamp-2 {
+  font-size: 0.8125rem;
+  color: var(--sz-text-2);
+}
+
+#search-results mark {
+  background: transparent;
+  color: var(--sz-accent);
+  font-weight: 600;
+}
+
+[role='dialog']:has(#search-results) > div:has(kbd) {
+  border-color: var(--sz-hairline);
+  background: var(--sz-side);
+  font-family: var(--sz-mono);
+  font-size: 0.6875rem;
+  color: var(--sz-muted);
+}
+
+[role='dialog']:has(#search-results) kbd {
+  background: var(--sz-bg);
+  border-color: var(--sz-border);
+  font-family: var(--sz-mono);
+}
+
+@media (max-width: 639px) {
+  [role='dialog']:has(#search-results) {
+    top: 0.75rem;
+  }
+}
+
+/* Phone drawer: from the left like the desktop sidebar, under the same scrim,
+   with 44px rows. */
+
+[role='presentation'][data-open]:has(~ [data-v-mobile-nav]) {
+  background: var(--sz-scrim);
+  backdrop-filter: none;
+}
+
+html [data-v-mobile-nav] {
+  left: 0;
+  right: auto;
+  width: min(20rem, calc(100vw - 3rem));
+  border-left: 0;
+  border-right: 1px solid var(--sz-hairline);
+  background: var(--sz-bg);
+  box-shadow: var(--sz-shadow);
+}
+
+html [data-v-mobile-nav][data-starting-style],
+html [data-v-mobile-nav][data-ending-style] {
+  translate: -100% 0;
+}
+
+html [data-v-mobile-nav] [data-v-sidebar-item] {
+  min-height: 2.75rem;
+  align-items: center;
+}
+
+html [data-v-mobile-nav] [data-v-sidebar-section-header] {
+  height: 2.75rem;
+}
+
+/* Callouts: a tinted wash and border per kind, the brand coral for warnings. */
+
+html [data-v-callout] {
+  margin-inline: 0;
+  border: 1px solid var(--sz-tint-blue);
+  background: var(--sz-wash-blue);
+}
+
+html [data-v-callout][data-v-context='tip'],
+html [data-v-callout][data-v-context='success'] {
+  border-color: var(--sz-tint-green);
+  background: var(--sz-wash-green);
+}
+
+html [data-v-callout][data-v-context='warning'],
+html [data-v-callout][data-v-context='danger'] {
+  border-color: var(--sz-tint-coral);
+  background: var(--sz-wash-coral);
+}
+
+html [data-v-callout] p,
+html [data-v-callout] li {
+  color: var(--sz-text-2);
+}
+
+/* Page foot: the edit link and Last updated in mono, then the pager as two panes. */
+
+html [data-v-content-footer] {
+  margin-top: 3.5rem;
+}
+
+html [data-v-content-footer] > div:last-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+html [data-v-pagination] {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+  border: 1px solid var(--sz-border);
+}
+
+html [data-v-pagination] > a {
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  gap: 0.25rem;
+  padding: 0.875rem 1rem;
+  border: 0;
+  transition: background-color 120ms;
+}
+
+html [data-v-pagination] > a:hover {
+  background: var(--sz-side);
+}
+
+html [data-v-pagination] > a:only-child {
+  grid-column: 2;
+}
+
+html [data-v-pagination] > a + a {
+  border-left: 1px solid var(--sz-border);
+}
+
+html [data-v-pagination] > a > span:first-child {
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--sz-text);
+}
+
+html [data-v-pagination] > a > span:first-child svg {
+  display: none;
+}
+
+html [data-v-pagination] > a > span:last-child {
+  font-family: var(--sz-mono);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--sz-muted);
+}
+
+html [data-v-pagination] > a > span:last-child > span {
+  display: none;
+}
+
+@media (max-width: 639px) {
+  html [data-v-pagination] {
+    grid-template-columns: 1fr;
+  }
+
+  html [data-v-pagination] > a:only-child {
+    grid-column: 1;
+  }
+
+  html [data-v-pagination] > a + a {
+    border-left: 0;
+    border-top: 1px solid var(--sz-border);
+  }
+}
+
+/* Footer: the landing's band (`_slots.tsx`), ending each page on a hairline. */
+
+html main[data-v-main] {
+  padding-bottom: 0;
+}
+
+html [data-v-footer] {
+  padding: 0;
+}
+
+html [data-layout='blank'] [data-v-footer] {
+  display: none;
+}
+
+.sz-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin: 3rem var(--vocs-spacing-content-px) 0;
+  padding: 1.125rem 0;
+  border-top: 1px solid var(--sz-hairline);
+  font-family: var(--sz-mono);
+  font-size: 0.75rem;
+  color: var(--sz-text);
+}
+
+.sz-footer-brand {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.sz-footer-wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.sz-footer .landing-mark {
+  display: block;
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.sz-footer .landing-mark-z {
+  fill: var(--sz-mark-ink);
+}
+
+.sz-footer .landing-mark-rails {
+  fill: var(--sz-mark);
+}
+
+.sz-footer-muted {
+  color: var(--sz-muted);
+}
+
+.sz-footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+  color: var(--sz-text-2);
+}
+
+.sz-footer-links a:hover {
+  color: var(--sz-text);
+}

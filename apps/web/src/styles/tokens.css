@@ -1,0 +1,295 @@
+/* Design tokens, in three tiers:
+   1. Theme values: Light and Dark share one light-dark() block that resolves
+      against the root color-scheme (themes.css); named themes override them.
+   2. Semantic roles: surfaces, text, state, type, motion, depth.
+   3. Component tokens: control, icon, and row sizes shared by ui primitives.
+   Raw values live only here and in themes.css. */
+
+/* Live geometry belongs to the layout and status grids. It must not inherit
+   into their document descendants. Match the sidebar's 288 px default. */
+@property --sidebar-width {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 288px;
+}
+
+@theme {
+  --font-sans: "Inter Variable", Inter, ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+
+  --color-bg: light-dark(#ffffff, #272b32);
+  --color-canvas: light-dark(#f4f5f7, #1d2026);
+  --color-surface: light-dark(#ffffff, #272b32);
+  --color-surface-secondary: light-dark(#f9fafb, #2e323b);
+  --color-surface-raised: light-dark(#ffffff, #343944);
+  --color-text-primary: light-dark(#24272c, #dce0e5);
+  --color-text-secondary: light-dark(#4b515b, #b0b6c2);
+  --color-text-muted: light-dark(#5e6571, #959ca9);
+  --color-border: light-dark(#e3e5e9, #3e444f);
+  --color-border-strong: light-dark(#cbd0d6, #5a616e);
+  --color-accent: light-dark(#325dc8, #74ade8);
+  --color-accent-hover: light-dark(#2348ac, #a8cdf5);
+  --color-accent-subtle: light-dark(#dbe5fa, #2f4563);
+  --color-on-accent: light-dark(#ffffff, #1d2026);
+  --color-success: light-dark(#1d7a43, #8fc97a);
+  --color-warning: light-dark(#96590a, #dcb26b);
+  --color-warning-subtle: light-dark(#f9e9c4, #4a3d24);
+  --color-destructive: light-dark(#b8332c, #ee8f98);
+  --color-destructive-subtle: light-dark(#f9e1df, #4a2f33);
+  --color-overlay: light-dark(rgb(15 18 23 / 48%), rgb(0 0 0 / 62%));
+  --color-syntax-comment: light-dark(#57606a, #8b949e);
+  --color-syntax-keyword: light-dark(#cf222e, #ff9389);
+  --color-syntax-type: light-dark(#0550ae, #f5a05f);
+  --color-syntax-function: light-dark(#6639ba, #d2a8ff);
+  --color-syntax-variable: light-dark(#953800, #79c0ff);
+  --color-syntax-string: light-dark(#0a3069, #a5d6ff);
+  --color-syntax-number: light-dark(#0550ae, #79c0ff);
+  --color-syntax-operator: light-dark(#0550ae, #ff9389);
+
+  --text-xs: 0.75rem;
+  --text-xs--line-height: 1rem;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.25rem;
+  --text-base: 1rem;
+  --text-base--line-height: 1.5rem;
+  --text-lg: 1.125rem;
+  --text-lg--line-height: 1.625rem;
+
+  /* Corners take the semantic --radius tokens below: no radius utilities. */
+  --radius-*: initial;
+  --shadow-control: 0 1px 2px light-dark(rgb(15 18 23 / 8%), rgb(0 0 0 / 24%));
+  --shadow-overlay: 0 1.5rem 4rem light-dark(rgb(15 18 23 / 22%), rgb(0 0 0 / 42%));
+}
+
+:root {
+  color-scheme: light dark;
+
+  /* The ground every pane floats on (decision 0210): the rail, sidebar, tabs,
+     and status bar paint nothing over it. Dark themes take their canvas;
+     light ones the lighter secondary surface, where text keeps 4.5:1. */
+  --color-workspace-chrome: light-dark(var(--color-surface-secondary), var(--color-canvas));
+  /* The page's and cards' edge, and rules on the ground: a faint border. */
+  --color-line: color-mix(in srgb, var(--color-border) 70%, transparent);
+  /* The logo's rails (decision 0104): one brand color in every theme, by polarity. */
+  --color-brand-mark: light-dark(#f2502e, #ff6b4a);
+  /* Fills set into the document surface: the active source line, code
+     blocks, table headers, diff separators, the image checkerboard. */
+  --color-surface-recessed: var(--color-surface-secondary);
+
+  /* State roles. Hover and pressed layers are translucent ink, so they read on
+     any surface. Selected rows and pressed toggles share the active layer;
+     the accent marks them (decision 0109). */
+  --color-hover: color-mix(in srgb, var(--color-text-primary) 8%, transparent);
+  --color-active: color-mix(in srgb, var(--color-text-primary) 12%, transparent);
+  --color-selected: color-mix(in srgb, var(--color-text-primary) 12%, transparent);
+  /* Selected rows (trees and ListRow) are a fill alone, twice the hover
+     layer, with no mark (decision 0204). */
+  --color-row-selected: color-mix(in srgb, var(--color-text-primary) 16%, transparent);
+  --color-selected-text: var(--color-text-primary);
+  /* The selection tint is subtle, so active and pressed controls and selected
+     menu items also draw this mark, which holds 3:1 (WCAG 1.4.11) on every
+     surface. Rows do not (decision 0204). */
+  --color-selected-border: var(--color-accent);
+  --color-focus: var(--color-accent);
+  /* Fields are a fill without an edge (decision 0210); their placeholder and
+     trailing text lean toward primary to keep 4.5:1 on it. */
+  --color-field-bg: var(--color-hover);
+  --color-field-ink: color-mix(in srgb, var(--color-text-primary) 60%, var(--color-text-secondary));
+  /* Checkbox edges, and fields' under prefers-contrast, hold 3:1 against
+     their surroundings (WCAG 1.4.11). */
+  --color-field-border: color-mix(in srgb, var(--color-text-muted) 90%, var(--color-surface));
+  /* Source Control hues (decision 0129), mapped onto roles every theme sets:
+     the commit hash in git log's amber, and the stack's lanes. HEAD's layer
+     takes the accent; the other layers cycle hues that stay off it. */
+  --color-commit-hash: var(--color-warning);
+  --color-lane-0: var(--color-accent);
+  --color-lane-1: var(--color-syntax-function);
+  --color-lane-2: var(--color-syntax-keyword);
+  --color-lane-3: var(--color-success);
+  /* Find in file (decision 0172): every match takes the search-match tint,
+     the current one a stronger warning mix. Scrollbar marks are warning;
+     the current mark is accent. */
+  --color-find-match: var(--color-warning-subtle);
+  --color-find-current: color-mix(in srgb, var(--color-warning) 55%, var(--color-surface));
+  --color-find-mark: color-mix(in srgb, var(--color-warning) 75%, transparent);
+  /* Scrollbar thumbs are translucent ink too (decision 0055). Overlay
+     scrollbars mix the same ink over their scroll area's backdrop instead,
+     so their thumbs are opaque and row fills stay behind them (decision
+     0204). */
+  --scrollbar-thumb-ink: 22%;
+  --scrollbar-thumb-ink-hover: 35%;
+  --scrollbar-thumb-ink-active: 45%;
+  --color-scrollbar-thumb: color-mix(in srgb, var(--color-text-primary) var(--scrollbar-thumb-ink), transparent);
+  --color-scrollbar-thumb-hover: color-mix(in srgb, var(--color-text-primary) var(--scrollbar-thumb-ink-hover), transparent);
+  --color-scrollbar-thumb-active: color-mix(in srgb, var(--color-text-primary) var(--scrollbar-thumb-ink-active), transparent);
+  /* Overlay scrollbars (decision 0140): VS Code's 10px lane over the edge,
+     reserving no space; a 6px thumb inset 2px, the full lane under the
+     pointer. */
+  --scrollbar-size: 0.625rem;
+  --scrollbar-thumb-size: 0.375rem;
+  --scrollbar-inset: 0.125rem;
+
+  /* Spacing scale. */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+
+  /* Corners (decision 0210), by what they round: marks inside a control,
+     controls and tabs, cards and menus, panes, dialogs and popovers. A
+     corner inside another takes the step below it. Rows, trees, and diffs
+     stay square. */
+  --radius-mark: 0.25rem;
+  --radius-control: 0.375rem;
+  --radius-card: 0.5rem;
+  --radius-pane: 0.625rem;
+  --radius-overlay: 0.75rem;
+
+  /* The Font Size setting. Every size is in rem, so 1rem tracks it; the
+     scale is authored at 13px, where 1rem is 16px. */
+  --font-size-base: 13px;
+
+  /* Type roles on top of the Tailwind scale (decision 0122). The UI uses
+     three steps: metadata 12px, label 13px, list 14px; hierarchy beyond
+     them comes from weight and color. The badge is the one exception. */
+  --text-badge: 0.625rem;
+  --text-metadata: var(--text-xs);
+  --text-label: 0.8125rem;
+  /* Sidebar rows (Explorer, Search, Source Control, Walkthroughs, Feedback)
+     and tabs: Inter at 14px (decisions 0122, 0204). */
+  --text-list: var(--text-sm);
+  --text-supporting: var(--text-sm);
+  /* Monospace inside the UI: review file paths, navigation snippets, branch
+     names, walkthrough targets (decision 0122). */
+  --text-code: 0.8125rem;
+  /* Code in tabs (Source, diffs, preview code) reads a step and a half over
+     UI monospace: 14.5px at the 13px default (decisions 0165, 0204). A
+     factor, not a step, so the Font Size setting scales it with everything
+     else. */
+  --code-content-scale: calc(29 / 26);
+  --text-source: calc(var(--text-code) * var(--code-content-scale));
+  /* File names in lists (Explorer, Source Control, review rail, search
+     results, palette): Inter at the list size, with its disambiguated
+     l (cv05) and I (cv08) so il1 and Il read apart (decisions 0167, 0204). */
+  --font-file: var(--font-sans);
+  --font-file-features: "cv05" 1, "cv08" 1;
+  --text-file: var(--text-list);
+  /* Tabs, view and pane headers, and the review rail's header: sans
+     (decision 0167). Tabs take the list size, like the names they open
+     (decision 0204); headers stay at the metadata size. */
+  --font-chrome: var(--font-sans);
+  --text-chrome: var(--text-xs);
+  --text-tab: var(--text-list);
+  --reading-width: 75ch;
+  --preview-font-size: 0.875rem;
+  --preview-h1: 1.625rem;
+  --preview-h2: 1.3125rem;
+  --preview-h3: 1.0625rem;
+  --preview-h4: 0.9375rem;
+
+  /* Motion. */
+  --duration-fast: 100ms;
+  --duration-base: 120ms;
+  --duration-progress: 800ms;
+  --duration-loop: 1s;
+  --duration-feedback: 1.6s;
+  --duration-instant: 0.01ms;
+  /* Short work finishes before a progress indicator appears. */
+  --delay-progress: 150ms;
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* Stacking for non-top-layer floating UI; behind paints a decoration under
+     its own element's content. */
+  --z-behind: -1;
+  --z-raised: 1;
+  --z-sticky: 5;
+  /* A sash's widened hit area reaches into the next pane, over its sticky
+     headers. */
+  --z-sash: 10;
+  --z-popover: 20;
+  --z-progress: 30;
+  --z-menu: 60;
+  /* Overlay scrollbars sit over every scroll area, menus included. */
+  --z-scrollbar: 70;
+
+  /* Component tokens: controls, icons, rows. */
+  --control-xs: 1.25rem;
+  --control-sm: 1.5rem;
+  --control-md: 1.75rem;
+  --control-lg: 2rem;
+  --control-touch: 2.75rem;
+  --icon-xs: 0.75rem;
+  --icon-sm: 0.875rem;
+  --icon-md: 1rem;
+  --icon-lg: 1.125rem;
+  /* IconButton's state dot (decision 0145). */
+  --indicator-size: 0.375rem;
+  --row-list: 1.625rem;
+  --row-menu: 1.75rem;
+  --row-pick: 2rem;
+  --row-drawer: 2rem;
+  /* Row insets (decision 0149): ListRow's leading indent, by reason, and an
+     end inset that keeps trailing content clear of the overlay scrollbar
+     lane. Features choose an indent; they never pad rows sideways. */
+  --row-indent-flush: var(--space-2);
+  --row-indent-toggle: var(--space-1);
+  --row-indent-nested: var(--space-5);
+  --row-indent-match: 2.5rem;
+  --row-inset-end: calc(var(--scrollbar-size) + var(--space-1));
+  --chrome-height: var(--control-lg);
+  --field-height: var(--control-md);
+  /* Palette fields lead their dialog, a step above its pick rows. */
+  --field-height-palette: 2.5rem;
+  --status-height: var(--control-md);
+  /* The desktop app's title band on macOS (decision 0119): the room mygo
+     reports for the hidden title bar's controls, 0 in browsers, on other
+     platforms, and in full screen. */
+  --titlebar-height: var(--mygo-titlebar-height, 0px);
+
+  /* Source rows and gutter geometry (Pierre and the copy control align to it).
+     24px rows at 14.5px code, about 1.66 (decision 0204). */
+  --source-line-height: 1.5rem;
+  /* Source and Edit mode keep their first and last lines off the page's
+     edge (decision 0211). */
+  --source-padding-block: var(--space-3);
+  --source-gutter-start: 22px;
+  --source-gutter-end: 14px;
+  --source-line-end: 40px;
+  /* Change marks (decision 0115) fill the gutter's end inset. */
+  --change-mark-hit: var(--source-gutter-end);
+  --change-mark-width: 0.1875rem;
+  --change-mark-wedge: 0.25rem;
+  --change-mark-wedge-hover: 0.3125rem;
+  --change-mark-wedge-hit: 0.75rem;
+  --checker-size: 16px;
+  --separator-hit: 5px;
+  --border-quote: 3px;
+
+  /* Workspace layout. Panes float a gap apart; tabs sit inset in their band. */
+  --activity-width: 2.5rem;
+  --pane-gap: 0.375rem;
+  --tab-inset: 0.1875rem;
+}
+
+/* Narrow screens change the layout. Touch sizes follow them except in a
+   document that declares pointer density (decision 0186): a panel the
+   desktop app shows in a small web view, used with a mouse. Every
+   primitive's touch rule takes the same guard. */
+@media (max-width: 48rem) {
+  :root {
+    --preview-font-size: 0.9375rem;
+    --activity-width: var(--chrome-height);
+    --pane-gap: 0px;
+  }
+
+  :root:not([data-density="pointer"]) {
+    --status-height: var(--control-touch);
+    --row-list: 2rem;
+    --row-pick: var(--control-touch);
+    --field-height-palette: var(--control-touch);
+    --row-menu: var(--control-touch);
+  }
+}

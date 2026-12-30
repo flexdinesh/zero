@@ -1,0 +1,46 @@
+{
+  "roots": [
+    "/home/user/markdown"
+  ],
+  "sessionKey": "/home/user/markdown",
+  "viewOnly": false,
+  "project": "/home/user/markdown",
+  "projectUnavailable": false,
+  "broad": false,
+  "rootName": "markdown",
+  "repository": "",
+  "identity": "",
+  "projectKind": "folder",
+  "branch": "",
+  "worktrees": 0,
+  "selected": "navigation/greet.go",
+  "at": "",
+  "content": "",
+  "source": "// Package navigation is a code navigation sample: Cmd/Ctrl+click Format.\npackage navigation\n\n// Greet welcomes someone by name.\nfunc Greet(name string) string {\n\treturn Format(\"hello\", name)\n}\n",
+  "fileSize": 194,
+  "hasFile": true,
+  "error": "",
+  "documentType": {
+    "id": "go",
+    "label": "Go",
+    "extensions": [
+      ".go"
+    ],
+    "filenames": [],
+    "language": "go",
+    "previewKind": "",
+    "previewLabel": "",
+    "defaultMode": "source",
+    "formattable": false
+  },
+  "binary": false,
+  "tooLarge": false,
+  "previewDisabled": false,
+  "highlightDisabled": false,
+  "searchExcluded": false,
+  "previewError": "",
+  "editable": true,
+  "editBlocked": "",
+  "revision": "12ff39b48ca96d299af9c1655278848ce969fc40f2ce711dede700a068679a2b",
+  "navigationSupported": true
+}

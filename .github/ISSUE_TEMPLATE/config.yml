@@ -1,0 +1,7 @@
+# Report a Problem in the app opens a blank issue with its body filled in
+# (decision 0152), so blank issues stay on.
+blank_issues_enabled: true
+contact_links:
+  - name: Report a security problem
+    url: https://github.com/flexdinesh/zero/security/policy
+    about: Report it privately, not in an issue.

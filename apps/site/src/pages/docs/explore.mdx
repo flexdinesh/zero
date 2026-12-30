@@ -1,0 +1,87 @@
+---
+showAskAi: false
+---
+
+import { GuideDemo } from '../../docs/GuideDemo'
+
+# Explore code
+
+<GuideDemo name="explorer" />
+
+Find a file, read it, and follow its symbols without opening an editor.
+
+1. Press **Cmd/Ctrl+P** and type part of a path. `app.tsx:42` opens line 42.
+2. Press **Cmd/Ctrl+Shift+F** to search every file's content.
+3. In **Source**, **Cmd/Ctrl+click** a symbol for its definition.
+
+## Read any file
+
+**Source** is the original text, highlighted. Other views appear when a file has them.
+
+| File | View |
+| --- | --- |
+| Markdown, Mermaid, images | **Preview** |
+| JSON, YAML, HTML, CSS, JavaScript | **Format**, a read-only tidy copy |
+
+Drag across line numbers to select lines, then copy a `path:12-20` reference or
+a link ending in `#L12-L20`. **Cmd/Ctrl+F** finds text in a file or a whole review.
+
+## Search
+
+Set case, whole words, or a regular expression, and narrow by include and exclude
+globs. **F4** and **Shift+F4** step through matches. Search skips Git-ignored files.
+
+In a large project, Explorer scans about 50,000 entries, nearest folders first.
+Open a folder marked `…` to scan it, or choose **Scan all**.
+
+## Go to definition
+
+**F12** finds a definition and **Shift+F12** finds references, through the language
+server installed on the machine that has the files. Click **LSP** in the status bar
+to see what's missing and how to install it.
+
+The first time in each project, Zero asks whether you trust it, because
+[language servers can run its code](/docs/security#what-it-runs).
+
+<details>
+<summary>Supported language servers</summary>
+
+| Language | Server |
+| --- | --- |
+| Go | gopls |
+| JavaScript, TypeScript, JSX, TSX | TypeScript 7+ (`tsc --lsp`), tsgo, or typescript-language-server |
+| Python | pyright-langserver |
+| Rust | rust-analyzer |
+| C, C++ | clangd |
+| Java | jdtls |
+| Kotlin | kotlin-lsp, intellij-server |
+| Ruby | ruby-lsp |
+| PHP | phpactor |
+| Lua | lua-language-server |
+| Swift | sourcekit-lsp |
+| CSS, SCSS | vscode-css-language-server |
+
+Zero looks on your `PATH`. Servers from npm can also be in the project's own
+`node_modules`, which comes first. typescript-language-server needs `typescript@6`. A server starts on first use and stops after 10 idle minutes.
+
+</details>
+
+## Edit a file
+
+Press `e` in **Source**, change the text, and save with **Cmd/Ctrl+S**. If the file
+changed on disk meanwhile, Zero asks before overwriting it. Use
+`zero . --read-only` to turn off edits, staging, and commits.
+
+## Switch projects
+
+**Cmd/Ctrl+O** lists every repository under the folders you serve, with
+[worktrees](/docs/review#switch-worktrees) grouped inside. Type `/` in the picker to
+browse the disk and add a folder.
+
+```sh
+zero ~/code                          # Every repository under ~/code
+zero --path ~/work --path ~/oss      # Several folders
+```
+
+See [Limits](/docs/limits) for file sizes and scan depth, and
+[Commands](/docs/cli) for every way to open a folder.

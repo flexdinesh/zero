@@ -1,0 +1,17 @@
+{
+  "symbol": "Format",
+  "locations": [
+    {
+      "path": "navigation/format.go",
+      "line": 6,
+      "column": 5,
+      "kind": "definition",
+      "snippet": "func Format(words ...string) string {",
+      "endLine": 6,
+      "endColumn": 11
+    }
+  ],
+  "server": "gopls",
+  "filtered": 0,
+  "truncated": false
+}

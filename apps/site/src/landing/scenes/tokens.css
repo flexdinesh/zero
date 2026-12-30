@@ -1,0 +1,96 @@
+/*
+ * The scenes' slate (decisions 0102, 0141): colors, type, and resets for the
+ * Stageshow scenes behind the README cover and the docs demos. Only their
+ * recorders load it; the landing has its own tokens (decision 0213).
+ */
+@import '@fontsource-variable/inter';
+
+.landing {
+  --l-bg: light-dark(#ffffff, #272b32);
+  --l-surface: light-dark(#ffffff, #2e323b);
+  --l-surface-2: light-dark(#f4f5f7, #343944);
+  --l-chrome: light-dark(#f4f5f7, #2e323b);
+  --l-border: light-dark(#e3e5e9, #3e444f);
+  --l-text: light-dark(#24272c, #dce0e5);
+  --l-text-2: light-dark(#4b515b, #b0b6c2);
+  --l-muted: light-dark(#5b616c, #a2a8b4);
+  --l-line-number: light-dark(#5b616c, #9aa0ab);
+  --l-accent: light-dark(#325dc8, #74ade8);
+  --l-accent-hover: light-dark(#2348ac, #a8cdf5);
+  --l-accent-subtle: light-dark(#dbe5fa, #2f4563);
+  --l-on-accent: light-dark(#ffffff, #1d2026);
+  --l-dot: light-dark(#d6dae1, #3d434e);
+  --l-note: light-dark(#eef2fb, #2c3445);
+  --l-add: light-dark(#e3f3e8, #33463a);
+  --l-add-text: light-dark(#14532d, #cfe8c4);
+  --l-add-mark: light-dark(#1d7a43, #8fc97a);
+  --l-del: light-dark(#f9e1df, #4a2f33);
+  --l-del-text: light-dark(#7f1d1d, #f6c9cd);
+  --l-del-mark: light-dark(#b8332c, #ee8f98);
+  --l-keyword: light-dark(#7c3aed, #c4a1f5);
+  --l-string: light-dark(#1d7a43, #8fc97a);
+  --l-function: light-dark(#325dc8, #74ade8);
+  --l-number: light-dark(#a3500b, #e5a96b);
+  --l-mark: light-dark(#f2502e, #ff6b4a);
+  --l-mark-ink: light-dark(#2b2d33, #ffffff);
+  --l-mono: 'JetBrains Mono Variable', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --l-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  /* The app's UI face, for the scenes' chrome and file names (decision 0167). */
+  --l-ui: 'Inter Variable', Inter, ui-sans-serif, system-ui, sans-serif;
+  --l-file-features: 'cv05' 1, 'cv08' 1;
+
+  background: var(--l-bg);
+  color: var(--l-text);
+  font-family: var(--l-sans);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+
+.landing a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.landing h1,
+.landing h2,
+.landing h3,
+.landing p,
+.landing pre,
+.landing ol,
+.landing dl,
+.landing dd,
+.landing figure {
+  margin: 0;
+}
+
+.landing ol {
+  padding: 0;
+  list-style: none;
+}
+
+.landing h1,
+.landing h2 {
+  font-weight: 650;
+  text-wrap: balance;
+}
+
+.landing code,
+.landing kbd {
+  font-family: var(--l-mono);
+  font-size: 0.92em;
+}
+
+.landing-mark {
+  display: block;
+  width: 1.25rem;
+  height: 1.25rem;
+  flex: none;
+}
+
+.landing-mark-z {
+  fill: var(--l-mark-ink);
+}
+
+.landing-mark-rails {
+  fill: var(--l-mark);
+}

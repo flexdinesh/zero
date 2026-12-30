@@ -1,0 +1,29 @@
+name: Verify release packaging
+
+# Exercise the Linux-built ZIP and real installer on a disposable Mac before
+# release tooling changes merge. The reusable workflow only builds artifacts.
+on:
+  pull_request:
+    paths:
+      - .github/workflows/build.yml
+      - .github/workflows/release.yml
+      - .github/workflows/verify-release.yml
+      - scripts/release/**
+      - scripts/install*.sh
+      - scripts/uninstall.sh
+      - apps/desktop/scripts/packaging-smoke.sh
+      - apps/zero/scripts/dist.sh
+      - apps/desktop/scripts/package.sh
+      - apps/desktop/mygo.json
+      - apps/zero/Dockerfile
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    uses: ./.github/workflows/build.yml
+    with:
+      ref: ${{ github.sha }}
+      version: "0.0.0"
+      retention-days: 1

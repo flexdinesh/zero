@@ -1,0 +1,3 @@
+{
+  "formatted": "{\n  \"name\": \"zero-json-fixture\",\n  \"large\": 900719925474099312345,\n  \"enabled\": true,\n  \"nested\": {\n    \"message\": \"config-search-marker\"\n  }\n}\n"
+}

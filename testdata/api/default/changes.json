@@ -1,0 +1,52 @@
+{
+  "repository": true,
+  "branch": "main",
+  "files": [
+    {
+      "path": "assets/sample.bin",
+      "status": "modified",
+      "stage": "none"
+    },
+    {
+      "path": "code/app.js",
+      "status": "added",
+      "stage": "all"
+    },
+    {
+      "path": "code/main.go",
+      "status": "modified",
+      "stage": "partial"
+    },
+    {
+      "path": "config/zero.toml",
+      "status": "deleted",
+      "stage": "none"
+    },
+    {
+      "path": "guides/getting-started.md",
+      "oldPath": "guides/intro.md",
+      "status": "renamed",
+      "stage": "none"
+    },
+    {
+      "path": "guides/new-guide.md",
+      "status": "untracked",
+      "stage": "none"
+    },
+    {
+      "path": "notes.txt",
+      "status": "modified",
+      "stage": "all"
+    },
+    {
+      "path": "notes/hunks.txt",
+      "status": "modified",
+      "stage": "none"
+    }
+  ],
+  "stagedOnly": [],
+  "staged": 3,
+  "stagedRevision": "5c1f3a0d9b7e42a86cf01d2e3b4a5968778695a4b3c2d1e0f00112233445566aa",
+  "truncated": false,
+  "warnings": []
+}

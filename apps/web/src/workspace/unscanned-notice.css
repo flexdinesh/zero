@@ -1,0 +1,11 @@
+/* Views that cover files say which folders the scan left unread (decision
+   0206): one quiet muted line, paths in mono, Scan all as a link. */
+.unscanned-notice {
+  overflow-wrap: anywhere;
+}
+
+.unscanned-notice code {
+  color: var(--color-text-secondary);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+}

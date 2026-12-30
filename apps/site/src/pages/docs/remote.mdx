@@ -1,0 +1,128 @@
+---
+showAskAi: false
+---
+
+import { GuideDemo } from '../../docs/GuideDemo'
+
+# Work remotely
+
+<GuideDemo name="remote" />
+
+Leave the code and the agent where they run. Open them in a window on your computer.
+
+| Where the files are | Use |
+| --- | --- |
+| A machine you can reach | [`zero ~/code --remote`](#another-machine) |
+| A machine on your tailnet | [`zero ~/code --tailscale`](#tailscale) |
+| A running container | [`zero attach docker://web`](#containers) |
+| A container you start for Zero | [The Docker image](#docker-image) |
+
+## Another machine
+
+1. Install the [CLI alone](/docs/getting-started#install) on the host and the desktop app
+   on your computer.
+2. On the host, over SSH is fine:
+
+   ```sh
+   zero ~/code --remote
+   ```
+
+3. On your computer, run the `zero connect` command it printed.
+
+   ```sh
+   zero connect '10.0.0.5:7971/<credential>/home/me/code'
+   ```
+
+You can close SSH. The host gets its own window, and Zero remembers it.
+
+:::warning
+The connect command is a password. Anyone who has it and can reach the host can read
+files, edit, commit, and add any folder you can read. See [Security](/docs/security#remote-access).
+:::
+
+To keep the string out of your shell history and process list, copy just the string,
+without `zero connect`, and pipe it in.
+
+```sh
+pbpaste | zero connect -   # Or wl-paste, or xclip -selection clipboard -o
+```
+
+If the printed address doesn't work, use one that does, or go through an SSH tunnel.
+
+```sh
+zero connect --host mybox '<string>'
+
+ssh -L 7971:localhost:7971 mybox
+zero connect --host localhost '<string>'
+```
+
+Zero stops serving 5 minutes after the last window closes, or after 10 if nobody
+connects. Manage it on the host.
+
+```sh
+zero remote status   # Who's connected, and the string again
+zero remote stop     # Stop now
+zero remote rotate   # Make old strings stop working
+```
+
+Add `--web` for a link that opens in a browser. It warns about the certificate, which
+only the desktop app can verify.
+
+## Tailscale
+
+```sh
+zero ~/code --tailscale
+```
+
+Open the printed HTTPS address on any device in your tailnet. There's no string or
+password, so your tailnet's access rules decide who gets in.
+
+Turn on **HTTPS Certificates** in the Tailscale admin console first. On Linux, also run
+`sudo tailscale set --operator=$USER` once.
+
+## Containers
+
+```sh
+zero attach docker://web/src
+```
+
+This opens `/src` in the running container `web`. The container needs a writable `/tmp`,
+but no shell and no published port. Zero copies itself in and removes the copy when you
+close the window. It uses your current Docker context, so remote Docker hosts work too.
+
+Add `--browser` to use a browser on `127.0.0.1` instead of the desktop app.
+
+## Docker image
+
+```sh
+docker run --rm -p 127.0.0.1:7971:7971 -v "$PWD:$PWD" -w "$PWD" \
+  --user "$(id -u):$(id -g)" ghcr.io/flexdinesh/zero
+```
+
+Open `http://localhost:7971`. Run it from a folder that holds the repository and its
+worktrees, because worktrees store absolute paths.
+
+:::danger
+This image has no password. Keep `127.0.0.1:` in `-p`, or everyone on your network can read
+the files.
+:::
+
+Without a password, the image is view only. You can't edit, commit, comment, or go to a
+definition.
+
+To do those, or to reach it from another machine, serve with `--remote` and keep its identity in a volume.
+
+```sh
+mkdir -p ~/.config/zero-docker
+docker run --rm -p 7971:7971 -v "$PWD:$PWD" -w "$PWD" \
+  --user "$(id -u):$(id -g)" -v "$HOME/.config/zero-docker:/tmp/.config/zero" \
+  ghcr.io/flexdinesh/zero . --remote --foreground
+```
+
+Then use `zero connect --host <docker host> '<string>'`. The printed address is the
+container's own. `--foreground` serves until you stop it, which also suits a service manager.
+
+## When versions differ
+
+A different release shows a notice that says which side to update. A different protocol
+blocks the connection. Run `zero update` on the older side, then start serving again.

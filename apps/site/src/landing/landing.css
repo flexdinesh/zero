@@ -1,0 +1,553 @@
+/*
+ * The landing (decision 0213): a headline, one screenshot of the app, and
+ * short text. Everything is scoped under .landing so Vocs' docs styles stay
+ * untouched. Colors use light-dark(): Vocs sets color-scheme on <html>
+ * together with data-vocs-theme, so both themes follow its toggle. The page
+ * takes the app's ground, faint lines, and radii (decision 0210).
+ */
+@import '@fontsource-variable/inter';
+
+/* Vocs' blank layout pads its <article> and caps <main>; let the landing go edge to edge. */
+main:has(> article > .landing) {
+  max-width: none;
+}
+
+article:has(> .landing) {
+  padding: 0;
+}
+
+.landing {
+  --l-ground: light-dark(#f4f5f7, #1d2026);
+  --l-surface: light-dark(#ffffff, #272b32);
+  --l-line: light-dark(#d9dce2, #3a404b);
+  --l-text: light-dark(#24272c, #eceef2);
+  --l-text-2: light-dark(#4b515b, #b0b6c2);
+  --l-accent: light-dark(#325dc8, #74ade8);
+  --l-accent-hover: light-dark(#2348ac, #a8cdf5);
+  --l-accent-subtle: light-dark(#dbe5fa, #2f4563);
+  --l-mark: light-dark(#f2502e, #ff6b4a);
+  --l-mark-ink: light-dark(#2b2d33, #ffffff);
+  --l-mono: 'JetBrains Mono Variable', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --l-sans: 'Inter Variable', Inter, ui-sans-serif, system-ui, sans-serif;
+  --l-radius-control: 0.375rem;
+  --l-radius-card: 0.625rem;
+  --l-max: 72.5rem;
+  --l-gutter: 1.5rem;
+
+  min-height: 100vh;
+  background: var(--l-ground);
+  color: var(--l-text);
+  font-family: var(--l-sans);
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+.landing > :is(header, footer),
+.landing #landing-main > * {
+  max-width: calc(var(--l-max) + var(--l-gutter) * 2);
+  margin-inline: auto;
+  padding-inline: var(--l-gutter);
+}
+
+.landing ::selection {
+  background: var(--l-accent-subtle);
+  color: var(--l-text);
+}
+
+.landing a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.landing :is(h1, h2, p) {
+  margin: 0;
+}
+
+.landing p {
+  text-wrap: pretty;
+}
+
+.landing :focus-visible {
+  outline: 2px solid var(--l-accent);
+  outline-offset: 2px;
+  border-radius: var(--l-radius-control);
+}
+
+.landing .landing-skip {
+  position: absolute;
+  left: -9999px;
+}
+
+.landing .landing-skip:focus {
+  left: 1rem;
+  top: 1rem;
+  z-index: 10;
+  padding: 0.5rem 0.75rem;
+  background: var(--l-surface);
+  border: 1px solid var(--l-line);
+}
+
+/* Links in running text and under each feature */
+
+.landing :is(.landing-link, p a) {
+  color: var(--l-accent);
+}
+
+.landing p a {
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+  text-underline-offset: 0.2em;
+}
+
+.landing .landing-link {
+  font-weight: 500;
+}
+
+.landing :is(.landing-link, p a):hover {
+  color: var(--l-accent-hover);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+/* Nav */
+
+.landing .landing-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 4.5rem;
+}
+
+.landing-wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--l-mono);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.landing-mark {
+  display: block;
+  width: 1.5rem;
+  height: 1.5rem;
+  flex: none;
+}
+
+.landing-mark-z {
+  fill: var(--l-mark-ink);
+}
+
+.landing-mark-rails {
+  fill: var(--l-mark);
+}
+
+.landing-nav-links,
+.landing-footer-links {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  color: var(--l-text-2);
+  font-size: 0.9375rem;
+}
+
+.landing :is(.landing-nav-links, .landing-footer-links) a:hover {
+  color: var(--l-text);
+}
+
+.landing-theme-toggle {
+  display: inline-grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  margin-right: -0.5rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--l-radius-control);
+  background: transparent;
+  color: var(--l-text-2);
+  cursor: pointer;
+}
+
+.landing-theme-toggle:hover {
+  color: var(--l-text);
+  background: color-mix(in srgb, var(--l-text) 8%, transparent);
+}
+
+.landing-icon-sun,
+:root[data-vocs-theme='dark'] .landing-icon-moon {
+  display: none;
+}
+
+:root[data-vocs-theme='dark'] .landing-icon-sun {
+  display: block;
+}
+
+/* Hero */
+
+.landing .landing-hero {
+  display: grid;
+  justify-items: center;
+  padding-block: 4.5rem 3.5rem;
+  text-align: center;
+}
+
+.landing h1 {
+  max-width: 11em;
+  font-size: clamp(2.5rem, 6vw, 4.25rem);
+  font-weight: 650;
+  letter-spacing: -0.035em;
+  line-height: 1.04;
+  text-wrap: balance;
+}
+
+.landing-hero > h1 + p {
+  max-width: 34em;
+  margin-top: 1.25rem;
+  color: var(--l-text-2);
+  font-size: 1.25rem;
+  line-height: 1.5;
+  text-wrap: balance;
+}
+
+.landing-install {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+  margin-top: 2rem;
+  padding: 0.5rem 0.5rem 0.5rem 1.125rem;
+  border: 1px solid var(--l-line);
+  border-radius: var(--l-radius-card);
+  background: var(--l-surface);
+}
+
+.landing .landing-install code {
+  padding: 0;
+  font-family: var(--l-mono);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  font-variant-ligatures: none;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.landing .landing-install code:focus-visible {
+  outline: none;
+}
+
+.landing-install:has(code:focus-visible) {
+  outline: 2px solid var(--l-accent);
+  outline-offset: 2px;
+}
+
+.landing-install button {
+  flex: none;
+  min-width: 5rem;
+  height: 2.25rem;
+  padding: 0 0.875rem;
+  border: 0;
+  border-radius: var(--l-radius-control);
+  background: var(--l-text);
+  color: var(--l-ground);
+  font: 600 0.875rem/1 var(--l-sans);
+  cursor: pointer;
+  transition: background-color 120ms;
+}
+
+.landing-install button:hover {
+  background: color-mix(in srgb, var(--l-text) 85%, var(--l-ground));
+}
+
+.landing-install svg {
+  display: none;
+}
+
+@media (pointer: coarse) {
+  .landing-install button {
+    height: 2.75rem;
+  }
+}
+
+.landing .landing-hero-note {
+  margin-top: 0.875rem;
+  color: var(--l-text-2);
+  font-size: 0.875rem;
+}
+
+/* Speed: the claim and its reason, then the measurements and the command that
+   takes them (decision 0214). */
+
+.landing .landing-speed {
+  padding-block: 5.5rem 5rem;
+}
+
+.landing-speed-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem 3.5rem;
+}
+
+.landing-speed h2 {
+  font-size: clamp(1.875rem, 3.2vw, 2.5rem);
+  font-weight: 650;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+.landing-speed p {
+  font-size: 1.125rem;
+  line-height: 1.55;
+}
+
+.landing-speed h3 {
+  margin: 0 0 0.875rem;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.landing .landing-speed-proof {
+  row-gap: 2.5rem;
+  margin-block: 3rem 1.5rem;
+}
+
+.landing-bars + .landing-bars {
+  margin-top: 2rem;
+}
+
+.landing-bars dl {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+}
+
+.landing-bars dl > div {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr);
+  align-items: center;
+  gap: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.landing-bars dt {
+  color: var(--l-text-2);
+  font-size: 0.9375rem;
+}
+
+.landing-bars dd {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.landing-bar {
+  flex: none;
+  height: 1.375rem;
+  border-radius: 0.25rem;
+  background: var(--l-accent);
+}
+
+.landing .landing-speed pre {
+  margin: 0;
+  padding: 1.25rem 1.5rem;
+  overflow-x: auto;
+  border: 1px solid var(--l-line);
+  border-radius: var(--l-radius-card);
+  background: var(--l-surface);
+}
+
+.landing .landing-speed pre code {
+  padding: 0;
+  font-family: var(--l-mono);
+  font-size: 0.875rem;
+  font-variant-ligatures: none;
+  line-height: 1.65;
+}
+
+.landing-speed pre span {
+  color: var(--l-text-2);
+}
+
+.landing-speed pre b {
+  color: var(--l-text);
+  font-weight: 700;
+}
+
+.landing .landing-speed .landing-note {
+  color: var(--l-text-2);
+  font-size: 0.875rem;
+}
+
+/* Features */
+
+.landing .landing-features {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: 3.5rem;
+  row-gap: 3rem;
+  padding-bottom: 6rem;
+}
+
+.landing-feature h2 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.625rem;
+  font-size: 1.1875rem;
+  font-weight: 600;
+  letter-spacing: -0.012em;
+  line-height: 1.35;
+}
+
+.landing-feature p {
+  margin-block: 0.5rem 0.625rem;
+  color: var(--l-text-2);
+}
+
+.landing-tag {
+  padding: 0.125rem 0.5rem;
+  border: 1px solid var(--l-line);
+  border-radius: var(--l-radius-control);
+  background: var(--l-surface);
+  color: var(--l-text-2);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+/* Footer */
+
+.landing .landing-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+  padding-block: 1.5rem 2.5rem;
+  color: var(--l-text-2);
+  font-size: 0.9375rem;
+}
+
+.landing-footer::before {
+  content: '';
+  flex-basis: 100%;
+  height: 1px;
+  margin-bottom: 1rem;
+  background: var(--l-line);
+}
+
+/* The command no longer fits on one line: it scrolls under a fade instead of
+   wrapping (decision 0217). The fade covers only its own end padding once
+   scrolled to the end. */
+@media (max-width: 61rem) {
+  .landing-install {
+    gap: 0;
+    width: 100%;
+    padding-left: 0;
+  }
+
+  .landing .landing-install code {
+    flex: 1;
+    min-width: 0;
+    padding: 0.5rem 2.5rem 0.5rem 1.125rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    mask-image: linear-gradient(to left, transparent 0.5rem, #000 2.5rem);
+  }
+}
+
+@media (max-width: 56.1875rem) {
+  .landing .landing-speed {
+    padding-block: 4rem 3.5rem;
+  }
+
+  .landing-speed-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .landing .landing-features {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 2.5rem;
+  }
+}
+
+@media (max-width: 37.5rem) {
+  .landing {
+    --l-gutter: 1rem;
+  }
+
+  .landing .landing-hero {
+    padding-block: 2.5rem 2rem;
+  }
+
+  .landing-hero > h1 + p {
+    font-size: 1.0625rem;
+  }
+
+  .landing-install {
+    padding-block: 0.375rem;
+    padding-right: 0.375rem;
+  }
+
+  .landing .landing-install code {
+    padding-left: 0.875rem;
+    font-size: 0.875rem;
+  }
+
+  /* Copy and Copied are an icon; a refused copy still needs its words. */
+  .landing-install button {
+    min-width: 2.75rem;
+    height: 2.75rem;
+  }
+
+  .landing-install button:is([data-status='idle'], [data-status='copied']) {
+    position: relative;
+    display: grid;
+    place-items: center;
+    padding: 0;
+  }
+
+  .landing-install :is([data-status='idle'] .lucide-copy, [data-status='copied'] .lucide-check) {
+    display: block;
+  }
+
+  .landing-install :is([data-status='idle'], [data-status='copied']) span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .landing-nav-links a,
+  .landing-footer-links a {
+    padding-block: 0.625rem;
+  }
+
+  .landing-theme-toggle {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+
+  .landing .landing-speed pre {
+    padding: 1rem;
+  }
+
+  .landing .landing-speed pre code {
+    font-size: 0.8125rem;
+  }
+
+  .landing .landing-features {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 2.25rem;
+    padding-bottom: 3.5rem;
+  }
+}

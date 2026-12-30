@@ -1,0 +1,173 @@
+.source-document {
+  width: 100%;
+  min-height: 100%;
+  overflow-x: auto;
+  color: var(--color-text-primary);
+  background: var(--color-surface);
+  cursor: text;
+  font-family: var(--font-mono);
+  font-size: var(--text-source);
+  /* No "calt": Source shows the characters typed, unligatured (decision 0138). */
+  font-feature-settings: "zero" 1, "cv02" 1, "cv08" 1, "ss01" 1;
+  tab-size: 4;
+}
+
+/* Lines start and end a step clear of the page's rounded edge (decision
+   0211); Edit mode pads its content the same, so switching never jumps. */
+.source-document > code {
+  display: block;
+  width: max-content;
+  min-width: 100%;
+  padding-block: var(--source-padding-block);
+  font: inherit;
+  line-height: var(--source-line-height);
+}
+
+/* Keep a sibling pane's repaint out of the retained Source display list.
+   Source already clips through its scroll box. Print keeps fragmentation. */
+@media screen {
+  .source-document {
+    contain: paint;
+  }
+}
+
+.source-document-line {
+  display: flex;
+  height: var(--source-line-height);
+}
+
+.source-document-line.active {
+  background: var(--color-surface-recessed);
+}
+
+.source-document-line-number {
+  position: sticky;
+  left: 0;
+  z-index: var(--z-raised);
+  flex: none;
+  box-sizing: border-box;
+  padding: 0 var(--source-gutter-end) 0 var(--source-gutter-start);
+  color: var(--color-text-muted);
+  background: var(--color-surface);
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  user-select: none;
+}
+
+.source-document-line.active .source-document-line-number {
+  color: var(--color-text-primary);
+  background: var(--color-surface-recessed);
+}
+
+.source-document.selecting-lines,
+.source-document.selecting-lines .source-document-line-number {
+  cursor: pointer;
+  user-select: none;
+}
+
+.source-document-line.selected,
+.source-document-line.selected .source-document-line-number {
+  background: var(--color-accent-subtle);
+}
+
+/* Line ranges keep the accent tint (decision 0109), so their numbers keep the
+   accent ink that holds 4.5:1 on it. */
+.source-document-line.selected .source-document-line-number {
+  color: var(--color-accent-hover);
+  font-weight: 600;
+}
+
+/* The gutter copy keeps a raised surface so it covers the line number. */
+.source-line-copy-button {
+  position: absolute;
+  top: 1px;
+  left: 2px;
+}
+
+.source-document-line-content {
+  min-width: max-content;
+  flex: 1;
+  padding-right: var(--source-line-end);
+  white-space: pre;
+}
+
+/* The active line's blame follows its last character (decision 0139); the
+   row's end space moves after it. */
+.source-document-line.blamed .source-document-line-content {
+  flex: none;
+  padding-right: 0;
+}
+
+.source-line-blame {
+  display: flex;
+  min-width: max-content;
+  flex: 1;
+  padding: 0 var(--source-line-end) 0 var(--space-6);
+  user-select: none;
+}
+
+/* Wrap the text inside its logical row, aligned with the code column. */
+.source-document.wrap-lines > code {
+  width: 100%;
+}
+
+.source-document.wrap-lines .source-document-line {
+  display: grid;
+  min-height: var(--source-line-height);
+  height: auto;
+  grid-template-columns: auto minmax(0, 1fr);
+}
+
+.source-document.wrap-lines .source-document-line-content {
+  min-width: 0;
+  padding-right: var(--source-line-end);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* A wrapped line's blame leaves the flow (decision 0201): LineBlame places it
+   after the last visual line's text, sized to the room before the end space,
+   so a click never adds a row. Under 12ch of room it hides, still anchoring
+   the palette's card; unplaced, it has no room. */
+.source-document.wrap-lines .source-document-line.blamed {
+  position: relative;
+}
+
+.source-document.wrap-lines .source-line-blame {
+  position: absolute;
+  top: var(--blame-y, 0);
+  left: var(--blame-x, 0);
+  box-sizing: border-box;
+  width: var(--blame-room, 0);
+  min-width: 0;
+  padding-right: 0;
+  container-type: inline-size;
+}
+
+@container (width < 12ch) {
+  .source-document.wrap-lines .blame-inline {
+    visibility: hidden;
+  }
+}
+
+/* Ctrl/Cmd over a name: a link to its definition, as in VS Code. */
+.source-document.navigation-linking .source-document-line-content {
+  cursor: pointer;
+}
+
+::highlight(zero-navigation-link) {
+  color: var(--color-accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.source-stack {
+  display: flex;
+  min-height: 100%;
+  flex-direction: column;
+}
+
+.source-stack > .source-document {
+  flex: 1 0 auto;
+}

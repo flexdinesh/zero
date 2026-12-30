@@ -1,0 +1,47 @@
+{
+  "roots": [
+    "/home/user/markdown"
+  ],
+  "sessionKey": "/home/user/markdown",
+  "viewOnly": false,
+  "project": "/home/user/markdown",
+  "projectUnavailable": false,
+  "broad": false,
+  "rootName": "markdown",
+  "repository": "",
+  "identity": "",
+  "projectKind": "folder",
+  "branch": "",
+  "worktrees": 0,
+  "selected": "guides/getting-started.md",
+  "at": "",
+  "content": "<h1>Getting started</h1><p>This page is served by the frontend-only fixture API.</p>",
+  "source": "# Getting started\n\nThis page is served by the frontend-only fixture API.\n",
+  "fileSize": 84,
+  "hasFile": true,
+  "error": "",
+  "documentType": {
+    "id": "markdown",
+    "label": "Markdown",
+    "extensions": [
+      ".md",
+      ".markdown"
+    ],
+    "filenames": [],
+    "language": "markdown",
+    "previewKind": "markdown",
+    "previewLabel": "Preview",
+    "defaultMode": "source",
+    "formattable": false
+  },
+  "binary": false,
+  "tooLarge": false,
+  "previewDisabled": false,
+  "highlightDisabled": false,
+  "searchExcluded": false,
+  "previewError": "",
+  "editable": true,
+  "editBlocked": "",
+  "revision": "203aa74256b1122f6dc8cfdd3900178811712f34a4614dffff71a5324851b77d",
+  "navigationSupported": false
+}

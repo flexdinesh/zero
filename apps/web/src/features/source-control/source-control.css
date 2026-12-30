@@ -1,0 +1,1080 @@
+.source-control-view {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  color: var(--color-text-secondary);
+  font-size: var(--text-list);
+}
+
+/* Three cards in a fixed order (decisions 0040, 0210). Open ones split the
+   height by weight; a closed one is a slim bar with its summary. */
+.scm-panes {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--pane-gap);
+  /* The first card's top lines up with the page's, a toolbar row and its
+     gap below the band (decision 0211). */
+  padding: var(--space-1) calc(var(--space-1) / 2) 0 var(--space-1);
+}
+
+/* The progress sweep shows in that gap and takes no room of its own. */
+.source-control-view > .ui-progress {
+  margin-block: -1px;
+}
+
+/* Phones stack panes at their natural height and the view scrolls. */
+.scm-panes[data-mobile] {
+  gap: var(--space-1);
+  padding: 0 var(--space-1) var(--space-1);
+  overflow: auto;
+}
+
+.scm-pane {
+  display: flex;
+  min-height: 0;
+  flex: 0 0 auto;
+  flex-direction: column;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-pane);
+  background: var(--color-surface);
+  overflow: hidden;
+}
+
+.scm-panes:not([data-mobile]) > .scm-pane[data-open] {
+  flex-basis: 0;
+}
+
+/* The heading's toggle spans the header up to its actions: a click anywhere
+   else on it opens or closes the pane. Hover marks the whole band. */
+.scm-pane-header {
+  display: flex;
+  flex: none;
+  align-items: center;
+}
+
+.scm-pane-header:hover {
+  background: var(--color-hover);
+}
+
+.scm-pane-header .scm-pane-toggle:hover {
+  background: transparent;
+}
+
+.scm-pane-heading {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  margin: 0;
+  font: inherit;
+}
+
+/* An open pane's actions end its header band (decision 0130). */
+.scm-pane-header-actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: calc(var(--space-1) / 2);
+  padding-right: var(--space-2);
+}
+
+.scm-pane-toggle {
+  height: var(--control-md);
+  gap: var(--space-2);
+  padding-right: var(--space-3);
+  color: var(--color-text-primary);
+  font-family: var(--font-chrome);
+  font-size: var(--text-chrome);
+  font-weight: 500;
+}
+
+.scm-pane-title {
+  flex: none;
+}
+
+/* Trailing notes stay muted and normal weight inside the toggle. */
+.scm-pane-note {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  font-weight: 400;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The staged count shows whole or not at all: an empty first item lets the
+   text wrap to a second line, which the height hides. */
+.scm-pane-staged {
+  display: flex;
+  min-width: 0;
+  height: var(--text-xs--line-height);
+  flex: 1;
+  flex-wrap: wrap;
+  overflow: hidden;
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  font-weight: 400;
+  line-height: var(--text-xs--line-height);
+  white-space: nowrap;
+}
+
+.scm-pane-staged::before {
+  width: 1px;
+  height: 100%;
+  content: "";
+}
+
+/* Commits' filter row sits above its body. */
+.scm-pane-actions {
+  display: flex;
+  min-height: var(--control-lg);
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  padding: 0 var(--space-2) var(--space-1);
+}
+
+.scm-pane-body {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+}
+
+/* Each pane owns one scroller (its list or the tree), so every pane's
+   scrollbar sits in the same lane at the sidebar's edge. */
+.scm-panes:not([data-mobile]) .scm-pane-body {
+  overflow: hidden;
+}
+
+/* A sash fills the gap between open cards; hover and focus reveal it. */
+.scm-sash {
+  position: relative;
+  height: var(--pane-gap);
+  flex: none;
+  margin-block: calc(-1 * var(--pane-gap));
+  z-index: var(--z-raised);
+  cursor: row-resize;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.scm-sash::after {
+  position: absolute;
+  inset: calc((100% - 2px) / 2) var(--space-2);
+  border-radius: var(--radius-mark);
+  content: "";
+}
+
+.scm-sash:hover::after,
+.scm-sash:focus-visible::after {
+  background: var(--color-accent);
+}
+
+.scm-sash:focus-visible {
+  outline: 0;
+}
+
+.source-control-range {
+  flex: none;
+}
+
+/* The flat change list: name, muted folder, line stats, status letter. */
+.changes-pane {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+}
+
+.changes-scroll {
+  min-height: 0;
+  flex: 1;
+  overflow: auto;
+  padding-bottom: var(--space-1);
+}
+
+/* A row's checkbox is its sibling, over the row's leading inset: the row is
+   one option or tree item, and the box its own control (decision 0209). */
+.changes-item {
+  --checkbox-hit: var(--row-indent-nested);
+  position: relative;
+}
+
+.changes-stage {
+  position: absolute;
+  inset: 0 auto 0 0;
+  height: auto;
+}
+
+/* Touch widens the box's target and the inset it sits in. */
+.scm-panes[data-mobile] .changes-item {
+  --checkbox-hit: var(--control-touch);
+  --row-indent-nested: var(--control-touch);
+}
+
+.changes-row-depth,
+.changes-row-twist {
+  flex: none;
+}
+
+.changes-row-twist {
+  width: var(--icon-xs);
+}
+
+.changes-row {
+  height: var(--row-list);
+  gap: var(--space-1);
+  white-space: nowrap;
+}
+
+.changes-row .file-icon {
+  width: var(--icon-sm);
+  height: var(--icon-sm);
+  flex: none;
+}
+
+.changes-row-name {
+  min-width: 0;
+  flex: 0 1 auto;
+  overflow: hidden;
+  color: var(--color-text-primary);
+  font-family: var(--font-file);
+  font-feature-settings: var(--font-file-features);
+  font-size: var(--text-file);
+  text-overflow: ellipsis;
+}
+
+.changes-row[data-status="deleted"] .changes-row-name {
+  text-decoration: line-through;
+}
+
+.changes-row-folder {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  text-overflow: ellipsis;
+}
+
+.changes-row-stats {
+  flex: none;
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+/* What changed after it was staged, which a commit leaves out. */
+.changes-row-partial {
+  flex: none;
+  color: var(--color-warning);
+  font-size: var(--text-xs);
+}
+
+.changes-row[data-selected] :is(.changes-row-name, .changes-row-folder, .changes-row-stats) {
+  color: inherit;
+}
+
+/* The composer ends the pane under its list (decision 0209), one filled box
+   in its card: the last commit, a failure, the message, and the button. */
+.commit-composer {
+  --color-text-muted: var(--color-field-ink);
+  display: grid;
+  flex: none;
+  gap: var(--space-2);
+  margin: var(--space-1);
+  padding: var(--space-1) var(--space-2) var(--space-2);
+  border-radius: var(--radius-control);
+  background: var(--color-field-bg);
+}
+
+.commit-done {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-text-secondary);
+  font-size: var(--text-xs);
+}
+
+.commit-done-subject {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.commit-message {
+  min-height: 3.5rem;
+  max-height: 10rem;
+  padding-inline: 0;
+  border-color: transparent;
+  background: transparent;
+  resize: none;
+}
+
+/* The message has no box of its own, so focus rings the composer. */
+.commit-message:focus-visible {
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.commit-composer:has(> .commit-message:focus-visible) {
+  box-shadow: inset 0 0 0 1px var(--color-focus);
+}
+
+.commit-message:read-only {
+  color: var(--color-text-muted);
+}
+
+.commit-message::placeholder {
+  color: var(--color-text-muted);
+  opacity: 1;
+}
+
+.commit-footer {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.commit-hint {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.commit-split {
+  display: inline-flex;
+  flex: none;
+}
+
+/* The menu's button joins the commit button on a hairline of its ink. */
+.commit-split > .ui-button:first-child:not(:last-child) {
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
+}
+
+.commit-split > .commit-menu {
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
+  width: var(--control-md);
+  padding: 0;
+  border-left-color: color-mix(in srgb, var(--color-on-accent) 35%, var(--color-accent));
+}
+
+.commit-blocked {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.commit-command {
+  display: flex;
+  min-width: 0;
+  align-items: flex-start;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-mark);
+  background: var(--color-surface-recessed);
+}
+
+.commit-command code {
+  min-width: 0;
+  flex: 1;
+  color: var(--color-text-primary);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  overflow-wrap: anywhere;
+}
+
+.commit-error-text {
+  min-width: 0;
+  flex: 1;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.commit-failed {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-2) var(--space-2);
+}
+
+.commit-failed-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-weight: 600;
+}
+
+.commit-failed-header > :first-child {
+  flex: 1;
+}
+
+.commit-output {
+  min-width: 0;
+  margin: 0;
+  overflow: auto;
+  color: var(--color-text-primary);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.commit-failed .commit-output {
+  max-height: 8rem;
+}
+
+.commit-output-dialog .commit-output {
+  max-height: 70vh;
+  padding: var(--space-3);
+}
+
+.commit-output-dialog .commit-note {
+  padding: var(--space-2) var(--space-3) 0;
+}
+
+.compare-list,
+.branches-pane {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+}
+
+/* The rows and their Load more row scroll together. */
+.compare-scroll,
+.branches-scroll {
+  min-height: 0;
+  flex: 1;
+  overflow: auto;
+  padding-bottom: var(--space-2);
+}
+
+.compare-rows {
+  --commit-subject-height: 1.125rem;
+  --window-row-height: max(var(--row-list), calc(var(--commit-subject-height) + var(--text-xs--line-height) + 2 * var(--space-1)));
+}
+
+.scm-panes[data-mobile] :is(.changes-scroll, .compare-scroll) {
+  overflow: visible;
+}
+
+:is(.changes-scroll, .compare-scroll):has(> [data-windowed]),
+.scm-panes[data-mobile]:has([data-windowed]) {
+  overflow-anchor: none;
+}
+
+/* Compare rows are ListRows; selected rows take the selection fill. */
+.compare-row {
+  height: var(--row-list);
+  gap: var(--space-1);
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+}
+
+.compare-row[data-selected] {
+  color: var(--color-selected-text);
+}
+
+.compare-row[data-pending]::before {
+  outline: 1px dashed var(--color-accent);
+  outline-offset: -1px;
+}
+
+.compare-row-icon {
+  width: var(--icon-sm);
+  height: var(--icon-sm);
+  flex: none;
+  color: var(--color-text-secondary);
+}
+
+.compare-row-label {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  color: var(--color-text-primary);
+  text-overflow: ellipsis;
+}
+
+.compare-row[data-selected] .compare-row-label {
+  color: inherit;
+}
+
+.compare-row-age {
+  flex: none;
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.compare-row[data-selected] .compare-row-age {
+  color: inherit;
+}
+
+/* Row actions replace the trailing age on hover and keyboard focus. Touch
+   shows them on the focused row. */
+.row-actions {
+  display: none;
+  flex: none;
+  gap: var(--space-1);
+}
+
+.compare-row:is(:hover, :focus-within) .row-actions {
+  display: inline-flex;
+}
+
+.branch-row:is(:hover, :focus-within) .branch-row-ahead {
+  display: none;
+}
+
+/* A commit's diff glyph shows at the row's end on hover and keyboard focus
+   and stays on the selection: it says a click opens the diff. It is not a
+   control; clicks reach the row. Pointer focus (a chevron click) does not
+   show it. */
+.commit-diff-glyph {
+  display: none;
+  width: var(--icon-sm);
+  height: var(--icon-sm);
+  flex: none;
+  color: var(--color-text-secondary);
+  pointer-events: none;
+}
+
+.compare-row-commit[data-selected] .commit-diff-glyph {
+  color: inherit;
+}
+
+.compare-row-commit:is(:hover, :focus-visible, [data-diff-pinned]) .commit-diff-glyph {
+  display: block;
+}
+
+/* A commit's chevron sits where pane titles keep theirs; the subject stays
+   on the other rows' indent. Two lines: subject, then muted details. */
+.compare-row-commit {
+  height: auto;
+  padding-block: var(--space-1);
+}
+
+.commit-row-text {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+}
+
+/* The subject line ends on the branches the commit tips. An 18px line keeps
+   the two-line row at 42px. */
+.commit-row-subject {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: var(--space-1);
+  line-height: var(--commit-subject-height);
+}
+
+.commit-row-meta {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--color-text-muted);
+  font-size: var(--text-metadata);
+  line-height: var(--text-xs--line-height);
+}
+
+.compare-row[data-selected] .commit-row-meta {
+  color: inherit;
+}
+
+/* Meta reads by role: author in secondary ink, age muted, hash in its hue. */
+.commit-row-author {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--color-text-secondary);
+  text-overflow: ellipsis;
+}
+
+.commit-row-age {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.commit-row-hash {
+  flex: none;
+  color: var(--color-commit-hash);
+  font-family: var(--font-mono);
+}
+
+.compare-row-commit .commit-details-toggle {
+  margin-right: calc(-1 * var(--space-1));
+}
+
+/* Details sit under the subject, on its indent. */
+.commit-details {
+  display: grid;
+  justify-items: start;
+  gap: 2px;
+  padding: 0 var(--row-inset-end) var(--space-1) var(--row-indent-nested);
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+}
+
+.commit-details-body {
+  margin: 0;
+  color: var(--color-text-secondary);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.commit-details-line {
+  display: flex;
+  min-width: 0;
+  max-width: 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+  margin: 0;
+}
+
+/* Items wrap whole; one wider than the pane truncates. */
+.commit-details .commit-details-line > * {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.commit-details-icon {
+  width: var(--icon-xs);
+  height: var(--icon-xs);
+  flex: none;
+}
+
+/* A commit's files bleed to the pane's edges so their hover fill matches
+   other rows; names stay on the details' indent. */
+.commit-details-files {
+  display: grid;
+  justify-self: stretch;
+  margin: 0 calc(-1 * var(--row-inset-end)) 0 calc(-1 * var(--row-indent-nested));
+}
+
+/* File rows read as Uncommitted's, not as the details' small lines. */
+.commit-details-file {
+  font-size: var(--text-label);
+}
+
+.commit-details-more .changes-row-folder {
+  color: var(--color-text-secondary);
+}
+
+.commit-details-more:hover .changes-row-folder {
+  color: var(--color-text-primary);
+}
+
+/* Branch names at a commit: mono text in their layer's lane, unboxed
+   (decision 0130). */
+.ref-chip {
+  min-width: 0;
+  max-width: 45%;
+  flex: 0 1 auto;
+  overflow: hidden;
+  color: var(--color-text-secondary);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  line-height: 1rem;
+  text-overflow: ellipsis;
+}
+
+.ref-chip[data-lane] {
+  color: var(--lane);
+}
+
+/* The merge-base hash stays a bordered chip: it sits in the base row's
+   button as a value, not a label. */
+.ref-chip-hash {
+  padding: 0 var(--space-1);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-mark);
+}
+
+.ref-chip-hash,
+.commit-details .commit-compare-hash {
+  color: var(--color-commit-hash);
+}
+
+/* Lanes (decisions 0129, 0130): each stack layer's hue, on its Branches row's
+   icon and its commits' branch names. HEAD's layer is lane 0. */
+[data-lane="0"] {
+  --lane: var(--color-lane-0);
+}
+
+[data-lane="1"] {
+  --lane: var(--color-lane-1);
+}
+
+[data-lane="2"] {
+  --lane: var(--color-lane-2);
+}
+
+[data-lane="3"] {
+  --lane: var(--color-lane-3);
+}
+
+.branch-rows {
+  padding-top: var(--space-1);
+}
+
+.branch-row[data-lane] .branch-row-icon {
+  color: var(--lane);
+}
+
+.branch-row[data-current] .compare-row-label {
+  font-weight: 600;
+}
+
+/* HEAD's tag: muted mono text; the bold name and lane icon already mark the
+   current branch (decision 0130). */
+.branch-row-head {
+  flex: none;
+  color: var(--color-text-muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  line-height: 1rem;
+}
+
+.branch-row-ahead {
+  flex: none;
+  color: var(--color-success);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The base closes the stack and opens the base picker (decision 0129). */
+.branch-row-base .compare-row-label {
+  flex: 0 1 auto;
+  color: var(--color-text-secondary);
+}
+
+.branch-row-base-chevron {
+  width: var(--icon-xs);
+  height: var(--icon-xs);
+  flex: none;
+  color: var(--color-text-muted);
+}
+
+.branch-row-base:hover .branch-row-base-chevron {
+  color: var(--color-text-primary);
+}
+
+.branch-row-base .compare-row-age {
+  margin-left: auto;
+}
+
+.compare-list-hint {
+  padding: var(--space-1) var(--space-3);
+}
+
+.base-picker {
+  display: flex;
+  width: 18rem;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.base-picker-list {
+  max-height: 18rem;
+  overflow: auto;
+}
+
+.base-picker-option {
+  gap: var(--space-2);
+}
+
+.base-picker-check {
+  display: inline-grid;
+  width: var(--icon-sm);
+  flex: none;
+  place-items: center;
+}
+
+.base-picker-check svg {
+  width: var(--icon-sm);
+  height: var(--icon-sm);
+}
+
+.base-picker-name {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.base-picker-detail {
+  flex: none;
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+}
+
+.base-picker-note {
+  padding: var(--space-1) var(--space-2);
+}
+
+.commit-file-status {
+  width: 1rem;
+  flex: none;
+  margin-left: auto;
+  font-size: var(--text-metadata);
+  font-weight: 600;
+  text-align: center;
+}
+
+.changes-row .commit-file-status {
+  margin-left: 0;
+}
+
+.commit-file-status[data-status="modified"] { color: var(--color-warning); }
+
+.commit-file-status:is([data-status="added"], [data-status="untracked"]) { color: var(--color-success); }
+
+.commit-file-status[data-status="deleted"] { color: var(--color-destructive); }
+
+.commit-file-status[data-status="renamed"] { color: var(--color-accent); }
+
+/* Line stats take the status hues: additions success, deletions destructive.
+   A zero count keeps the surrounding muted ink. */
+.diff-stat[data-kind="added"] { color: var(--color-success); }
+
+.diff-stat[data-kind="deleted"] { color: var(--color-destructive); }
+
+.diff-stat[data-zero] { color: inherit; }
+
+.commit-compare-hash {
+  padding: 0 var(--space-1);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-mark);
+  color: var(--color-text-primary);
+  background: var(--color-surface);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  line-height: 1rem;
+}
+
+/* The Commits filter (decisions 0114, 0129) fills the pane's action row:
+   the query field, Branch/All beside it, and the path chip under both. */
+.commit-filter {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+/* Branch/All stretches to the field's height beside it, touch height too. */
+.commit-filter > .source-control-range {
+  height: auto;
+  align-self: stretch;
+}
+
+.commit-filter > .commit-filter-path {
+  grid-column: 1 / -1;
+  justify-self: start;
+}
+
+/* The path chip is a removable token: icon, path, remove. */
+.commit-filter-path {
+  display: flex;
+  min-width: 0;
+  max-width: 100%;
+  align-items: center;
+  align-self: flex-start;
+  gap: var(--space-1);
+  padding-left: var(--space-1);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  color: var(--color-text-primary);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+}
+
+.commit-filter-path .file-icon {
+  width: var(--icon-xs);
+  height: var(--icon-xs);
+  flex: none;
+}
+
+/* On phones the remove action matches the field's trailing actions. */
+@media (max-width: 48rem) {
+  .commit-filter-path {
+    --icon-button-min: var(--control-lg);
+  }
+}
+
+/* Right-to-left flow moves the ellipsis to the start; the inner span keeps
+   the path itself left-to-right, so the file name stays visible. */
+.commit-filter-path-text {
+  min-width: 0;
+  overflow: hidden;
+  direction: rtl;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Load more reads as the list's last row: an action, not a commit. */
+.commit-more-row .compare-row-label {
+  color: var(--color-text-secondary);
+}
+
+.commit-more-row:hover:not([aria-disabled="true"]) .compare-row-label {
+  color: var(--color-text-primary);
+}
+
+.commit-more-error {
+  padding: var(--space-1) var(--space-3);
+}
+
+/* The rail is a card beside the page, as tall (decision 0210). */
+.review-rail {
+  position: relative;
+  display: flex;
+  min-height: 0;
+  flex: none;
+  flex-direction: column;
+}
+
+.review-rail-panel {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-pane);
+  background: var(--color-surface);
+  overflow: clip;
+}
+
+.review-rail-resizer {
+  position: absolute;
+  inset: 0 auto 0 calc(-1 * var(--pane-gap));
+  width: var(--pane-gap);
+  z-index: var(--z-raised);
+  cursor: col-resize;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* The accent line runs down the middle of the gap. */
+.review-rail-resizer::after {
+  position: absolute;
+  inset: 0 calc((100% - 2px) / 2);
+  border-radius: var(--radius-mark);
+  content: "";
+}
+
+.review-rail-resizer:hover::after,
+.review-rail-resizer:focus-visible::after {
+  background: var(--color-accent);
+}
+
+.review-rail-resizer:focus-visible {
+  outline: 0;
+}
+
+.review-rail-header {
+  display: flex;
+  height: var(--row-list);
+  flex: none;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 0 var(--space-2) 0 var(--space-3);
+  color: var(--color-text-secondary);
+  font-family: var(--font-chrome);
+  font-size: var(--text-chrome);
+  font-weight: 500;
+}
+
+/* The rail's header matches a Source Control card's: its title in primary
+   ink, with no band or rule. */
+.review-rail-panel > .review-rail-header {
+  height: auto;
+  min-height: var(--control-lg);
+}
+
+.review-rail-title {
+  margin: 0;
+  color: var(--color-text-primary);
+  font: inherit;
+}
+
+.review-rail-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-left: auto;
+}
+
+/* The path filter sits under the header, on the tree's surface. */
+.review-rail-filter {
+  flex: none;
+  padding: var(--space-2) var(--space-2) var(--space-1);
+}
+
+.review-rail-filter-count {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.review-rail-body {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+}
+
+.review-rail-body .file-tree-host {
+  --trees-bg-override: var(--color-surface);
+  min-height: 0;
+  flex: 1;
+}
+
+.review-sheet[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.review-sheet .review-rail-header {
+  height: var(--row-drawer);
+}
+
+/* Rows grow to 32px on phones (--row-list); header controls keep pace. */
+@media (max-width: 48rem) {
+  .source-control-range {
+    height: var(--control-md);
+  }
+
+  .scm-pane-actions,
+  .scm-pane-header-actions,
+  .row-actions,
+  .compare-row-commit {
+    --icon-button-min: var(--control-md);
+  }
+}

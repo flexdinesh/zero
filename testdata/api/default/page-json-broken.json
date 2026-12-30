@@ -1,0 +1,46 @@
+{
+  "roots": [
+    "/home/user/markdown"
+  ],
+  "sessionKey": "/home/user/markdown",
+  "viewOnly": false,
+  "project": "/home/user/markdown",
+  "projectUnavailable": false,
+  "broad": false,
+  "rootName": "markdown",
+  "repository": "",
+  "identity": "",
+  "projectKind": "folder",
+  "branch": "",
+  "worktrees": 0,
+  "selected": "config/broken.json",
+  "at": "",
+  "content": "",
+  "source": "{\"name\": \"malformed-search-marker\",\n",
+  "fileSize": 36,
+  "hasFile": true,
+  "error": "",
+  "documentType": {
+    "id": "json",
+    "label": "JSON",
+    "extensions": [
+      ".json"
+    ],
+    "filenames": [],
+    "language": "json",
+    "previewKind": "",
+    "previewLabel": "",
+    "defaultMode": "source",
+    "formattable": true
+  },
+  "binary": false,
+  "tooLarge": false,
+  "previewDisabled": false,
+  "highlightDisabled": false,
+  "searchExcluded": false,
+  "previewError": "",
+  "editable": true,
+  "editBlocked": "",
+  "revision": "60fbd33ee92b9e5200127287921d5a2a6123e2e2d12f96a93051e7b00abf0596",
+  "navigationSupported": false
+}

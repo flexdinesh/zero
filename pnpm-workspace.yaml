@@ -1,0 +1,36 @@
+packages:
+  - "apps/web"
+  - "apps/site"
+  - "packages/contracts"
+
+engineStrict: true
+includeWorkspaceRoot: true
+
+# Three-day supply-chain cooling period.
+minimumReleaseAge: 4320
+# Exact-version exemption for the Mermaid renderer; remove after 2026-10-23.
+# Exact-version exemptions for Pierre Highlights (decision 0029); remove after
+# 2026-10-25.
+minimumReleaseAgeExclude:
+  - ondine@0.0.3
+  - "@pierre/diffs@1.6.1"
+  - "@pierre/highlights@0.2.0"
+  - "@pierre/theming@1.0.2"
+
+allowBuilds:
+  es5-ext: false
+  esbuild: true
+  vue-demi: false
+
+# Bounded scroll-anchor geometry reads in Pierre's virtualizer (decision 0154).
+patchedDependencies:
+  '@pierre/diffs@1.6.1': patches/@pierre__diffs@1.6.1.patch
+  '@pierre/trees@1.0.0-beta.6': patches/@pierre__trees@1.0.0-beta.6.patch
+  vocs@2.10.3: patches/vocs@2.10.3.patch
+
+# Vocs's own dependencies hold these below their security fixes (decision
+# 0220). Drop each one once Vocs or its dependencies ask for a fixed version.
+overrides:
+  parse5@7: 8.1.1
+  toml@3: 5.0.1
+  undici@7: 7.30.5

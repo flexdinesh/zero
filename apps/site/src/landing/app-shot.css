@@ -1,0 +1,40 @@
+/* The app screenshot, on the landing and the docs introduction. The app's ground
+   is the landing's, so a firmer edge and a soft shadow lift the window off the
+   page (decision 0216). */
+
+.app-shot {
+  display: block;
+}
+
+/* The docs: room for the shadow above the text that follows. */
+article > .app-shot {
+  margin-bottom: 2rem;
+}
+
+.app-shot[data-theme='dark'],
+:root[data-vocs-theme='dark'] .app-shot[data-theme='light'] {
+  display: none;
+}
+
+:root[data-vocs-theme='dark'] .app-shot[data-theme='dark'] {
+  display: block;
+}
+
+.app-shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid light-dark(#cbcfd7, #4b5362);
+  border-radius: 0.75rem;
+  box-shadow:
+    0 0.125rem 0.25rem light-dark(rgb(15 18 23 / 8%), rgb(0 0 0 / 30%)),
+    0 2rem 4rem -1rem light-dark(rgb(15 18 23 / 32%), rgb(0 0 0 / 65%));
+}
+
+@media (max-width: 600px) {
+  .app-shot img {
+    box-shadow:
+      0 0.125rem 0.25rem light-dark(rgb(15 18 23 / 8%), rgb(0 0 0 / 30%)),
+      0 1rem 2rem -0.5rem light-dark(rgb(15 18 23 / 28%), rgb(0 0 0 / 60%));
+  }
+}

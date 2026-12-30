@@ -1,0 +1,210 @@
+.file-explorer {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.explorer-header {
+  display: flex;
+  height: var(--chrome-height);
+  flex: none;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 0 var(--space-1) 0 var(--space-3);
+  color: var(--color-text-secondary);
+  font-family: var(--font-chrome);
+  font-size: var(--text-chrome);
+  font-weight: 500;
+}
+
+/* A sidebar view's message: empty, loading, and failed states, then their
+   action, one muted column on the views' text inset (decision 0202). */
+.sidebar-message {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  line-height: var(--text-xs--line-height);
+}
+
+.sidebar-message p {
+  margin: 0;
+}
+
+.sidebar-message code {
+  font-family: var(--font-mono);
+}
+
+.explorer-header > span {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Header text actions (project, worktree) match the icon buttons' height and
+   inset focus, so touch layouts do not raise them past the band. */
+.explorer-header .ui-button {
+  height: var(--control-sm);
+}
+
+.explorer-header .ui-button:focus-visible {
+  outline-width: 1px;
+  outline-offset: -1px;
+}
+
+/* Rows run edge to edge (decision 0204): no sideways inset on the host or
+   the list, so hover and selection fill the pane's width; the item padding
+   keeps names where the insets put them. */
+.file-tree-host {
+  --trees-padding-inline-override: 0px;
+  --trees-item-margin-x-override: 0px;
+  --trees-item-padding-x-override: calc(var(--space-3) + var(--space-1) / 2);
+  --trees-bg-override: var(--color-workspace-chrome);
+  --trees-bg-muted-override: var(--color-hover);
+  --trees-fg-override: var(--color-text-primary);
+  --trees-fg-muted-override: var(--color-text-muted);
+  --trees-accent-override: var(--color-accent);
+  --trees-border-color-override: var(--color-border);
+  --trees-border-radius-override: 0px;
+  --trees-font-family-override: var(--font-file);
+  --trees-font-size-override: var(--text-file);
+  --trees-selected-bg-override: var(--color-row-selected);
+  --trees-selected-fg-override: var(--color-selected-text);
+  --trees-focus-ring-color-override: var(--color-focus);
+  --trees-focus-ring-width-override: 1px;
+  --trees-focus-ring-offset-override: -1px;
+  --trees-selected-focused-border-color-override: var(--color-focus);
+  --trees-search-bg-override: var(--color-surface);
+  --trees-scrollbar-thumb-override: var(--color-scrollbar-thumb);
+  --trees-scrollbar-gutter-override: var(--scrollbar-size);
+  --trees-search-fg-override: var(--color-text-primary);
+  --trees-status-modified-override: var(--color-warning);
+  --trees-status-added-override: var(--color-success);
+  --trees-status-untracked-override: var(--color-success);
+  --trees-status-deleted-override: var(--color-destructive);
+  --trees-status-renamed-override: var(--color-accent);
+  /* Pierre's host declares "light dark"; inherit the theme's scheme so the
+     light-dark() tokens above resolve to the chosen theme, not the OS. */
+  color-scheme: inherit;
+  min-height: 0;
+  flex: 1;
+  padding-block: var(--space-1);
+}
+
+/* Overlay scrollbars replace the tree's own for fine pointers (decision 0140). */
+@media (pointer: fine) {
+  .file-tree-host {
+    --trees-scrollbar-gutter-override: 0px;
+  }
+}
+
+.explorer-drawer .file-explorer {
+  height: 100%;
+}
+
+aside .muted {
+  margin: 0 var(--space-2);
+  font-size: var(--text-sm);
+}
+
+.warnings {
+  flex: none;
+  max-height: 30%;
+  overflow: auto;
+  padding: var(--space-3);
+  color: var(--color-text-secondary);
+  font-size: var(--text-xs);
+}
+
+.warnings summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.warnings ul {
+  margin-top: var(--space-2);
+  color: var(--color-warning);
+}
+
+@media (max-width: 48rem) {
+  /* Touch targets fill the 32px header band instead of overflowing it. */
+  .explorer-header {
+    --icon-button-min: var(--chrome-height);
+  }
+
+  .explorer-header .ui-button {
+    height: var(--chrome-height);
+  }
+}
+
+/* Sidebar shelf: query fields under the header, a faint line above the list. */
+.explorer-shelf,
+.search-form {
+  display: grid;
+  flex: none;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-2) var(--space-2);
+  border-bottom: 1px solid var(--color-line);
+}
+
+.explorer-shelf:not(:has(> :not([hidden]))) {
+  display: none;
+}
+
+.filename-filter,
+.file-search {
+  min-width: 0;
+}
+
+/* The filter sees only scanned folders (decision 0206): a quiet note under it. */
+.explorer-unscanned {
+  font-size: var(--text-xs);
+  line-height: var(--text-xs--line-height);
+}
+
+.file-search[hidden],
+.file-tree-host[hidden] {
+  display: none;
+}
+
+.filename-filter-count {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.filename-filter-error {
+  margin: var(--space-1) 0 0;
+  overflow: hidden;
+  font-size: var(--text-xs);
+  line-height: var(--text-xs--line-height);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.filename-filter-error {
+  color: var(--color-destructive);
+}
+
+.file-explorer .explorer-empty {
+  margin: var(--space-2) var(--space-3);
+  font-size: var(--text-label);
+  overflow-wrap: anywhere;
+}
+
+.explorer-empty code {
+  color: var(--color-text-secondary);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+}
+
+.explorer-empty-action {
+  display: flex;
+  width: fit-content;
+  margin-top: var(--space-2);
+}

@@ -1,0 +1,47 @@
+{
+  "roots": [
+    "/home/user/markdown"
+  ],
+  "sessionKey": "/home/user/markdown",
+  "viewOnly": false,
+  "project": "/home/user/markdown",
+  "projectUnavailable": false,
+  "broad": false,
+  "rootName": "markdown",
+  "repository": "",
+  "identity": "",
+  "projectKind": "folder",
+  "branch": "",
+  "worktrees": 0,
+  "selected": "guides/request-flow.mmd",
+  "at": "",
+  "content": "<pre><code class=\"language-mermaid\">flowchart TD\n    Open[Open request-flow.mmd] --&gt; Preview{Preview?}\n    Preview --&gt;|default| Diagram[Themed SVG]\n    Preview --&gt;|Source| Text[Original text]\n</code></pre>\n",
+  "source": "flowchart TD\n    Open[Open request-flow.mmd] --> Preview{Preview?}\n    Preview -->|default| Diagram[Themed SVG]\n    Preview -->|Source| Text[Original text]\n",
+  "fileSize": 156,
+  "hasFile": true,
+  "error": "",
+  "documentType": {
+    "id": "mermaid",
+    "label": "Mermaid",
+    "extensions": [
+      ".mmd",
+      ".mermaid"
+    ],
+    "filenames": [],
+    "language": "text",
+    "previewKind": "markdown",
+    "previewLabel": "Preview",
+    "defaultMode": "preview",
+    "formattable": false
+  },
+  "navigationSupported": false,
+  "binary": false,
+  "tooLarge": false,
+  "previewDisabled": false,
+  "highlightDisabled": false,
+  "searchExcluded": false,
+  "previewError": "",
+  "editable": true,
+  "editBlocked": "",
+  "revision": "2a0eff5027a605126e6449147dcad875ee6b0b1078fec8080b978c853afd028d"
+}

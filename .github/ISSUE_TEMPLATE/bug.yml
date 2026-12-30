@@ -1,0 +1,45 @@
+name: Bug
+description: Something doesn't work
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: Include what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: "1. "
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: The output of `zero --version`.
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: Operating system
+      placeholder: macOS 27 on Apple silicon
+    validations:
+      required: true
+  - type: input
+    id: app
+    attributes:
+      label: Desktop app or browser
+      description: For a browser, say which one.
+    validations:
+      required: true
+  - type: textarea
+    id: report
+    attributes:
+      label: Problem report
+      description: Choose Report a Problem in the Help menu or the command palette, then Copy. Read it before you paste it here.
+      render: markdown

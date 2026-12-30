@@ -1,0 +1,183 @@
+name: Build release assets
+
+on:
+  workflow_call:
+    inputs:
+      ref:
+        description: Full commit SHA to build
+        required: true
+        type: string
+      version:
+        description: Stable version without its leading v
+        required: true
+        type: string
+      retention-days:
+        required: false
+        type: number
+        default: 30
+
+permissions:
+  contents: read
+
+env:
+  ZERO_RELEASE_VERSION: ${{ inputs.version }}
+  ZERO_RELEASE_OUT: ${{ github.workspace }}/release-dist
+
+jobs:
+  assets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7 # v5.8.0
+        with:
+          version: 2026.10.18
+
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: |
+            ~/.local/share/pnpm/store
+            ~/go/pkg/mod
+            ~/.cache/go-build
+          key: ${{ runner.os }}-dependencies-${{ hashFiles('mise.lock', 'pnpm-lock.yaml', 'apps/zero/go.sum', 'apps/desktop/go.sum') }}
+          restore-keys: ${{ runner.os }}-dependencies-
+
+      - name: Build all Linux and macOS archives
+        run: mise run release
+
+      - name: Verify archives, checksums and native Linux executables
+        run: mise run release:verify
+
+      - name: Build the Linux development packages
+        env:
+          ZERO_DIST_VERSION: 0.0.0-dev.smoke
+          ZERO_DIST_OUT: ${{ github.workspace }}/.dev/release-smoke-dev
+        run: mise run dist
+
+      - name: Install, update and uninstall both channels together
+        run: |
+          export ZERO_SMOKE_MISE
+          ZERO_SMOKE_MISE=$(realpath "$(command -v mise)")
+          docker compose -f scripts/release/compose.yaml run --rm --build smoke \
+            "$ZERO_RELEASE_VERSION" /src/release-dist /src/.dev/release-smoke-dev
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: assets
+          path: release-dist/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: ${{ inputs.retention-days }}
+
+  macos:
+    needs: assets
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+
+      - uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7 # v5.8.0
+        with:
+          version: 2026.10.18
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: assets
+          path: release-dist
+
+      - name: Sign the staged bundle and verify native packaged executables
+        run: mise run release:verify
+
+      - name: Install and check a rejected upgrade
+        run: bash scripts/release/macos-install-smoke.sh
+
+  # The container image (decision 0125): the archives' linux binaries on
+  # distroless, built for both architectures as one OCI archive. Its Dockerfile
+  # only copies, so no emulation is needed.
+  image:
+    needs: assets
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref }}
+
+      - name: Download CLI archives
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: assets
+          path: release-dist
+
+      - name: Extract linux binaries
+        shell: bash
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+
+          for arch in amd64 arm64; do
+            mkdir -p "image-context/linux/${arch}"
+            tar -C "image-context/linux/${arch}" --strip-components=1 \
+              -xzf "release-dist/zero_${VERSION}_linux_${arch}.tar.gz" \
+              "zero_${VERSION}_linux_${arch}/zero" \
+              "zero_${VERSION}_linux_${arch}/LICENSE" \
+              "zero_${VERSION}_linux_${arch}/THIRD_PARTY_NOTICES.txt"
+          done
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
+
+      - name: Build amd64 image for the smoke test
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
+        with:
+          context: image-context
+          file: apps/zero/Dockerfile
+          platforms: linux/amd64
+          tags: zero:smoke
+          load: true
+          provenance: false
+
+      # The README recipe: the default command serves the mounted directory.
+      - name: Smoke test image
+        shell: bash
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+
+          docker run --rm zero:smoke --version | grep -F "zero ${VERSION} $(git rev-parse --short=12 HEAD) "
+          dir="$(mktemp -d)"
+          docker run -d --name zero-smoke -p 127.0.0.1:7999:7971 -v "$dir:$dir" -w "$dir" --user "$(id -u):$(id -g)" zero:smoke
+          trap 'docker logs zero-smoke; docker rm -f zero-smoke' EXIT
+          for _ in $(seq 50); do curl -fsS -o /dev/null http://127.0.0.1:7999/ && break; sleep 0.2; done
+          curl -fsS http://127.0.0.1:7999/ -o "$dir/index.html"
+          grep -Fq '<div id="root"' "$dir/index.html"
+
+      - name: Build multi-arch image
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
+        with:
+          context: image-context
+          file: apps/zero/Dockerfile
+          platforms: linux/amd64,linux/arm64
+          labels: |
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+            org.opencontainers.image.version=${{ inputs.version }}
+            org.opencontainers.image.revision=${{ inputs.ref }}
+          provenance: false
+          outputs: type=oci,dest=image/zero.tar
+
+      # Keep the OCI archive separate from the downloadable release assets.
+      - name: Upload image
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: image
+          path: image/zero.tar
+          if-no-files-found: error
+          retention-days: ${{ inputs.retention-days }}

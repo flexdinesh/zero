@@ -1,0 +1,107 @@
+---
+showAskAi: false
+---
+
+import { GuideDemo } from '../../docs/GuideDemo'
+
+# Quick start
+
+<GuideDemo name="getting-started" />
+
+Install Zero on macOS or Linux and open your first folder.
+
+## Install
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/flexdinesh/zero/main/scripts/install.sh | sh
+```
+
+This installs the CLI and the [desktop app](#desktop-app) without sudo. If your
+shell can't find `zero`, follow the installer's `PATH` instructions.
+
+For a [remote host](/docs/remote), or to use a browser alone, install just the CLI.
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/flexdinesh/zero/main/scripts/install.sh | sh -s -- --cli-only
+```
+
+## Open a folder
+
+```sh
+zero .           # Open this folder in the desktop app
+zero browser .   # Use a browser instead
+```
+
+Press **Cmd/Ctrl+P** to find a file, **Cmd/Ctrl+Shift+G** to review changes, and
+**Cmd/Ctrl+O** to switch projects. Without the desktop app, `zero .` opens a browser.
+
+## Connect your agent
+
+Comment on a line, then choose **Feedback › Copy Prompt** and paste it into your
+agent. That's all it needs. To give it Zero's tools for good, see
+[Connect your agent](/docs/agents).
+
+## Update
+
+Quit the app, then update.
+
+```sh
+zero update --check     # Is there a newer release?
+zero update             # Update the CLI and the app
+```
+
+Zero checks daily in the background. Set `ZERO_NO_UPDATE_CHECK=1` to stop it.
+
+## Uninstall
+
+Quit the app and stop the daemon first.
+
+```sh
+zero daemon stop
+curl -fsSL https://raw.githubusercontent.com/flexdinesh/zero/main/scripts/uninstall.sh |
+  sh
+```
+
+The script removes only the unchanged files it installed. Your data stays. To
+remove that too, delete these.
+
+| Data | macOS | Linux |
+| --- | --- | --- |
+| Folders and connections | `~/Library/Application Support/zero` | `~/.config/zero` |
+| Feedback | `~/Library/Application Support/zero/feedback` | `~/.local/state/zero` |
+| Walkthroughs | `~/Library/Caches/zero` | `~/.cache/zero` |
+| Tabs and settings | `~/Library/WebKit/io.github.flexdinesh.zero.desktop` | `~/.local/share/zero-app` |
+| Logs | `~/Library/Logs/zero` | `~/.local/state/zero` |
+
+## Install details
+
+### Desktop app
+
+**Linux** needs GTK 3 and WebKitGTK 4.1. On Debian or Ubuntu:
+
+```sh
+sudo apt install libwebkit2gtk-4.1-0
+```
+
+**macOS** gets `Zero.app` in `/Applications` or `~/Applications`. The app isn't
+notarized yet, so the installer verifies the download and signs it on your Mac.
+
+### Command name collisions
+
+If `zero` is taken, the installer offers `zero-cli`. To choose a name yourself:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/flexdinesh/zero/main/scripts/install.sh | sh -s -- --name my-zero
+```
+
+Use that name wherever these docs say `zero`. Updates and uninstall remember it.
+The installer can't see shell aliases or functions, so check those yourself.
+
+### Other ways to install
+
+- Unpack a [release archive](https://github.com/flexdinesh/zero/releases) into an
+  empty folder. The installer and `zero update` leave such copies alone. To check that
+  Zero's own release workflow built it, run
+  `gh attestation verify <archive> --repo flexdinesh/zero`.
+- Run [Zero Dev](https://github.com/flexdinesh/zero/blob/main/docs/development.md#install-a-branch-or-commit)
+  beside Zero to try a branch or commit.

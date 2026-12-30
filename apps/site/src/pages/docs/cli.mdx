@@ -1,0 +1,117 @@
+---
+showAskAi: false
+---
+
+# Commands
+
+`zero --help` and `zero <command> --help` list every option. If you installed under
+[another name](/docs/getting-started#command-name-collisions), use it in place of `zero`.
+
+## Open
+
+```sh
+zero                              # The desktop app, with your folders
+zero ~/code                       # A folder and its repositories
+zero --path ~/work --path ~/oss   # Several folders
+zero --repo github.com/owner/app  # A repository already open in Zero
+zero browser .                    # In a browser
+```
+
+| Option | Effect |
+| --- | --- |
+| `--read-only` | Block edits, staging, and commits |
+| `--no-open` | Print the link instead of opening it |
+| `--port N`, `--host IP` | Serve to a browser on this port or address. `0` picks a free port. An address other than loopback is [view only](/docs/security#who-can-reach-it). |
+| `--scan-depth N` | How deep to look for repositories (default 10) |
+| `--depth N` | How deep to scan a project's files (default: no limit) |
+
+Browser mode uses the first free port from 7971 to 7980. Prefix a folder named like a
+command with `./`, as in `zero ./browser`. Over SSH, `zero` opens no port and prints how
+to [work remotely](/docs/remote).
+
+## Measure
+
+```sh
+zero bench .              # How fast this folder opens, and the server's memory
+zero bench . --runs 30    # More launches. The default is 10.
+zero bench . --json
+```
+
+It launches a fresh server each time, reads the page, the file tree, and the uncommitted
+changes, then stops it. Nothing opens, and running servers are left alone.
+
+## Remote and containers
+
+| Command | Does |
+| --- | --- |
+| `zero <path> --remote` | Serve to other machines and print the connect command |
+| `zero <path> --tailscale` | Serve to your tailnet |
+| `zero connect <string>` | Open that machine in the desktop app. `-` reads the string from standard input. |
+| `zero remote status`, `stop`, `rotate` | Check it, stop it, or replace its password |
+| `zero attach docker://<container>[/path]` | Open files in a running container |
+
+With `--remote`, `--web` adds a browser link, `--no-copy` keeps the string out of your
+clipboard, `--foreground` serves until stopped, and `--host` and `--port` pick the address.
+
+## Feedback
+
+These need no running server. An omitted ID means the current branch.
+
+| Command | Does |
+| --- | --- |
+| `zero feedback show [id]` | Print threads waiting on the agent. `--all` prints every thread. |
+| `zero feedback reply <id> <thread> -m TEXT` | Reply. Add `--resolve`, `--wontfix`, or `--reopen`. |
+| `zero feedback comment [id] --path P --lines 12-20 -m TEXT` | Start a thread on working lines |
+| `zero feedback wait [id]` | Wait for comments. `--timeout 9m`, `--quiet 10s`. |
+| `zero feedback list` | List the repository's feedback by branch |
+| `zero feedback attachment <id> <attachment>` | Print a screenshot's path. `-o FILE` copies it, `--crop` trims it. |
+
+`--project DIR` picks another project, `--json` prints JSON, and `-m -` reads standard
+input. `reply --attach after.png` adds one PNG up to 8 MiB.
+
+## Walkthroughs
+
+| Command | Does |
+| --- | --- |
+| `zero walkthrough schema` | Print the draft's JSON Schema |
+| `zero walkthrough publish <file>` | Check and save a draft. `-` reads standard input. |
+| `zero walkthrough list` | List the project's walkthroughs |
+| `zero walkthrough delete <id>` | Delete one |
+
+`publish --json` prints the links. A draft with `"open": true` opens when it's published,
+unless you add `--no-open`.
+
+## MCP
+
+```sh
+zero mcp config [--agent claude|codex|cursor] [--container NAME]
+zero mcp [--project DIR]
+```
+
+See [Connect your agent](/docs/agents#use-mcp).
+
+## Daemon
+
+The desktop app runs one daemon per user. It remembers your folders and stops after 30
+idle minutes.
+
+```sh
+zero daemon status
+zero daemon stop
+```
+
+## Licenses
+
+```sh
+zero licenses             # Zero's license, then those of the software it contains
+```
+
+Every package also holds both as `LICENSE` and `THIRD_PARTY_NOTICES.txt`.
+
+## Environment
+
+| Variable | Effect |
+| --- | --- |
+| `ZERO_NO_UPDATE_CHECK=1` | Turn off the daily update check |
+| `ZERO_LOG=debug` | Log every request. Set it before the daemon starts. |
+| `ZERO_EXPERIMENTAL=1` | Turn on experimental features. `0` keeps them off. |

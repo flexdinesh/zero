@@ -1,0 +1,46 @@
+{
+  "roots": [
+    "/home/user/markdown"
+  ],
+  "sessionKey": "/home/user/markdown",
+  "viewOnly": false,
+  "project": "/home/user/markdown",
+  "projectUnavailable": false,
+  "broad": false,
+  "rootName": "markdown",
+  "repository": "",
+  "identity": "",
+  "projectKind": "folder",
+  "branch": "",
+  "worktrees": 0,
+  "selected": "code/styles.css",
+  "at": "",
+  "content": "",
+  "source": "/* css-search-token */:root{--accent:#3366ff}.card{margin:0 auto;padding:1rem;&:hover{color:var(--accent)}}@media (min-width:600px){.card{max-width:40rem}}\n",
+  "fileSize": 156,
+  "hasFile": true,
+  "error": "",
+  "documentType": {
+    "id": "css",
+    "label": "CSS",
+    "extensions": [
+      ".css"
+    ],
+    "filenames": [],
+    "language": "css",
+    "previewKind": "",
+    "previewLabel": "",
+    "defaultMode": "source",
+    "formattable": true
+  },
+  "navigationSupported": true,
+  "binary": false,
+  "tooLarge": false,
+  "previewDisabled": false,
+  "highlightDisabled": false,
+  "searchExcluded": false,
+  "previewError": "",
+  "editable": true,
+  "editBlocked": "",
+  "revision": "fe740b588bed24b39de24d107929960bea6257fddd17fa515fefbb0e10bd2256"
+}

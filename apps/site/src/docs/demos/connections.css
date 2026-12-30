@@ -1,0 +1,72 @@
+.cx .ss-window {
+  position: absolute;
+  transition: height 400ms ease, opacity 280ms ease, transform 420ms cubic-bezier(.18,.76,.25,1);
+}
+.cx .cx-shell {
+  left: 26px;
+  top: 26px;
+  width: 540px;
+  height: 202px;
+}
+.cx .ss-term {
+  font-size: 14px;
+  color: #c1c9d6;
+  --ss-term-path: #99baff;
+}
+.cx .ss-term > div { white-space: pre-wrap; overflow-wrap: anywhere; }
+.cx .cx-white { color: #f1f1f3; }
+.cx .cx-front, .cx .cx-editor, .cx .cx-agent {
+  top: 196px;
+  left: 174px;
+  width: 516px;
+  box-shadow: var(--ss-shadow-satellite);
+}
+.cx .cx-front { height: 110px; }
+.cx .cx-editor {
+  top: 156px;
+  left: 238px;
+  width: 430px;
+  height: 162px;
+  font-size: 14px;
+  line-height: 1.65;
+}
+.cx .cx-editor .cx-config { padding: 12px 18px; }
+.cx .cx-editor .cx-config span { color: var(--l-add-mark); }
+.cx .cx-agent { top: 100px; left: 110px; height: 190px; }
+.cx .cx-final {
+  left: 206px;
+  top: 94px;
+  width: 560px;
+  height: 320px;
+}
+.cx .cx-out { transition: opacity 220ms ease; }
+.cx [data-show="false"] { opacity: 0; }
+.cx .ss-window[data-show="false"] { transform: translateY(28px); }
+.cx .cx-files, .cx .cx-readme {
+  display: flex;
+  flex-direction: column;
+  font: 13px/1.5 var(--l-ui);
+  color: var(--l-text-2);
+}
+.cx .cx-files { width: 144px; padding: 12px 14px; gap: 8px; }
+.cx .cx-files span, .cx .cx-readme span { display: flex; align-items: center; gap: 6px; }
+.cx .cx-files svg, .cx .cx-readme svg { width: 14px; height: 14px; }
+.cx .cx-files span:last-child { color: var(--l-accent); }
+.cx .cx-readme { padding: 16px 20px; gap: 8px; }
+.cx .cx-readme span { color: var(--l-accent); font-weight: 550; }
+.cx .cx-readme strong { color: var(--l-text); font-size: 22px; }
+.cx .cx-readme b { margin-top: 6px; font-size: 16px; }
+.cx [data-layout="compact"] .cx-shell { left: 12px; top: 12px; width: 332px; height: 170px; }
+.cx [data-layout="compact"] .ss-term { font-size: 12px; }
+.cx [data-layout="compact"] .cx-front,
+.cx [data-layout="compact"] .cx-editor,
+.cx [data-layout="compact"] .cx-agent { left: 22px; width: 324px; }
+.cx [data-layout="compact"] .cx-front { top: 172px; height: 100px; }
+.cx [data-layout="compact"] .cx-final { left: 24px; top: 80px; width: 370px; }
+.cx [data-layout="compact"] .cx-editor { top: 138px; height: 142px; font-size: 12px; }
+.cx [data-layout="compact"] .cx-agent { top: 92px; height: 166px; }
+
+.cx .cx-shell[data-connected] .cx-out { opacity: 0; }
+.cx .ss-stage .cx-shell[data-connected] { height: 100px; }
+.cx .cx-out[data-copied] .cx-config { width: max-content; color: var(--l-on-accent); background: var(--l-accent); }
+.cx .cx-final .zs-side { width: 146px; }

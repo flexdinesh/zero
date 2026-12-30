@@ -1,0 +1,22 @@
+{
+  "name": "Zero",
+  "slug": "zero-app",
+  "identifier": "io.github.flexdinesh.zero.desktop",
+  "version": "0.0.0",
+  "copyright": "© 2026 Dinesh Pandiyan",
+  "out": "build",
+  "urlSchemes": [
+    "zero"
+  ],
+  "macos": {
+    "icon": "resources/icon.icns",
+    "signingIdentity": "-"
+  },
+  "linux": {
+    "comment": "Browse local files with Zero",
+    "categories": [
+      "Development"
+    ],
+    "webview": true
+  }
+}

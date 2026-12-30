@@ -1,0 +1,98 @@
+.buffer-tabs {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  gap: 2px;
+  padding-block: var(--tab-inset);
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+}
+
+.buffer-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+/* A tab is never wider than its strip, so the active one's close action
+   stays whole beside a fuller toolbar on phones. */
+.buffer-tab {
+  position: relative;
+  display: flex;
+  max-width: min(12.5rem, 100%);
+  flex: none;
+  align-items: center;
+  border-radius: var(--radius-control);
+  color: var(--color-text-secondary);
+}
+
+.buffer-tab:not(.active):hover {
+  color: var(--color-text-primary);
+  background: var(--color-hover);
+}
+
+/* The open tab is a filled pill (decision 0210); focus keeps its own outline. */
+.buffer-tab.active {
+  color: var(--color-text-primary);
+  background: var(--color-active);
+}
+
+/* The tab owns hover; the target and close action only lay out inside it. */
+.buffer-tab-target {
+  min-width: 0;
+  height: 100%;
+  flex: 0 1 auto;
+  border-radius: inherit;
+  gap: var(--space-1);
+  padding: 0 var(--space-1) 0 var(--space-2);
+  color: inherit;
+  font-family: var(--font-chrome);
+  font-size: var(--text-tab);
+}
+
+.buffer-tab-target:focus-visible {
+  outline-offset: -1px;
+}
+
+.buffer-tab-target > svg {
+  width: var(--icon-xs);
+  height: var(--icon-xs);
+  color: var(--color-text-secondary);
+}
+
+.buffer-tab-target > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The preview tab (decision 0113) is italic, as VS Code's preview editors
+   are, until a double-click or Keep Open pins it. */
+.buffer-tab-target[data-preview] > span {
+  font-style: italic;
+}
+
+.buffer-tab-close {
+  margin-right: var(--space-1);
+}
+
+/* Reserve the close action's space so revealing it never shifts the label.
+   Devices without a precise, hovering pointer keep every close action visible. */
+@media (hover: hover) and (pointer: fine) {
+  .buffer-tab:not(.active, :hover, :focus-within) .buffer-tab-close {
+    opacity: 0;
+  }
+}
+
+/* Back and Forward lead the strip as Zed's pane does (decision 0131): bar
+   squares on the ground. Phones keep the room for tabs; the OS and browser
+   have their own back. */
+.history-buttons {
+  display: flex;
+  flex: none;
+}
+
+@media (max-width: 48rem) {
+  .history-buttons {
+    display: none;
+  }
+}

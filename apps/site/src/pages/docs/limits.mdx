@@ -1,0 +1,69 @@
+---
+showAskAi: false
+---
+
+# Limits
+
+Zero caps its work so a large file or a huge folder can't slow it down.
+
+## Files
+
+| Size or kind | What happens |
+| --- | --- |
+| Over 4 MiB | Plain text, with no highlighting, Format, Preview, editing, or navigation |
+| Over 8 MiB | Also skipped by content search |
+| Over 32 MiB | Not shown |
+| Binary | A notice, unless it's an image. Images show up to 32 MiB. |
+
+A file counts as binary if its first 8,000 bytes contain a NUL. Editing also needs UTF-8
+text with consistent line endings.
+
+## Folders
+
+| Limit | Value |
+| --- | --- |
+| Entries scanned at first | About 50,000. **Scan all** lifts it. |
+| Repository search depth | 10 folders. Change it with `--scan-depth`. |
+| Never listed | `.git`, `node_modules`, `vendor`, and symlinks |
+| Git-ignored folders | Listed, scanned when opened, never searched |
+| Home, `/`, and system folders | Searched one level deep and forgotten when the daemon stops |
+
+Source Control isn't affected. It always covers the whole checkout.
+
+## Live updates
+
+| Limit | Value |
+| --- | --- |
+| Projects followed at once | 8 |
+| Folders watched per project | 4,096, or 8,192 entries on macOS. Beyond that Zero polls. |
+
+## Kept data
+
+| Data | Kept |
+| --- | --- |
+| Feedback | 200 most recently updated branches per repository |
+| Walkthroughs | 100 most recently updated |
+| Blame | 50,000 commits back, stopping at renames |
+
+## Speed
+
+These are the figures on the [home page](/): `zero bench` on an Apple M5 running macOS 27,
+the median of 10 launches.
+
+| Measure | Zero, 1,687 files | Go, 15,725 files |
+| --- | --- | --- |
+| Launch to first response | 6.0 ms | 6.0 ms |
+| File tree | 12 ms | 202 ms |
+| Uncommitted changes | 15 ms | 251 ms |
+| Server memory | 27 MB | 44 MB |
+
+Starting takes the same time for any repository because Zero reads no files until the page asks.
+Listing the files and comparing them with git takes longer the more there are. The files are
+the ones Zero lists, which leaves out `vendor` and `node_modules`.
+
+Each launch is a fresh server, timed over HTTP: the page, then the file tree, then the
+uncommitted changes. Memory is that process alone, read after all three. The desktop app's web
+view uses more, and its window takes longer to appear.
+
+The CLI is a 9 MB download, and the desktop app is 14 to 16 MB. To measure your own repository,
+run [`zero bench .`](/docs/cli#measure).

@@ -1,0 +1,49 @@
+{
+  "path": "config/zero.toml",
+  "status": "deleted",
+  "documentType": {
+    "id": "toml",
+    "label": "TOML",
+    "extensions": [
+      ".toml"
+    ],
+    "filenames": [],
+    "language": "toml",
+    "previewKind": "",
+    "previewLabel": "",
+    "defaultMode": "source",
+    "formattable": false
+  },
+  "original": {
+    "content": "# Sample TOML highlighted as source.\n[server]\nhost = \"localhost\"\nport = 7971\n\n[scan]\ndepth = 5\nexclude = [\"node_modules\", \"vendor\"]\n",
+    "size": 132,
+    "binary": false,
+    "tooLarge": false
+  },
+  "modified": null,
+  "lineDiff": {
+    "ignoreWhitespace": false,
+    "additions": 0,
+    "deletions": 8,
+    "hunks": [
+      {
+        "oldStart": 1,
+        "oldCount": 8,
+        "newStart": 1,
+        "newCount": 0,
+        "additions": 0,
+        "deletions": 8,
+        "blocks": [
+          {
+            "kind": "change",
+            "oldStart": 1,
+            "oldCount": 8,
+            "newStart": 1,
+            "newCount": 0
+          }
+        ]
+      }
+    ],
+    "gaps": []
+  }
+}

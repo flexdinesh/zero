@@ -1,0 +1,53 @@
+{
+  "roots": [
+    "/home/user/markdown"
+  ],
+  "sessionKey": "/home/user/markdown",
+  "viewOnly": false,
+  "project": "/home/user/markdown",
+  "projectUnavailable": false,
+  "broad": false,
+  "rootName": "markdown",
+  "repository": "",
+  "identity": "",
+  "projectKind": "folder",
+  "branch": "",
+  "worktrees": 0,
+  "selected": "assets/preview.png",
+  "at": "",
+  "content": "",
+  "source": "",
+  "fileSize": 23889,
+  "hasFile": true,
+  "error": "",
+  "documentType": {
+    "id": "image",
+    "label": "Image",
+    "extensions": [
+      ".png",
+      ".jpg",
+      ".jpeg",
+      ".gif",
+      ".webp",
+      ".avif",
+      ".ico",
+      ".bmp"
+    ],
+    "filenames": [],
+    "language": "",
+    "previewKind": "image",
+    "previewLabel": "Preview",
+    "defaultMode": "preview",
+    "formattable": false
+  },
+  "binary": true,
+  "tooLarge": false,
+  "previewDisabled": false,
+  "highlightDisabled": true,
+  "searchExcluded": true,
+  "previewError": "",
+  "editable": false,
+  "editBlocked": "binary",
+  "revision": "",
+  "navigationSupported": false
+}

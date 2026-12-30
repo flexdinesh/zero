@@ -1,0 +1,361 @@
+{
+  "id": "fb-3k2q8m",
+  "project": "/home/user/markdown",
+  "branch": "feature/greeting",
+  "threads": [
+    {
+      "number": 1,
+      "status": "open",
+      "awaiting": "agent",
+      "anchor": {
+        "path": "code/main.go",
+        "side": "new",
+        "lines": [
+          7,
+          7
+        ],
+        "text": [
+          "\tfmt.Println(\"hello from zero\") // go-search-token"
+        ],
+        "before": [
+          "",
+          "func main() {"
+        ],
+        "after": [
+          "}"
+        ],
+        "blob": "9f3b5c1d2e4a6b7c8d9e0f1a2b3c4d5e6f708192",
+        "compare": {
+          "kind": "working",
+          "uncommitted": false
+        },
+        "language": "go"
+      },
+      "location": {
+        "state": "anchored",
+        "path": "code/main.go",
+        "side": "new",
+        "lines": [
+          7,
+          7
+        ]
+      },
+      "messages": [
+        {
+          "number": 1,
+          "author": "user",
+          "body": "Keep the greeting in a constant so the CLI and tests share it.",
+          "bodyHTML": "<p>Keep the greeting in a constant so the CLI and tests share it.</p>\n",
+          "createdAt": "2026-11-10T09:12:00Z"
+        }
+      ],
+      "createdAt": "2026-11-10T09:12:00Z",
+      "updatedAt": "2026-11-10T09:12:00Z"
+    },
+    {
+      "number": 5,
+      "status": "open",
+      "awaiting": "agent",
+      "visual": {
+        "attachment": {
+          "id": "at-7hq2mx4kpa",
+          "mediaType": "image/png",
+          "width": 612,
+          "height": 288,
+          "bytes": 48213,
+          "sha256": "5b0e7d3c9a1f2e4d6c8b0a9f7e5d3c1b2a4f6e8d0c9b7a5f3e1d2c4b6a8f0e9d"
+        },
+        "rect": {
+          "x": 96,
+          "y": 96,
+          "width": 420,
+          "height": 96
+        },
+        "page": {
+          "url": "http://localhost:5173/settings?tab=billing&session=REDACTED#plan",
+          "title": "Settings · Acme",
+          "viewport": {
+            "width": 1440,
+            "height": 900,
+            "deviceScaleFactor": 2
+          },
+          "scroll": {
+            "x": 0,
+            "y": 1320
+          },
+          "clip": {
+            "x": 1114,
+            "y": 544,
+            "width": 612,
+            "height": 288
+          },
+          "localhost": "viewer",
+          "colorScheme": "dark"
+        },
+        "element": {
+          "selector": "main form > button[data-testid=\"save\"]",
+          "tag": "button",
+          "role": "button",
+          "name": "Save changes",
+          "text": "Save changes",
+          "box": {
+            "x": 96,
+            "y": 96,
+            "width": 420,
+            "height": 96
+          },
+          "path": "main › form.settings › div.actions › button.btn.btn-primary",
+          "classes": "btn btn-primary",
+          "attributes": [
+            {
+              "name": "type",
+              "value": "submit"
+            },
+            {
+              "name": "data-testid",
+              "value": "save"
+            }
+          ],
+          "styles": [
+            {
+              "name": "color",
+              "value": "rgb(255, 255, 255)"
+            },
+            {
+              "name": "background-color",
+              "value": "rgb(50, 93, 200)"
+            },
+            {
+              "name": "font-size",
+              "value": "14px"
+            },
+            {
+              "name": "padding",
+              "value": "8px 16px"
+            }
+          ],
+          "component": "SettingsForm › Card › Button",
+          "source": "src/settings/SettingsForm.tsx:42",
+          "nearby": "Cancel"
+        },
+        "head": "4e1d8c2b7a9f0e3d5c6b1a2f8e7d9c0b3a4f5e6d",
+        "available": true
+      },
+      "messages": [
+        {
+          "number": 1,
+          "author": "user",
+          "body": "Save overlaps the card edge at 1440 px. Keep it inside the card padding.",
+          "bodyHTML": "<p>Save overlaps the card edge at 1440 px. Keep it inside the card padding.</p>\n",
+          "createdAt": "2026-11-12T14:02:00Z"
+        }
+      ],
+      "createdAt": "2026-11-12T14:02:00Z",
+      "updatedAt": "2026-11-12T14:02:00Z"
+    },
+    {
+      "number": 6,
+      "status": "resolved",
+      "awaiting": "user",
+      "visual": {
+        "attachment": {
+          "id": "at-q3v6ne2wjd",
+          "mediaType": "image/png",
+          "width": 1280,
+          "height": 720,
+          "bytes": 211904,
+          "sha256": "c1a9e7f5d3b1a0f8e6d4c2b0a9f7e5d3c1b0a8f6e4d2c0b9a7f5e3d1c0b8a6f4"
+        },
+        "rect": {
+          "x": 300,
+          "y": 200,
+          "width": 240,
+          "height": 60
+        },
+        "head": "4e1d8c2b7a9f0e3d5c6b1a2f8e7d9c0b3a4f5e6d",
+        "available": false
+      },
+      "messages": [
+        {
+          "number": 1,
+          "author": "user",
+          "body": "This empty state has no call to action.",
+          "bodyHTML": "<p>This empty state has no call to action.</p>\n",
+          "createdAt": "2026-11-18T10:00:00Z"
+        },
+        {
+          "number": 2,
+          "author": "agent",
+          "name": "claude",
+          "body": "Added a \"New project\" button to the empty state.",
+          "bodyHTML": "<p>Added a &quot;New project&quot; button to the empty state.</p>\n",
+          "status": "resolved",
+          "image": {
+            "attachment": {
+              "id": "at-w6h4t9b2nf",
+              "mediaType": "image/png",
+              "width": 480,
+              "height": 160,
+              "bytes": 18950,
+              "sha256": "9d2f4b6a8c0e1d3f5a7b9c1e3d5f7a9b0c2e4d6f8a1b3c5e7d9f0a2c4e6b8d1f"
+            },
+            "available": false
+          },
+          "createdAt": "2026-11-18T10:20:00Z"
+        }
+      ],
+      "createdAt": "2026-11-18T10:00:00Z",
+      "updatedAt": "2026-11-18T10:20:00Z"
+    },
+    {
+      "number": 7,
+      "status": "open",
+      "awaiting": "agent",
+      "visual": {
+        "attachment": {
+          "id": "at-d5k2w7n3qe",
+          "mediaType": "image/png",
+          "width": 500,
+          "height": 200,
+          "bytes": 38452,
+          "sha256": "9d4f2a6c8e0b1d3f5a7c9e1b3d5f7a9c0e2b4d6f8a1c3e5b7d9f0a2c4e6b8d1f"
+        },
+        "rect": {
+          "x": 61,
+          "y": 73,
+          "width": 301,
+          "height": 51
+        },
+        "page": {
+          "url": "http://127.0.0.1:3000/docs/getting-started",
+          "title": "Docs `beta` · **Acme**",
+          "viewport": {
+            "width": 1280,
+            "height": 800,
+            "deviceScaleFactor": 1.25
+          },
+          "scroll": {
+            "x": 0,
+            "y": 240
+          },
+          "clip": {
+            "x": 400,
+            "y": 300,
+            "width": 500,
+            "height": 200
+          },
+          "localhost": "project"
+        },
+        "element": {
+          "selector": "nav a[href=\"/docs/getting-started\"]",
+          "tag": "a",
+          "role": "link",
+          "text": "Getting started",
+          "box": {
+            "x": 61,
+            "y": 73,
+            "width": 301,
+            "height": 51
+          }
+        },
+        "head": "4e1d8c2b7a9f0e3d5c6b1a2f8e7d9c0b3a4f5e6d",
+        "available": true
+      },
+      "messages": [
+        {
+          "number": 1,
+          "author": "user",
+          "body": "The active link loses its focus ring at 125% zoom.",
+          "bodyHTML": "<p>The active link loses its focus ring at 125% zoom.</p>\n",
+          "createdAt": "2026-11-19T09:10:00Z"
+        }
+      ],
+      "createdAt": "2026-11-19T09:10:00Z",
+      "updatedAt": "2026-11-19T09:10:00Z"
+    },
+    {
+      "number": 8,
+      "status": "open",
+      "awaiting": "agent",
+      "visual": {
+        "attachment": {
+          "id": "at-m4p6r2t5vx",
+          "mediaType": "image/png",
+          "width": 800,
+          "height": 500,
+          "bytes": 96310,
+          "sha256": "2b7e4d9a1c6f3e8b5d0a7c2f9e4b1d6a3c8f5e0b7d2a9c4f1e6b3d8a5c0f7e2b"
+        },
+        "rect": {
+          "x": 120,
+          "y": 80,
+          "width": 360,
+          "height": 140
+        },
+        "head": "4e1d8c2b7a9f0e3d5c6b1a2f8e7d9c0b3a4f5e6d",
+        "available": true
+      },
+      "messages": [
+        {
+          "number": 1,
+          "author": "user",
+          "body": "The chart legend covers the axis labels here.",
+          "bodyHTML": "<p>The chart legend covers the axis labels here.</p>\n",
+          "createdAt": "2026-11-19T09:30:00Z"
+        }
+      ],
+      "createdAt": "2026-11-19T09:30:00Z",
+      "updatedAt": "2026-11-19T09:30:00Z"
+    },
+    {
+      "number": 9,
+      "status": "open",
+      "awaiting": "agent",
+      "visual": {
+        "attachment": {
+          "id": "at-q7w3e5r2ty",
+          "mediaType": "image/png",
+          "width": 1280,
+          "height": 800,
+          "bytes": 182044,
+          "sha256": "6c1e8a3f5b7d9e2c4a6f8b0d2e4c6a8f1b3d5e7c9a0f2b4d6e8c1a3f5b7d9e0c"
+        },
+        "rect": {
+          "x": 840,
+          "y": 260,
+          "width": 320,
+          "height": 180
+        },
+        "page": {
+          "url": "https://acme.example/pricing",
+          "title": "Pricing · Acme",
+          "viewport": {
+            "width": 1280,
+            "height": 800,
+            "deviceScaleFactor": 1
+          },
+          "scroll": {
+            "x": 0,
+            "y": 0
+          },
+          "colorScheme": "light"
+        },
+        "head": "4e1d8c2b7a9f0e3d5c6b1a2f8e7d9c0b3a4f5e6d",
+        "available": true
+      },
+      "messages": [
+        {
+          "number": 1,
+          "author": "user",
+          "body": "Match this pricing table's column layout on our plans page.",
+          "bodyHTML": "<p>Match this pricing table's column layout on our plans page.</p>\n",
+          "createdAt": "2026-11-20T08:15:00Z"
+        }
+      ],
+      "createdAt": "2026-11-20T08:15:00Z",
+      "updatedAt": "2026-11-20T08:15:00Z"
+    }
+  ],
+  "createdAt": "2026-11-10T09:12:00Z",
+  "updatedAt": "2026-11-20T08:15:00Z"
+}

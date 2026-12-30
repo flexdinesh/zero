@@ -1,0 +1,50 @@
+---
+showAskAi: false
+---
+
+# Desktop app
+
+The app is a window around the same web app the browser gets. It uses the web view your
+system already has, WebKit on macOS and WebKitGTK on Linux.
+
+## Folders
+
+Choose **File › Open Folder…** to add one. Hover a folder in the project picker and
+choose **Stop serving** to remove it.
+
+On macOS, Downloads, Documents, and similar folders can be blocked. Choose **Open Privacy
+Settings** in the error and allow the program it names under **Full Disk Access**. That's
+the process that reads your files.
+
+## Notifications
+
+Choose them in **Settings › Notifications**, per window. Clicking one opens its project.
+
+| Setting | Default | Tells you when |
+| --- | --- | --- |
+| New Commits | On | The project's branch gets a commit |
+| Branch Switches | On | A checkout changes branch |
+| Walkthroughs | On | One is published or updated |
+| Feedback Replies | On | An agent replies or starts a thread |
+| File Edits | Off | Edits pause for 10 seconds in the current project |
+
+Zero stays quiet about the project you're looking at.
+
+## Links
+
+| Link | Opens |
+| --- | --- |
+| `zero://local/?project=/abs/path` | A project on this computer |
+| `zero://local/?repo=github.com/owner/repo` | That repository, wherever it's checked out |
+| `zero://r-<id>/` | A saved remote machine |
+| `zero://s-<id>/` | A saved container |
+
+Links never add folders or carry passwords.
+
+## Logs and problem reports
+
+**Help › Open Logs Folder** opens the logs. **Help › Report a Problem…** collects system
+details, recent errors, and logs. Home paths and tokens are hidden, but read the report
+before you share it.
+
+If the app has trouble showing a project, `zero browser .` opens it in your browser.

@@ -1,0 +1,46 @@
+{
+  "roots": [
+    "/home/user/markdown"
+  ],
+  "sessionKey": "/home/user/markdown",
+  "viewOnly": false,
+  "project": "/home/user/markdown",
+  "projectUnavailable": false,
+  "broad": false,
+  "rootName": "markdown",
+  "repository": "",
+  "identity": "",
+  "projectKind": "folder",
+  "branch": "",
+  "worktrees": 0,
+  "selected": "config/settings.json",
+  "at": "",
+  "content": "",
+  "source": "{\"name\":\"zero-json-fixture\",\"large\":900719925474099312345,\"enabled\":true,\"nested\":{\"message\":\"config-search-marker\"}}\n",
+  "fileSize": 120,
+  "hasFile": true,
+  "error": "",
+  "documentType": {
+    "id": "json",
+    "label": "JSON",
+    "extensions": [
+      ".json"
+    ],
+    "filenames": [],
+    "language": "json",
+    "previewKind": "",
+    "previewLabel": "",
+    "defaultMode": "source",
+    "formattable": true
+  },
+  "binary": false,
+  "tooLarge": false,
+  "previewDisabled": false,
+  "highlightDisabled": false,
+  "searchExcluded": false,
+  "previewError": "",
+  "editable": true,
+  "editBlocked": "",
+  "revision": "d61fa8df0bf4893007aaa6537b5527ec08d5387c1b0edad907440cf16d04efee",
+  "navigationSupported": false
+}

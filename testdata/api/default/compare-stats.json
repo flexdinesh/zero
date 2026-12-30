@@ -1,0 +1,57 @@
+{
+  "files": [
+    {
+      "path": "assets/sample.bin",
+      "status": "binary",
+      "blob": "9c1e4b7a2d3f5e6a8b0c1d2e3f4a5b6c7d8e9f01"
+    },
+    {
+      "path": "code/app.js",
+      "status": "counted",
+      "additions": 2,
+      "deletions": 0,
+      "blob": "62610a06115d711b3548a0231dde95ba14288358"
+    },
+    {
+      "path": "code/main.go",
+      "status": "counted",
+      "additions": 1,
+      "deletions": 1,
+      "blob": "3fb0013c02e9358ab366f18cddfce4bca592c707"
+    },
+    {
+      "path": "config/zero.toml",
+      "status": "counted",
+      "additions": 0,
+      "deletions": 8,
+      "blob": "17bb5ea3e0da8c185b27aed86a59ede9968beae2"
+    },
+    {
+      "path": "guides/getting-started.md",
+      "status": "counted",
+      "additions": 0,
+      "deletions": 0,
+      "blob": "fb89881dd301cf313e6d2de6a1cc54e2a18f196c"
+    },
+    {
+      "path": "guides/new-guide.md",
+      "status": "counted",
+      "additions": 6,
+      "deletions": 0,
+      "blob": "2b7978f5d8168cdbdd4513e157b53f458f516bd1"
+    },
+    {
+      "path": "notes.txt",
+      "status": "tooLarge",
+      "blob": ""
+    },
+    {
+      "path": "notes/hunks.txt",
+      "status": "counted",
+      "additions": 4,
+      "deletions": 4,
+      "blob": "ad199b871081c85cc4c4da576995a0b39aa82898"
+    }
+  ],
+  "budgetExceeded": false
+}

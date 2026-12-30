@@ -1,0 +1,103 @@
+/* Overlays share one surface: raised fill, border, shadow, and round corners.
+   Popovers and menus use the same recipe. Edge-docked ones stay square. */
+.ui-dialog,
+.ui-popover,
+.ui-menu {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-overlay);
+  color: var(--color-text-primary);
+  background: var(--color-surface-raised);
+  box-shadow: var(--shadow-overlay);
+}
+
+.ui-dialog {
+  max-width: calc(100vw - var(--space-4));
+  max-height: calc(100dvh - var(--space-6));
+  padding: 0;
+  overflow: hidden;
+}
+
+.ui-dialog[data-variant="palette"] {
+  width: min(40rem, calc(100vw - var(--space-6)));
+  margin: 12vh auto auto;
+}
+
+.ui-dialog[data-variant="panel"] {
+  width: min(56rem, calc(100vw - var(--space-6)));
+  margin: auto;
+}
+
+.ui-dialog[data-variant="alert"] {
+  width: min(26rem, calc(100vw - var(--space-6)));
+  margin: auto;
+}
+
+.ui-dialog[data-variant="viewer"] {
+  width: calc(100vw - var(--space-6));
+  height: calc(100dvh - var(--space-6));
+  margin: auto;
+}
+
+.ui-dialog[data-variant="drawer"] {
+  /* Below the desktop title band (decision 0119), clear of the window controls. */
+  inset: var(--titlebar-height) auto 0 0;
+  width: min(85vw, 22rem);
+  height: calc(100dvh - var(--titlebar-height));
+  max-height: none;
+  margin: 0;
+  border-radius: 0;
+}
+
+.ui-dialog[data-variant="sheet"] {
+  inset: auto 0 0;
+  width: auto;
+  height: min(70dvh, 32rem);
+  max-width: none;
+  margin: 0;
+  border-radius: var(--radius-overlay) var(--radius-overlay) 0 0;
+}
+
+.ui-dialog[data-backdrop="transparent"]::backdrop {
+  background: transparent;
+}
+
+.ui-dialog[data-backdrop="overlay"]::backdrop {
+  background: var(--color-overlay);
+}
+
+.ui-dialog-load {
+  padding: var(--space-3) var(--space-4);
+}
+
+.ui-popover {
+  padding: var(--space-1);
+}
+
+/* Rows in a floating list are inset and round, clear of its corners. */
+.ui-popover .ui-row::before,
+.ui-dialog[data-variant="palette"] .ui-row::before {
+  border-radius: var(--radius-control);
+}
+
+.ui-dialog[data-variant="palette"] .ui-row::before {
+  inset-inline: var(--space-1);
+}
+
+/* Their text lines up with the field's. */
+.ui-dialog[data-variant="palette"] .ui-row {
+  --row-indent-flush: var(--space-3);
+}
+
+@media (max-width: 48rem) {
+  /* Modal actions grow to touch size. The drawer hosts views whose chrome
+     bands keep their own sizes. */
+  :where(:root:not([data-density="pointer"])) .ui-dialog:not([data-variant="drawer"]) {
+    --icon-button-min: var(--control-touch);
+  }
+
+  .ui-dialog[data-variant="palette"] {
+    width: calc(100vw - var(--space-4));
+    max-height: calc(100dvh - var(--space-4));
+    margin-top: var(--space-2);
+  }
+}

@@ -1,0 +1,185 @@
+.navigation-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: var(--z-progress);
+  width: 35%;
+  height: 2px;
+  background: var(--color-accent);
+  opacity: 0;
+  pointer-events: none;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: opacity var(--duration-base) ease, transform var(--duration-progress) ease;
+}
+
+.navigation-progress.active {
+  opacity: 1;
+  transform: scaleX(2.7);
+}
+
+.layout {
+  display: grid;
+  height: calc(100dvh - var(--titlebar-height) - var(--status-height));
+  min-height: 0;
+  /* The page floats on the ground (decision 0210); the middle column is the
+     gap beside it, which resizes the sidebar. */
+  grid-template-columns: calc(var(--activity-width) + var(--sidebar-width)) var(--pane-gap) minmax(0, 1fr);
+  padding: var(--space-1) var(--pane-gap) 0 0;
+}
+
+.layout[data-sidebar="hidden"] {
+  grid-template-columns: var(--activity-width) 0 minmax(0, 1fr);
+}
+
+.layout[data-sidebar="hidden"] .sidebar-resizer {
+  display: none;
+}
+
+main {
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: none;
+  /* Overlay scrollbars take no space, so padded views stay symmetric
+     (decision 0140). */
+  padding: var(--space-6);
+  background: var(--color-surface);
+}
+
+main.source-mode,
+main.image-mode,
+main.screen-mode,
+main.browser-mode {
+  padding: 0;
+}
+
+/* Chrome is not text, as in VS Code (decision 0174): drags and Select All
+   leave it alone. Its errors and a commit's details stay copyable. */
+.title-bar,
+.activity-bar,
+.sidebar,
+.workspace-toolbar,
+.status-bar {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+:is(.sidebar, .status-bar) :is(.error, [role="alert"]),
+.sidebar .commit-details-body {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.sidebar-resizer {
+  position: relative;
+  z-index: var(--z-sash);
+  cursor: col-resize;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* The gap is the pointer target; the accent line runs down its middle. */
+.sidebar-resizer::after {
+  position: absolute;
+  inset: 0 calc((100% - 2px) / 2);
+  border-radius: var(--radius-mark);
+  content: "";
+}
+
+.sidebar-resizer:hover::after,
+.sidebar-resizer:focus-visible::after {
+  background: var(--color-accent);
+}
+
+.sidebar-resizer:focus-visible {
+  outline: 0;
+}
+
+.workspace {
+  display: grid;
+  grid-column: 3;
+  min-width: 0;
+  min-height: 0;
+  grid-template-rows: var(--chrome-height) minmax(0, 1fr);
+  row-gap: var(--space-1);
+  overflow: hidden;
+  position: relative;
+}
+
+/* The page and a review's Files rail sit side by side, a gap apart. */
+.workspace-body {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  gap: var(--pane-gap);
+}
+
+.workspace-body > main {
+  flex: 1;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-pane);
+}
+
+/* The desktop app paints a guest page square over the stage, so the page's
+   lower corners follow it. */
+.workspace-body > main.browser-mode {
+  border-radius: var(--radius-pane) var(--radius-pane) 0 0;
+}
+
+/* The document pane is a container: it takes focus to scroll and to receive
+   keys, never a ring (decision 0130). */
+.workspace main:focus-visible,
+.source-document:focus-visible,
+.image-document:focus-visible {
+  outline: 0;
+}
+
+.workspace-toolbar {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  align-items: stretch;
+}
+
+/* Files and project toggles stand in for the sidebar on touch layouts. */
+.workspace-toggle {
+  display: none;
+}
+
+@media (max-width: 48rem) {
+  .layout,
+  .layout[data-sidebar="hidden"] {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 0;
+  }
+
+  /* Phones keep the page edge to edge. */
+  .workspace {
+    grid-column: 1;
+    row-gap: 0;
+  }
+
+  .workspace-body > main {
+    border-width: 1px 0;
+    border-radius: 0;
+  }
+
+  .sidebar-resizer {
+    display: none;
+  }
+
+  .workspace-toggle {
+    display: inline-grid;
+  }
+
+  main {
+    padding: var(--space-5) var(--space-4);
+  }
+}
+
+:root:has(.layout[data-sidebar="hidden"]) .status-bar {
+  grid-template-columns: auto minmax(0, 1fr);
+}

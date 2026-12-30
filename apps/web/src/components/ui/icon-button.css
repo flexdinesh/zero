@@ -1,0 +1,106 @@
+/* Icon-only actions. Rest ink is secondary; hover and press add translucent
+   ink so the control reads on any surface. Contexts that need touch targets
+   set --icon-button-min. */
+.ui-icon-button {
+  --icon-button-size: var(--control-sm);
+  --icon-button-glyph: var(--icon-md);
+  position: relative;
+  display: inline-grid;
+  width: max(var(--icon-button-size), var(--icon-button-min, 0px));
+  height: max(var(--icon-button-size), var(--icon-button-min, 0px));
+  flex: none;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-control);
+  color: var(--color-text-secondary);
+  background: transparent;
+  cursor: pointer;
+}
+
+.ui-icon-button[data-size="xs"] {
+  --icon-button-size: var(--control-xs);
+  --icon-button-glyph: var(--icon-xs);
+  border-radius: var(--radius-mark);
+}
+
+.ui-icon-button[data-size="md"] {
+  --icon-button-size: var(--control-md);
+}
+
+.ui-icon-button[data-size="bar"] {
+  --icon-button-size: var(--bar-size, var(--chrome-height));
+  --icon-button-glyph: var(--icon-sm);
+}
+
+.ui-icon-button > svg {
+  width: var(--icon-button-glyph);
+  height: var(--icon-button-glyph);
+}
+
+/* Over code in a line gutter: raised and bordered, as the gutter copy button. */
+.ui-icon-button[data-variant="gutter"] {
+  box-sizing: border-box;
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-surface-raised);
+  box-shadow: var(--shadow-control);
+}
+
+.ui-icon-button[data-variant="gutter"]:hover:not(:disabled, [aria-disabled="true"]) {
+  background: var(--color-surface-raised) linear-gradient(var(--color-hover), var(--color-hover));
+}
+
+.ui-icon-button:hover:not(:disabled, [aria-disabled="true"]) {
+  color: var(--color-text-primary);
+  background: var(--color-hover);
+}
+
+.ui-icon-button:active:not(:disabled, [aria-disabled="true"]) {
+  background: var(--color-active);
+}
+
+/* Bare: ink only, for toggles inside rows that carry their own hover fill. */
+.ui-icon-button[data-variant="bare"]:is(:hover, :active):not(:disabled, [aria-disabled="true"]) {
+  background: transparent;
+}
+
+/* A pressed toggle (aria-pressed) takes the selection tint, as toggles do. */
+.ui-icon-button[aria-pressed="true"] {
+  color: var(--color-selected-text);
+  background: var(--color-selected);
+  box-shadow: inset 0 0 0 1px var(--color-selected-border);
+}
+
+/* indicator: an accent dot at the top end, ringed in the ground so it parts
+   from the glyph beneath it. */
+.ui-icon-button[data-indicator]::after {
+  position: absolute;
+  top: var(--space-1);
+  right: var(--space-1);
+  width: var(--indicator-size);
+  height: var(--indicator-size);
+  border-radius: var(--radius-mark);
+  background: var(--color-accent);
+  box-shadow: 0 0 0 1px var(--color-workspace-chrome);
+  content: "";
+  pointer-events: none;
+}
+
+.ui-icon-button:focus-visible {
+  outline: 1px solid var(--color-focus);
+  outline-offset: -1px;
+}
+
+.ui-icon-button[data-tone="success"] {
+  color: var(--color-success);
+}
+
+.ui-icon-button[data-tone="destructive"] {
+  color: var(--color-destructive);
+}
+
+.ui-icon-button:disabled,
+.ui-icon-button[aria-disabled="true"] {
+  cursor: default;
+  opacity: 0.5;
+}

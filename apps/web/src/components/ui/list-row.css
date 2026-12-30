@@ -1,0 +1,85 @@
+/* The row owns its sideways insets (decision 0149): a leading indent chosen
+   by `indent`, and an end inset that keeps trailing content clear of the
+   overlay scrollbar lane. */
+.ui-row {
+  --row-height: var(--row-list);
+  --row-indent: var(--row-indent-flush);
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  min-height: var(--row-height);
+  align-items: center;
+  gap: var(--space-2);
+  padding-block: 0;
+  padding-inline: var(--row-indent) var(--row-inset-end);
+  border: 0;
+  color: var(--color-text-primary);
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+  user-select: none;
+}
+
+.ui-row[data-density="pick"] {
+  --row-height: var(--row-pick);
+}
+
+.ui-row[data-density="menu"] {
+  --row-height: var(--row-menu);
+}
+
+.ui-row[data-density="drawer"] {
+  --row-height: var(--row-drawer);
+}
+
+.ui-row[data-indent="toggle"] {
+  --row-indent: var(--row-indent-toggle);
+}
+
+.ui-row[data-indent="nested"] {
+  --row-indent: var(--row-indent-nested);
+}
+
+.ui-row[data-indent="match"] {
+  --row-indent: var(--row-indent-match);
+}
+
+/* Paint states behind the content, edge to edge (decision 0204); overlay
+   scrollbars draw opaque thumbs over them. */
+.ui-row::before {
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-behind);
+  content: "";
+  pointer-events: none;
+}
+
+/* A selected row keeps its fill under the pointer: the fill is its only
+   mark (decision 0204). */
+.ui-row:hover:not(:disabled, [aria-disabled="true"], [data-active], [data-selected], [aria-selected="true"], [aria-current="page"])::before {
+  background: var(--color-hover);
+}
+
+.ui-row:is(:disabled, [aria-disabled="true"]) {
+  cursor: default;
+}
+
+.ui-row:is([data-active], [data-selected], [aria-selected="true"], [aria-current="page"]) {
+  color: var(--color-selected-text);
+}
+
+.ui-row:is([data-active], [data-selected], [aria-selected="true"], [aria-current="page"])::before {
+  background: var(--color-row-selected);
+}
+
+.ui-row:focus-visible {
+  outline: 0;
+}
+
+.ui-row:focus-visible::before {
+  outline: 1px solid var(--color-focus);
+  outline-offset: -1px;
+}

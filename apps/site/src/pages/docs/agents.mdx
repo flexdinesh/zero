@@ -1,0 +1,75 @@
+---
+showAskAi: false
+---
+
+import { GuideDemo } from '../../docs/GuideDemo'
+
+# Connect your agent
+
+<GuideDemo name="mcp" />
+
+Any agent that can run a command or speak MCP can read your comments, reply to them,
+and publish walkthroughs.
+
+Run the agent on the machine that has the files. Zero doesn't need to be open.
+
+## Copy a prompt
+
+The quickest way needs no setup. Choose **Copy Prompt** in **Feedback** or
+**Walkthroughs** and paste it into your agent.
+
+## Install the skills
+
+Skills teach an agent with a shell when and how to use Zero.
+
+```sh
+npx skills add flexdinesh/zero --skill zero-feedback
+npx skills add flexdinesh/zero --skill zero-walkthrough
+```
+
+## Use MCP
+
+Print the setup for your agent, then run it or paste it where it says.
+
+```sh
+zero mcp config --agent claude   # A command to run
+zero mcp config --agent codex    # An entry for ~/.codex/config.toml
+zero mcp config                  # mcpServers JSON for Cursor and others
+```
+
+Ask "What feedback is open?" to check it. The server runs over standard input and
+output, so it opens no port.
+
+| Tool | Does |
+| --- | --- |
+| `feedback_show`, `feedback_list` | Read threads, or list branches with feedback |
+| `feedback_wait` | Wait for new comments |
+| `feedback_reply`, `feedback_comment` | Answer a thread, or start one |
+| `feedback_attachment` | Get a screenshot |
+| `walkthrough_schema`, `walkthrough_publish` | Write and publish a walkthrough |
+| `walkthrough_list`, `walkthrough_delete` | Manage them |
+
+If a tool can't find the project, pass `project` as the repository's absolute path or
+start the server with `zero mcp --project DIR`.
+
+## Use the CLI
+
+```sh
+zero feedback show                                   # Threads waiting on the agent
+zero feedback reply fb-3k2q8m 3 -m "Fixed." --resolve
+zero feedback wait                                   # Block until you comment
+```
+
+[Commands](/docs/cli#feedback) lists the rest.
+
+## Keep the agent listening
+
+Ask your agent to run `zero feedback wait` after each round. It returns when you pause
+writing for 10 seconds, so there's nothing to send. After nine minutes with no comments it
+prints `Nothing yet` and exits 2, and the agent runs it again. The MCP tool returns after
+50 seconds unless you raise `timeout`.
+
+## Agents in containers
+
+Inside an [attached container](/docs/remote#containers), run `/tmp/.zero/zero` instead of
+`zero`. For an agent on the Docker host, use `zero mcp config --container my-sandbox`.

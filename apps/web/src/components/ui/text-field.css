@@ -1,0 +1,163 @@
+/* Fields: a filled box without an edge (decision 0210) whose focus is an
+   accent border plus a 1px ring. Invalid swaps both to destructive. */
+.ui-field,
+.ui-select {
+  --field-ring: var(--color-focus);
+  display: flex;
+  min-width: 0;
+  height: var(--field-height-touch, var(--field-height));
+  align-items: center;
+  gap: var(--space-1);
+  padding: 0 calc(var(--space-1) / 2) 0 var(--space-2);
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  color: var(--color-text-primary);
+  background: var(--color-field-bg);
+  font-size: var(--text-label);
+  cursor: text;
+}
+
+.ui-field:focus-within,
+.ui-select:focus-visible,
+.ui-textarea:focus-visible {
+  border-color: var(--field-ring);
+  outline: 0;
+  box-shadow: 0 0 0 1px var(--field-ring);
+}
+
+.ui-field[data-invalid],
+.ui-select[aria-invalid="true"],
+.ui-textarea[aria-invalid="true"] {
+  --field-ring: var(--color-destructive);
+  border-color: var(--color-destructive);
+}
+
+@media (prefers-contrast: more) {
+  .ui-field:not([data-invalid], :focus-within),
+  .ui-select:not([aria-invalid="true"], :focus-visible),
+  .ui-textarea:not([aria-invalid="true"], :focus-visible) {
+    border-color: var(--color-field-border);
+  }
+}
+
+.ui-field-input {
+  min-width: 0;
+  height: 100%;
+  flex: 1;
+  padding: 0;
+  border: 0;
+  color: inherit;
+  background: transparent;
+  font: inherit;
+  outline: none;
+  /* Typed text stays selectable inside chrome that is not (decision 0174). */
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.ui-field-input::placeholder,
+.ui-textarea::placeholder {
+  color: var(--color-field-ink);
+  opacity: 1;
+}
+
+.ui-field-icon {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  color: var(--color-field-ink);
+}
+
+.ui-field-icon > svg {
+  width: var(--icon-sm);
+  height: var(--icon-sm);
+}
+
+.ui-field-trailing {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: calc(var(--space-1) / 2);
+  color: var(--color-field-ink);
+  font-size: var(--text-xs);
+}
+
+/* flex: none keeps the full height when a quick pick's results overflow. */
+.ui-field[data-variant="palette"] {
+  height: var(--field-height-palette);
+  flex: none;
+  padding: 0 var(--space-3);
+  border-width: 0 0 1px;
+  border-color: var(--color-line);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.ui-field[data-variant="palette"] .ui-field-input {
+  font-size: var(--text-supporting);
+}
+
+.ui-field[data-variant="palette"] .ui-field-icon > svg {
+  width: var(--icon-md);
+  height: var(--icon-md);
+}
+
+.ui-select {
+  padding-right: var(--space-6);
+  appearance: none;
+  /* Opaque: its native list of options paints on it. */
+  background-color: color-mix(in srgb, var(--color-text-primary) 8%, var(--color-surface-raised));
+  background-image: linear-gradient(45deg, transparent 50%, var(--color-text-secondary) 50%),
+    linear-gradient(135deg, var(--color-text-secondary) 50%, transparent 50%);
+  background-position: right var(--space-3) center, right calc(var(--space-3) - var(--space-1)) center;
+  background-repeat: no-repeat;
+  background-size: var(--space-1) var(--space-1);
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.ui-select:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+@media (max-width: 48rem) {
+  :where(:root:not([data-density="pointer"])) :is(.ui-field[data-variant="field"], .ui-select) {
+    --field-height-touch: var(--control-touch);
+  }
+
+  /* Trailing actions fit inside the touch-height field. */
+  :where(:root:not([data-density="pointer"])) .ui-field-trailing {
+    --icon-button-min: var(--control-lg);
+  }
+}
+
+/* A multi-line field: the field's border and focus, its text at the label
+   size with room to read. It grows with its text where the browser can. */
+.ui-textarea {
+  --field-ring: var(--color-focus);
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: var(--field-height);
+  max-height: 16rem;
+  padding: calc(var(--space-1) + 1px) var(--space-2);
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  color: var(--color-text-primary);
+  background: var(--color-field-bg);
+  caret-color: var(--color-accent);
+  field-sizing: content;
+  font: inherit;
+  font-size: var(--text-label);
+  line-height: 1.5;
+  resize: vertical;
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.ui-textarea::selection {
+  color: var(--color-text-primary);
+  background: var(--color-accent-subtle);
+}

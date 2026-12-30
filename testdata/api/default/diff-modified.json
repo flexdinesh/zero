@@ -1,0 +1,75 @@
+{
+  "path": "code/main.go",
+  "status": "modified",
+  "documentType": {
+    "id": "go",
+    "label": "Go",
+    "extensions": [
+      ".go"
+    ],
+    "filenames": [],
+    "language": "go",
+    "previewKind": "",
+    "previewLabel": "",
+    "defaultMode": "source",
+    "formattable": false
+  },
+  "original": {
+    "content": "// Package main is a source-only sample for zero.\npackage main\n\nimport \"fmt\"\n\nfunc main() {\n\tfmt.Println(\"hello\") // go-search-token\n}\n",
+    "size": 135,
+    "binary": false,
+    "tooLarge": false
+  },
+  "modified": {
+    "content": "// Package main is a source-only sample for zero.\npackage main\n\nimport \"fmt\"\n\nfunc main() {\n\tfmt.Println(\"hello from zero\") // go-search-token\n}\n",
+    "size": 145,
+    "binary": false,
+    "tooLarge": false
+  },
+  "lineDiff": {
+    "ignoreWhitespace": false,
+    "additions": 1,
+    "deletions": 1,
+    "hunks": [
+      {
+        "oldStart": 3,
+        "oldCount": 6,
+        "newStart": 3,
+        "newCount": 6,
+        "additions": 1,
+        "deletions": 1,
+        "blocks": [
+          {
+            "kind": "context",
+            "oldStart": 3,
+            "oldCount": 4,
+            "newStart": 3,
+            "newCount": 4
+          },
+          {
+            "kind": "change",
+            "oldStart": 7,
+            "oldCount": 1,
+            "newStart": 7,
+            "newCount": 1
+          },
+          {
+            "kind": "context",
+            "oldStart": 8,
+            "oldCount": 1,
+            "newStart": 8,
+            "newCount": 1
+          }
+        ]
+      }
+    ],
+    "gaps": [
+      {
+        "hunk": 0,
+        "oldStart": 1,
+        "newStart": 1,
+        "lines": 2
+      }
+    ]
+  }
+}

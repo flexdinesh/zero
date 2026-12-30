@@ -1,0 +1,5 @@
+# tools/notices writes the third-party notices here for the CLI to embed
+# (decision 0219). This file keeps the directory, so builds without them
+# still compile.
+*
+!.gitignore

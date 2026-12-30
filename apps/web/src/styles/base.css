@@ -1,0 +1,101 @@
+/* Corners are square until a rule rounds them (decision 0210), browser
+   defaults on fields, buttons, and details included. */
+*,
+::before,
+::after {
+  box-sizing: border-box;
+  border-radius: 0;
+}
+
+html {
+  overscroll-behavior: none;
+  background: var(--color-bg);
+  font-family: var(--font-sans);
+  font-size: calc(var(--font-size-base) * 16 / 13);
+  /* Text shows the characters typed: no JetBrains Mono code ligatures (!= as
+     ≠) and no contextual forms, inherited into Pierre's shadow roots
+     (decision 0138). */
+  font-variant-ligatures: none;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  min-width: 20rem;
+  height: 100vh;
+  margin: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
+  color: var(--color-text-primary);
+  background: var(--color-workspace-chrome);
+  font-size: var(--text-base);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+button,
+summary,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+/* Only controls ring. Containers that take focus (the inline sidebar dialog,
+   main, sections, scroll areas) do not (decision 0130). Roving rows keep
+   theirs: they carry a tabindex. */
+:is(dialog, main, section):focus-visible,
+:focus-visible:not(a[href], button, input, select, textarea, summary, [tabindex], [contenteditable]) {
+  outline: 0;
+}
+
+::selection {
+  color: var(--color-text-primary);
+  background: var(--color-accent-subtle);
+}
+
+/* Scrollbars (decision 0140): fine pointers get overlay scrollbars
+   (components/ui/overlay-scrollbars.tsx), so native bars take no space and
+   draw nothing. Touch keeps the platform's own overlay bars. */
+@media (pointer: fine) {
+  * {
+    scrollbar-width: none;
+  }
+
+  ::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.muted,
+.empty {
+  color: var(--color-text-muted);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: var(--duration-instant) !important;
+  }
+}

@@ -1,0 +1,36 @@
+---
+showAskAi: false
+---
+
+import { GuideDemo } from '../../docs/GuideDemo'
+
+# Comment on code
+
+<GuideDemo name="code-feedback" />
+
+Leave a comment on a line and get the fix, or the reason, back in the same place.
+
+1. In **Source** or a diff, click a line number. Shift-click to select more lines.
+2. Press `c`, write your comment, then press **Cmd/Ctrl+Enter**.
+3. Choose **Feedback › Copy Prompt** and paste it into your agent.
+4. Read the reply beside the code. **Resolve** it, or **Reply** to follow up.
+
+The agent reads every open thread, so leave as many comments as you like before
+step 3. Once it knows the prompt, you can keep [the agent listening](/docs/agents#keep-the-agent-listening)
+and skip that step.
+
+## Threads follow the code
+
+A thread stays with its lines as the file changes. If the lines disappear, it's marked
+**outdated** and keeps the original code. You can comment on deleted lines, or on a
+whole file with **Comment on file**.
+
+## One thread list per branch
+
+Feedback belongs to the branch, so every worktree and every review round shares it.
+Filter by **Open**, **Awaiting agent**, or **Resolved**. **More › Copy as Markdown**
+exports the list.
+
+Feedback stays on the machine that has the files, outside Git. Zero keeps the 200 most
+recently updated branches of each repository. **Delete feedback** removes a branch's
+threads for good.

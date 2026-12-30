@@ -1,0 +1,578 @@
+/* Walkthroughs (decision 0047): the activity's list and steps, the
+   walkthrough's own tab, and narration zones inserted into code. */
+
+.walkthroughs-view {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  color: var(--color-text-secondary);
+  font-size: var(--text-list);
+}
+
+.walkthroughs-scroll {
+  min-height: 0;
+  flex: 1;
+  overflow: auto;
+  padding-bottom: var(--space-2);
+}
+
+.walkthroughs-stale {
+  padding: var(--space-1) var(--space-3);
+}
+
+.walkthrough-rows {
+  display: grid;
+  padding-top: var(--space-1);
+}
+
+/* Rows carry a title and a muted second line. */
+.walkthrough-row,
+.walkthrough-step {
+  align-items: flex-start;
+  padding-block: var(--space-1);
+}
+
+.walkthrough-row-icon,
+.walkthrough-step-icon {
+  display: flex;
+  height: var(--text-sm--line-height);
+  flex: none;
+  align-items: center;
+  color: var(--color-text-muted);
+}
+
+.walkthrough-row-icon {
+  width: var(--icon-sm);
+}
+
+.walkthrough-step-icon svg {
+  width: var(--icon-sm);
+  height: var(--icon-sm);
+}
+
+.walkthrough-row-text {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+  line-height: var(--text-sm--line-height);
+}
+
+.walkthrough-row-title,
+.walkthrough-row-meta {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.walkthrough-row-title {
+  color: var(--color-text-primary);
+}
+
+.walkthrough-row-meta {
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  line-height: var(--text-xs--line-height);
+}
+
+.walkthrough-step-number {
+  min-width: 1.25rem;
+  flex: none;
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--text-sm--line-height);
+  text-align: right;
+}
+
+/* Steps already read step back from the rest; a check replaces their
+   number (decision 0113). */
+.walkthrough-step[data-visited] .walkthrough-row-title {
+  color: var(--color-text-secondary);
+}
+
+.walkthrough-step-read {
+  width: var(--icon-xs);
+  height: var(--text-sm--line-height);
+  color: var(--color-success);
+}
+
+/* A walkthrough not opened since it was published carries an accent dot. */
+.walkthrough-row-new {
+  width: var(--space-2);
+  height: var(--space-2);
+  flex: none;
+  align-self: center;
+  background: var(--color-accent);
+}
+
+.walkthrough-step[aria-selected="true"] :is(.walkthrough-row-title, .walkthrough-row-meta, .walkthrough-step-number, .walkthrough-step-icon) {
+  color: inherit;
+}
+
+.walkthrough-heading {
+  display: grid;
+  align-items: start;
+  padding: var(--space-3) var(--space-2) var(--space-2) var(--space-3);
+  column-gap: var(--space-2);
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.walkthrough-title {
+  margin: 0;
+  color: var(--color-text-primary);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  line-height: var(--text-sm--line-height);
+  text-wrap: balance;
+}
+
+.walkthrough-meta {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--text-xs--line-height);
+}
+
+.walkthrough-delete {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+}
+
+.walkthrough-confirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.walkthrough-confirm-actions {
+  display: flex;
+  gap: var(--space-2);
+}
+
+/* A step's narration is one pane under the tab strip (decision 0135): the
+   same place on every step, outside the document's scroll, so stepping and
+   scrolling never move it. A long story scrolls inside its cap. */
+.workspace:has(> .narration-panel) {
+  grid-template-rows: var(--chrome-height) auto minmax(0, 1fr);
+}
+
+.narration-panel {
+  display: flex;
+  min-width: 0;
+  max-block-size: 40dvh;
+  flex-direction: column;
+  padding: var(--space-2) var(--space-4) var(--space-3);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-pane);
+  color: var(--color-text-secondary);
+  background: var(--color-surface);
+  font-family: var(--font-sans);
+  font-size: var(--text-label);
+  line-height: 1.5;
+}
+
+.narration-panel[data-collapsed] {
+  padding-bottom: var(--space-2);
+}
+
+.narration-header {
+  display: flex;
+  min-width: 0;
+  max-width: var(--reading-width);
+  flex: none;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.narration-toggle svg {
+  transition: rotate var(--duration-base) var(--ease-out-expo);
+}
+
+.narration-panel[data-collapsed] .narration-toggle svg {
+  rotate: -90deg;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .narration-toggle svg {
+    transition: none;
+  }
+}
+
+.narration-count {
+  flex: none;
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.narration-title {
+  min-width: 0;
+  flex: 1;
+  margin: 0;
+  color: var(--color-text-primary);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  line-height: var(--text-sm--line-height);
+  text-wrap: balance;
+}
+
+/* Collapsed, the header is one line; the title gives way first. */
+.narration-panel[data-collapsed] .narration-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.narration-actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.narration-content {
+  min-height: 0;
+  flex: 0 1 auto;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.narration-notice {
+  max-width: var(--reading-width);
+  margin-top: var(--space-2);
+}
+
+/* The code keeps a slim marker under a step's lines: the step it belongs to,
+   whose story is in the panel above. */
+.step-marker {
+  display: flex;
+  box-sizing: border-box;
+  align-items: center;
+  padding: var(--space-1) var(--space-4);
+  border-block: 1px solid var(--color-border);
+  color: var(--color-text-secondary);
+  background: var(--color-surface-secondary);
+  cursor: default;
+  font-family: var(--font-sans);
+  font-feature-settings: normal;
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+  gap: var(--space-1);
+  line-height: var(--text-xs--line-height);
+  user-select: none;
+  white-space: nowrap;
+}
+
+.step-marker-icon {
+  width: var(--icon-sm);
+  height: var(--icon-sm);
+  color: var(--color-accent);
+}
+
+/* A step without lines leaves no marker, so its zone takes no room. */
+:is(.source-annotation, .review-annotation, .document-annotation):empty {
+  display: none;
+}
+
+.narration-notice-text {
+  margin: 0;
+}
+
+/* A drifted step shows the line it expected above the line there now. */
+.narration-drift {
+  display: grid;
+  margin: var(--space-1) 0 0;
+  column-gap: var(--space-3);
+  grid-template-columns: auto minmax(0, 1fr);
+}
+
+.narration-drift dt {
+  color: inherit;
+  font-weight: 600;
+}
+
+.narration-drift dd {
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.narration-drift code {
+  font-family: var(--font-mono);
+}
+
+/* The progress line: one square mark per step, filled once read, the
+   current one in accent; long walkthroughs get one bar. */
+.step-progress {
+  display: flex;
+  max-width: var(--reading-width);
+  height: 2px;
+  gap: 2px;
+}
+
+.step-progress-mark {
+  min-width: 0;
+  flex: 1;
+  background: var(--color-border);
+}
+
+.step-progress-mark[data-state="visited"] {
+  background: var(--color-text-muted);
+}
+
+.step-progress-mark[data-state="current"] {
+  background: var(--color-accent);
+}
+
+.step-progress[data-kind="bar"] {
+  background: var(--color-border);
+}
+
+.step-progress-fill {
+  display: block;
+  height: 100%;
+  background: var(--color-accent);
+}
+
+.narration-progress {
+  margin-top: var(--space-2);
+}
+
+/* A step's lines lead in Source; the code around them steps back until
+   pointed at or selected (decision 0113). */
+.source-document-line.unfocused {
+  opacity: 0.5;
+  transition: opacity var(--duration-base) var(--ease-out-expo);
+}
+
+.source-document-line.unfocused:is(:hover, .selected, .active) {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .source-document-line.unfocused {
+    transition: none;
+  }
+}
+
+.narration-body {
+  max-width: var(--reading-width);
+  margin-top: var(--space-2);
+}
+
+.narration-body article {
+  font-size: var(--text-sm);
+}
+
+/* In Source the zone stays in view across horizontal scroll and spans the
+   visible width, not the longest line. */
+.source-document:has(.source-annotation) {
+  container-type: inline-size;
+}
+
+.source-annotation {
+  position: sticky;
+  z-index: var(--z-raised);
+  left: 0;
+  display: block;
+  width: 100cqi;
+}
+
+.review-annotation {
+  display: block;
+}
+
+/* Views without lines (Preview, Format, images) show the zone at the top. */
+.annotated-document {
+  display: grid;
+  min-height: 100%;
+  align-content: start;
+}
+
+main:not(.source-mode, .image-mode) > .annotated-document > .document-annotation {
+  margin: calc(-1 * var(--space-6)) calc(-1 * var(--space-6)) var(--space-6);
+}
+
+/* The walkthrough's own tab reads as a cover page. */
+.walkthrough-tab {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-5);
+}
+
+/* A note step's story is in the panel; its tab leads back to the cover. */
+.walkthrough-note-overview {
+  color: var(--color-text-muted);
+}
+
+.walkthrough-start {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/* Finishing leads the cover with what was read and where to go next. */
+.walkthrough-done {
+  display: grid;
+  max-width: var(--reading-width);
+  align-items: start;
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface-secondary);
+  column-gap: var(--space-3);
+  grid-template-columns: auto minmax(0, 1fr);
+  justify-self: stretch;
+  row-gap: var(--space-3);
+}
+
+.walkthrough-done-icon {
+  width: var(--icon-lg);
+  height: var(--icon-lg);
+  color: var(--color-success);
+}
+
+.walkthrough-done-title {
+  margin: 0;
+  color: var(--color-text-primary);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  line-height: var(--icon-lg);
+}
+
+.walkthrough-done-meta {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-label);
+  font-variant-numeric: tabular-nums;
+}
+
+.walkthrough-done-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  grid-column: 2;
+}
+
+.walkthrough-outline li[data-visited]::marker {
+  color: var(--color-success);
+}
+
+.walkthrough-cover {
+  display: grid;
+  max-width: var(--reading-width);
+  gap: var(--space-2);
+}
+
+.walkthrough-cover-meta {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-label);
+  font-variant-numeric: tabular-nums;
+}
+
+.walkthrough-cover-title {
+  margin: 0;
+  color: var(--color-text-primary);
+  font-size: var(--preview-h1);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+.walkthrough-outline {
+  max-width: var(--reading-width);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.walkthrough-outline ol {
+  list-style: decimal;
+  display: grid;
+  margin: 0;
+  padding-left: var(--space-5);
+  gap: var(--space-2);
+}
+
+.walkthrough-outline li::marker {
+  font-variant-numeric: tabular-nums;
+}
+
+.walkthrough-outline li[data-current] .ui-button {
+  font-weight: 600;
+}
+
+.walkthrough-outline-label {
+  display: block;
+  overflow-wrap: anywhere;
+  font-family: var(--font-mono);
+  font-size: var(--text-code);
+}
+
+/* Present mode (decision 0047): the document fills the canvas; the activity
+   bar, sidebar, tabs, and status bar step aside. */
+.layout[data-presenting] {
+  height: calc(100dvh - var(--titlebar-height));
+  grid-template-columns: minmax(0, 1fr);
+  padding: var(--pane-gap);
+}
+
+.layout[data-presenting] > :is(.sidebar-drawer:not([open]), .sidebar-resizer) {
+  display: none;
+}
+
+.layout[data-presenting] > .workspace {
+  grid-column: 1;
+  grid-template-rows: minmax(0, 1fr);
+}
+
+/* Presenting keeps the narration panel above the document. */
+.layout[data-presenting] > .workspace:has(> .narration-panel) {
+  grid-template-rows: auto minmax(0, 1fr);
+}
+
+.layout[data-presenting] .workspace-toolbar {
+  display: none;
+}
+
+:root:has(.layout[data-presenting]) .status-bar {
+  display: none;
+}
+
+/* On phones the title wraps under the step count and controls. */
+@media (max-width: 48rem) {
+  .narration-panel {
+    padding-inline: var(--space-3);
+    border-width: 1px 0 0;
+    border-radius: 0;
+  }
+
+  .narration-header {
+    flex-wrap: wrap;
+    row-gap: 0;
+  }
+
+  .narration-title {
+    order: 1;
+    flex-basis: 100%;
+  }
+
+  .narration-actions {
+    margin-left: auto;
+  }
+}
+
+/* Presenting, the narration reads a step larger, as a slide's text does
+   (decision 0113). Code keeps the Font Size setting, which also sizes the
+   diff rows Pierre measures. */
+.layout[data-presenting] .narration-title {
+  font-size: var(--text-lg);
+  line-height: var(--text-lg--line-height);
+}
+
+.layout[data-presenting] .narration-body article {
+  font-size: var(--text-base);
+}

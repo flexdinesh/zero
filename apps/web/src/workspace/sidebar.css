@@ -1,0 +1,56 @@
+/* Activity bar and sidebar share one pane; mobile opens it as a modal
+   drawer. The desktop pane clears the drawer's inset, which would offset
+   it from the document pane as a relative position. */
+.sidebar-drawer:not([open]) {
+  position: relative;
+  inset: auto;
+  display: flex;
+  width: auto;
+  max-width: none;
+  height: auto;
+  max-height: none;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.sidebar,
+.sidebar-view {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.sidebar-view {
+  flex: 1;
+}
+
+.sidebar {
+  flex: 1;
+}
+
+.sidebar[hidden],
+.sidebar-view[hidden],
+.search-details[hidden] {
+  display: none;
+}
+
+.sidebar-view > .file-explorer {
+  flex: 1;
+}
+
+@media (max-width: 48rem) {
+  .sidebar-drawer:not([open]) {
+    display: none;
+  }
+
+  .sidebar-drawer[open] {
+    display: flex;
+    background: var(--color-workspace-chrome);
+  }
+}

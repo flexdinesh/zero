@@ -1,0 +1,48 @@
+{
+  "roots": [
+    "/home/user/markdown"
+  ],
+  "sessionKey": "/home/user/markdown",
+  "viewOnly": false,
+  "project": "/home/user/markdown",
+  "projectUnavailable": false,
+  "broad": false,
+  "rootName": "markdown",
+  "repository": "",
+  "identity": "",
+  "projectKind": "folder",
+  "branch": "",
+  "worktrees": 0,
+  "selected": "code/app.js",
+  "at": "",
+  "content": "",
+  "source": "// js-search-token\nconst items=document.querySelectorAll(\".card li\");for(const item of items){item.addEventListener(\"click\",()=>{item.classList.toggle(`active-${item.dataset.id ?? 0}`)})}if(items.length===0){console.warn(\"no items\")}else{console.log(/li$/i.test(items[0].tagName))}\n",
+  "fileSize": 282,
+  "hasFile": true,
+  "error": "",
+  "documentType": {
+    "id": "javascript",
+    "label": "JavaScript",
+    "extensions": [
+      ".js",
+      ".mjs",
+      ".cjs"
+    ],
+    "filenames": [],
+    "language": "js",
+    "previewKind": "",
+    "previewLabel": "",
+    "defaultMode": "source",
+    "formattable": true
+  },
+  "navigationSupported": true,
+  "binary": false,
+  "tooLarge": false,
+  "previewDisabled": false,
+  "highlightDisabled": false,
+  "searchExcluded": false,
+  "previewError": "",
+  "editable": true,
+  "editBlocked": "",
+  "revision": "61d4d42f012ee5eaa9381ccc28298bac694c11cc71072f6e1e8c757a101103ce"
+}

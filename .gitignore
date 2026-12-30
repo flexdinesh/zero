@@ -1,0 +1,36 @@
+# Local binaries
+/zero
+/zero.exe
+/bin/
+/node_modules/
+/apps/web/node_modules/
+/apps/site/node_modules/
+/apps/site/dist/
+/playwright-report/
+/test-results/
+/.impeccable/review/
+
+# Built frontend assets; never committed to any branch or tag (decision 0079)
+/apps/zero/internal/web/dist/
+
+# The web bundle's packages, for tools/notices (decision 0219)
+/apps/web/bundled-packages.json
+
+# Go test and coverage output
+/*.test
+/coverage.out
+
+# Local dev overrides (see .env.example)
+/.env
+
+# Source Control repository mise run dev rebuilds
+/.dev/
+
+# Sums go mod download records for the whole workspace graph; each module's
+# go.sum stays authoritative.
+/go.work.sum
+
+# Desktop app builds (apps/desktop): mygo build output and the zero
+# binary it bundles.
+/apps/desktop/build/
+/apps/desktop/resources/bin/

@@ -1,0 +1,69 @@
+---
+showAskAi: false
+---
+
+import { GuideDemo } from '../../docs/GuideDemo'
+
+# Review changes
+
+<GuideDemo name="usage" />
+
+Read what an agent changed as one stacked diff, in any worktree, while it's still working.
+
+1. Press **Cmd/Ctrl+Shift+G** to open **Source Control**.
+2. Choose **Uncommitted**, a commit, or a branch.
+3. Step through changes with `n` and `p`. Mark each file **Viewed** with `v`.
+4. Press `c` on a line to [comment](/docs/code-feedback), or commit what's ready.
+
+## Switch worktrees
+
+Give each agent its own worktree and read them all here. Click the branch name in
+Explorer to switch, or press Right on a repository in the project picker
+(**Cmd/Ctrl+O**). Zero finds linked worktrees wherever they live, even outside
+the folder you opened.
+
+## Pick what to review
+
+| Source | Shows |
+| --- | --- |
+| **Uncommitted** | Everything since HEAD, including new files |
+| **Commits** | The branch since it left its base. **All** shows full history. |
+| **Branches** | A branch against its base or the branch below it. Click the base to change it. |
+
+On the current branch, **+ Uncommitted** adds your working changes. Shift-click a
+second commit to review a range.
+
+## Move through a diff
+
+| Key | Action |
+| --- | --- |
+| `n` / `p` | Next or previous change, across files |
+| `]` / `[` | Next or previous file |
+| `v` | Mark the file **Viewed**. New edits reopen it. |
+| `s` | Stage or unstage the file |
+| `c` | Comment on the selected lines |
+
+**View options** sets split or unified layout, wrapping, and whitespace. Images
+compare side by side, with a swipe, or as an onion skin.
+
+## Stage and commit
+
+Check a file to stage it, write a message, and press **Cmd/Ctrl+Enter**. The
+checkboxes are Git's own index. Commits run your Git, with its hooks, signing, and
+author. **Undo** takes back the last commit until you push it.
+
+A file marked **changed** was edited after you staged it. The later edits stay out.
+
+## See who changed a line
+
+Click a line in **Source** for its author, date, and commit. Right-click a file and
+choose **Show File History** for its commits. Filter commits by message, author, or hash.
+
+## Follow an agent live
+
+Open files, diffs, and search results refresh as files change. The status bar says
+**Live** when Zero watches the folder, **Polling** when it checks every few seconds,
+and **Off** when it's disconnected. Return to the tab to refresh.
+
+The desktop app can also [notify you](/docs/desktop#notifications) about new commits
+and replies.

@@ -1,0 +1,56 @@
+.ui-slider {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+}
+
+/* The control is a touch-sized hit area around a 2px track. */
+.ui-slider-control {
+  display: flex;
+  width: 100%;
+  height: var(--control-sm);
+  align-items: center;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.ui-slider-track {
+  position: relative;
+  width: 100%;
+  height: 2px;
+  background: var(--color-border-strong);
+}
+
+.ui-slider-indicator {
+  background: var(--color-accent);
+}
+
+.ui-slider-thumb {
+  width: var(--icon-xs);
+  height: var(--icon-xs);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-mark);
+  background: var(--color-surface-raised);
+  box-shadow: var(--shadow-control);
+}
+
+.ui-slider-thumb:hover,
+.ui-slider-thumb[data-dragging] {
+  border-color: var(--color-accent);
+}
+
+.ui-slider-thumb:has(:focus-visible) {
+  outline: 1px solid var(--color-focus);
+  outline-offset: 1px;
+}
+
+@media (max-width: 48rem) {
+  :where(:root:not([data-density="pointer"])) .ui-slider-control {
+    height: var(--control-touch);
+  }
+
+  :where(:root:not([data-density="pointer"])) .ui-slider-thumb {
+    width: var(--icon-lg);
+    height: var(--icon-lg);
+  }
+}

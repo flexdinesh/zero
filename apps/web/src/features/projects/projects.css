@@ -1,0 +1,377 @@
+.explorer-header .project-trigger {
+  display: flex;
+  width: auto;
+  min-width: 0;
+  flex: 1;
+  justify-content: flex-start;
+  gap: var(--space-1);
+  margin-left: calc(var(--space-1) * -1);
+  padding: 0 var(--space-1);
+  color: var(--color-text-primary);
+  font: inherit;
+}
+
+.explorer-header .project-trigger span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.explorer-header .project-trigger svg {
+  width: var(--icon-xs);
+  height: var(--icon-xs);
+  color: var(--color-text-muted);
+}
+
+/* The branch sits beside the project name; the name yields space first. */
+.explorer-header .project-trigger:has(+ .project-branch) {
+  flex: 0 1 auto;
+}
+
+/* A static branch is text, not a control: no hover or pointer. */
+.explorer-header .project-branch {
+  display: flex;
+  width: auto;
+  min-width: 0;
+  max-width: 50%;
+  flex: 0 1 auto;
+  align-items: center;
+  gap: var(--space-1);
+  margin-right: auto;
+  padding: 0 var(--space-1);
+  color: var(--color-text-muted);
+  font: inherit;
+  font-weight: 400;
+}
+
+.explorer-header .project-branch span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.explorer-header .project-branch svg {
+  width: var(--icon-xs);
+  height: var(--icon-xs);
+  flex: none;
+}
+
+/* Linked worktrees carry a colored fork wherever they are listed. */
+.explorer-header .project-branch .worktree-icon,
+.project-option .worktree-icon {
+  color: var(--color-success);
+}
+
+/* The back button prefixes the field while worktrees are listed. */
+.project-prefix {
+  max-width: 40%;
+  overflow: hidden;
+}
+
+.project-status {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.project-results {
+  padding-top: var(--space-2);
+}
+
+.project-group + .project-group {
+  margin-top: var(--space-2);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--color-border);
+}
+
+.project-group-title {
+  margin: 0;
+  padding: var(--space-1) var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  font-weight: 600;
+}
+
+/* Row actions are xs IconButtons, touch-sized where a dialog asks. */
+.project-option-row {
+  --project-action: max(var(--control-xs), var(--icon-button-min, 0px));
+  position: relative;
+}
+
+.project-option {
+  font-size: var(--text-label);
+}
+
+.project-option.disabled {
+  color: var(--color-text-muted);
+  cursor: default;
+}
+
+.project-option.disabled:hover {
+  background: transparent;
+}
+
+.project-option svg {
+  width: var(--icon-sm);
+  height: var(--icon-sm);
+  flex: none;
+  color: var(--color-text-secondary);
+}
+
+.project-option.disabled svg {
+  color: var(--color-text-muted);
+}
+
+.project-option-name {
+  max-width: 60%;
+  flex: none;
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.project-option.disabled .project-option-name {
+  font-weight: 400;
+}
+
+.project-option-path {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Right-to-left flow moves the ellipsis to the start; the inner span keeps
+   the path itself left-to-right. */
+.project-option-path-tail {
+  direction: rtl;
+  text-align: left;
+}
+
+.project-option-grow {
+  flex: 1;
+}
+
+.project-option-meta {
+  flex: none;
+  color: var(--color-text-muted);
+  font: inherit;
+  font-size: var(--text-xs);
+}
+
+.project-option-current {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--color-accent);
+  font-size: var(--text-xs);
+}
+
+.project-option-current svg {
+  width: var(--icon-xs);
+  height: var(--icon-xs);
+  color: inherit;
+}
+
+/* Row actions float over the row's end, clear of the scrollbar lane like
+   every row's trailing content (decision 0149). */
+.project-forget,
+.project-drill {
+  position: absolute;
+  top: 50%;
+  right: var(--row-inset-end);
+  transform: translateY(-50%);
+}
+
+.project-forget {
+  opacity: 0;
+}
+
+.project-option-row:hover .project-forget,
+.project-option-row:has([data-active]) .project-forget {
+  opacity: 1;
+}
+
+.project-option-row.drillable .project-option,
+.project-option-row:has(.project-stop) .project-option {
+  padding-right: calc(var(--row-inset-end) + var(--project-action) + var(--space-2));
+}
+
+/* Stop serving (decision 0146) sits before a repository's worktree chevron. */
+.project-option-row.drillable .project-stop {
+  right: calc(var(--row-inset-end) + var(--project-action) + var(--space-1));
+}
+
+.project-option-row.drillable:has(.project-stop) .project-option {
+  padding-right: calc(var(--row-inset-end) + 2 * var(--project-action) + var(--space-1) + var(--space-2));
+}
+
+/* A repository's identity (decision 0188) gives way to the row's name and
+   path on a narrow row. */
+.project-option-meta.project-option-identity {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* A folder zero cannot read; its title holds the server's explanation. */
+.project-option-meta.project-option-problem {
+  color: var(--color-warning);
+}
+
+.project-option-branch {
+  flex: none;
+  max-width: 30%;
+  overflow: hidden;
+  padding: 0 var(--space-1);
+  color: var(--color-text-secondary);
+  border-radius: var(--radius-mark);
+  background: var(--color-surface-secondary);
+  font-size: var(--text-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.project-unavailable p {
+  margin: 0 0 var(--space-3);
+}
+
+@media (max-width: 48rem) {
+  .project-forget {
+    opacity: 1;
+  }
+}
+
+/* A project folder zero cannot read (decision 0146): the reason, then the
+   ways out, on the error notice's own colors. */
+.folder-problem p {
+  margin: 0;
+}
+
+.folder-problem-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  margin-top: var(--space-3);
+}
+
+.folder-problem-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: inherit;
+  font-size: var(--text-label);
+  text-decoration: underline;
+  text-underline-offset: 0.16em;
+}
+
+.folder-problem-link svg {
+  width: var(--icon-xs);
+  height: var(--icon-xs);
+}
+
+.folder-problem-link:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 1px;
+}
+
+.folder-problem .folder-problem-failure {
+  margin-top: var(--space-2);
+}
+
+/* The served projects under a filter: Welcome's Projects (decision 0052) and
+   the choose-project page (decision 0153). */
+.project-list ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.project-list-filter {
+  margin-bottom: var(--space-2);
+}
+
+.project-list-status {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--text-metadata);
+}
+
+.project-list-status:empty {
+  display: none;
+}
+
+.project-list-group + .project-list-group {
+  margin-top: var(--space-2);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--color-border);
+}
+
+.project-list .project-list-worktrees {
+  padding-left: var(--space-5);
+}
+
+/* Choose a project (decision 0153): a flat page on the document surface,
+   in Welcome's voice, that loads no project until one is picked. */
+.choose-project {
+  height: calc(100dvh - var(--titlebar-height));
+  overflow: auto;
+  background: var(--color-surface);
+}
+
+.choose-project-body {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: var(--space-7) var(--space-4) var(--space-6);
+}
+
+.choose-project-title {
+  margin: 0;
+  color: var(--color-text-primary);
+  font-size: var(--preview-h1);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+
+.choose-project-summary {
+  margin: var(--space-2) 0 var(--space-5);
+  color: var(--color-text-secondary);
+  font-size: var(--preview-font-size);
+}
+
+/* The repository identity a repo= link names (decision 0188). */
+.choose-project-identity {
+  color: var(--color-text-primary);
+  font-family: var(--font-mono);
+  overflow-wrap: anywhere;
+}
+
+.choose-project-actions {
+  margin-top: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-border);
+}
+
+/* Other open connections' checkouts of a repo= link's identity
+   (decision 0188). */
+.choose-project-elsewhere {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-5);
+  padding: 0;
+  list-style: none;
+}

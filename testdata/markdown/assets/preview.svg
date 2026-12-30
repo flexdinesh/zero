@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="180" viewBox="0 0 640 180" role="img" aria-labelledby="title description">
+  <title id="title">zero preview</title>
+  <desc id="description">A blue image icon beside the words zero preview.</desc>
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#eef4ff"/>
+      <stop offset="1" stop-color="#e2ecff"/>
+    </linearGradient>
+  </defs>
+  <rect x="1" y="1" width="638" height="178" rx="28" fill="url(#background)" stroke="#d6e3ff" stroke-width="2"/>
+  <circle cx="96" cy="90" r="52" fill="#2563eb"/>
+  <rect x="65" y="59" width="62" height="62" rx="10" fill="#fff"/>
+  <circle cx="111" cy="75" r="6" fill="#93b4ff"/>
+  <path d="m72 111 17-20 12 13 9-10 12 17H72Z" fill="#2563eb"/>
+  <text x="170" y="103" fill="#20242c" font-family="system-ui, sans-serif" font-size="38" font-weight="700" letter-spacing="-.5">zero preview</text>
+</svg>

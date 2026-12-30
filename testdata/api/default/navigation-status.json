@@ -1,0 +1,26 @@
+{
+  "server": {
+    "name": "gopls",
+    "language": "Go",
+    "state": "missing",
+    "message": "",
+    "install": [
+      {
+        "label": "Go",
+        "command": "go install golang.org/x/tools/gopls@latest",
+        "docs": "https://go.dev/gopls/",
+        "prerequisites": [
+          "Go on PATH; add GOBIN or ~/go/bin to PATH"
+        ]
+      }
+    ],
+    "docs": "https://go.dev/gopls/",
+    "memory": 0,
+    "idleMinutes": 10,
+    "capabilities": null
+  },
+  "supported": true,
+  "enabled": true,
+  "eligible": true,
+  "reason": ""
+}

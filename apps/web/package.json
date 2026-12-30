@@ -1,0 +1,47 @@
+{
+  "name": "@zero/web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "vite build --configLoader native --logLevel warn",
+    "dev": "vite --configLoader native",
+    "dev:mock": "vite --configLoader native --mode mock",
+    "lint": "oxlint && stylelint \"src/**/*.css\"",
+    "test": "node --test --test-concurrency=2 --test-reporter=dot dev-server.test.ts bundled-packages.test.ts 'src/**/*.test.ts'",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@base-ui/react": "1.8.0",
+    "@codemirror/commands": "6.11.2",
+    "@codemirror/language": "6.13.1",
+    "@codemirror/state": "6.7.6",
+    "@codemirror/view": "6.43.14",
+    "@fontsource-variable/inter": "5.3.0",
+    "@fontsource-variable/jetbrains-mono": "5.3.0",
+    "@pierre/diffs": "1.6.1",
+    "@pierre/highlights": "0.2.0",
+    "@pierre/theming": "1.0.2",
+    "@pierre/trees": "1.0.0-beta.6",
+    "@tanstack/react-router": "1.170.33",
+    "@zero/contracts": "workspace:*",
+    "class-variance-authority": "0.7.1",
+    "cn": "0.2.6",
+    "lucide-react": "1.43.0",
+    "ondine": "0.0.3",
+    "react": "19.2.1",
+    "react-dom": "19.2.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "4.3.3",
+    "@types/node": "22.19.21",
+    "@types/react": "19.2.18",
+    "@types/react-dom": "19.2.7",
+    "@vitejs/plugin-react": "6.1.1",
+    "oxlint": "1.89.0",
+    "stylelint": "17.16.0",
+    "stylelint-declaration-strict-value": "1.12.1",
+    "tailwindcss": "4.3.3",
+    "typescript": "7.0.2",
+    "vite": "8.2.6"
+  }
+}

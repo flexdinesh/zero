@@ -1,0 +1,57 @@
+---
+showAskAi: false
+---
+
+import { GuideDemo } from '../../docs/GuideDemo'
+
+# Walkthroughs
+
+<GuideDemo name="walkthroughs" />
+
+Ask an agent to explain a change or a feature, one step at a time, beside the code.
+
+1. Open **Walkthroughs** and choose **Copy Prompt**.
+2. Paste it into your agent and add a question, such as "Walk me through how login
+   sessions refresh."
+3. Open the walkthrough from the list or the agent's link.
+
+## Follow one
+
+Each step opens the lines, commit, or diff it's about, with the story above it.
+
+| Action | How |
+| --- | --- |
+| Next or previous step | **Cmd/Ctrl+Right** or **Cmd/Ctrl+Left** |
+| Ask about a step | **Copy Step for Agent**, then add your question |
+| Present it to others | **Present**, then the arrow keys or Space. Escape ends it. |
+
+Zero remembers where you stopped. Steps pinned to a commit never change. If other
+code has moved on, the step shows what it expected.
+
+## Publish one
+
+Your agent does this for you. It writes a JSON draft, and Zero checks every path,
+line, and commit before saving it.
+
+```sh
+zero walkthrough schema                # What a draft looks like
+zero walkthrough publish draft.json
+```
+
+```json
+{
+  "project": "/absolute/path/to/repository",
+  "title": "How login sessions refresh",
+  "steps": [
+    { "title": "Where it starts", "body": "Every request passes through `requireSession`." },
+    { "title": "The cookie check", "body": "Expired cookies fall through to refresh.",
+      "file": { "path": "auth/session.go", "lines": [40, 58] } },
+    { "title": "What this branch changes", "body": "Refresh now retries once.",
+      "diff": { "compare": { "kind": "branch", "base": "main" }, "path": "auth/refresh.go", "lines": [12, 30] } }
+  ]
+}
+```
+
+Publish with the `id` it printed to replace a walkthrough. The machine that has the
+files keeps the 100 most recent, outside Git. See [Commands](/docs/cli#walkthroughs)
+for the options.

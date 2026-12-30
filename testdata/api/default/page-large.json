@@ -1,0 +1,51 @@
+{
+  "roots": [
+    "/home/user/markdown"
+  ],
+  "sessionKey": "/home/user/markdown",
+  "viewOnly": false,
+  "project": "/home/user/markdown",
+  "projectUnavailable": false,
+  "broad": false,
+  "rootName": "markdown",
+  "repository": "",
+  "identity": "",
+  "projectKind": "folder",
+  "branch": "",
+  "worktrees": 0,
+  "selected": "logs/huge.log",
+  "at": "",
+  "content": "",
+  "source": "2026-10-12T09:00:00Z info server started\n2026-10-12T09:00:01Z info indexed 42 files\n",
+  "fileSize": 9437184,
+  "hasFile": true,
+  "error": "",
+  "documentType": {
+    "id": "text",
+    "label": "Plain text",
+    "extensions": [
+      ".txt",
+      ".log",
+      ".adoc"
+    ],
+    "filenames": [
+      ".gitignore",
+      ".dockerignore"
+    ],
+    "language": "text",
+    "previewKind": "",
+    "previewLabel": "",
+    "defaultMode": "source",
+    "formattable": false
+  },
+  "binary": false,
+  "tooLarge": false,
+  "previewDisabled": true,
+  "highlightDisabled": true,
+  "searchExcluded": true,
+  "previewError": "",
+  "editable": false,
+  "editBlocked": "tooLarge",
+  "revision": "",
+  "navigationSupported": false
+}

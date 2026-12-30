@@ -1,0 +1,39 @@
+---
+showAskAi: false
+---
+
+import { GuideDemo } from '../../docs/GuideDemo'
+
+# Comment on a web page
+
+<GuideDemo name="ui-feedback" />
+
+Open your app in Zero's browser, point at what's wrong, and send it to your agent.
+
+:::info
+This is experimental. It needs the [desktop app](/docs/getting-started#desktop-app) and
+**Settings › Experimental Features** turned on, in a window for this computer.
+:::
+
+1. Start your dev server, then open **Browser** and enter its address, such as
+   `localhost:5173`. A deployed site works too.
+2. Choose **Comment**. Click an element or drag a rectangle.
+3. Describe the change and press **Cmd/Ctrl+Enter**.
+4. Choose **Feedback › Copy Prompt** and paste it into your agent.
+
+The agent gets the screenshot, the element's selector and styles, the page address, and
+the source location when your framework reports one. It can reply with its own
+screenshot, shown as **Before** and **After**.
+
+## Check the screenshot before you send it
+
+It includes 48 pixels around your selection. Zero hides URL parameters and form values,
+but anything visible on the page is in the picture.
+
+## Good to know
+
+- `localhost` always means the computer running the desktop app, even in a remote window.
+- **External page** marks a site that isn't local, so it may not match your project's code.
+- **Alt+Up** selects the parent element. **Cmd/Ctrl+Shift+C** starts a comment.
+- Sign-ins are kept separately for each connection.
+- Turning experimental features off hides these threads. The CLI still reads them.

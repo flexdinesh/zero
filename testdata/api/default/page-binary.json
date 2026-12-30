@@ -1,0 +1,51 @@
+{
+  "roots": [
+    "/home/user/markdown"
+  ],
+  "sessionKey": "/home/user/markdown",
+  "viewOnly": false,
+  "project": "/home/user/markdown",
+  "projectUnavailable": false,
+  "broad": false,
+  "rootName": "markdown",
+  "repository": "",
+  "identity": "",
+  "projectKind": "folder",
+  "branch": "",
+  "worktrees": 0,
+  "selected": "assets/sample.bin",
+  "at": "",
+  "content": "",
+  "source": "",
+  "fileSize": 24,
+  "hasFile": true,
+  "error": "",
+  "documentType": {
+    "id": "text",
+    "label": "Plain text",
+    "extensions": [
+      ".txt",
+      ".log",
+      ".adoc"
+    ],
+    "filenames": [
+      ".gitignore",
+      ".dockerignore"
+    ],
+    "language": "text",
+    "previewKind": "",
+    "previewLabel": "",
+    "defaultMode": "source",
+    "formattable": false
+  },
+  "binary": true,
+  "tooLarge": false,
+  "previewDisabled": false,
+  "highlightDisabled": true,
+  "searchExcluded": true,
+  "previewError": "",
+  "editable": false,
+  "editBlocked": "binary",
+  "revision": "",
+  "navigationSupported": false
+}

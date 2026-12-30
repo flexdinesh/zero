@@ -1,0 +1,262 @@
+{
+  "id": "fb-3k2q8m",
+  "project": "/home/user/markdown",
+  "branch": "feature/greeting",
+  "threads": [
+    {
+      "number": 1,
+      "status": "open",
+      "awaiting": "agent",
+      "anchor": {
+        "path": "code/main.go",
+        "side": "new",
+        "lines": [7, 7],
+        "text": ["\tfmt.Println(\"hello from zero\") // go-search-token"],
+        "before": ["", "func main() {"],
+        "after": ["}"],
+        "blob": "9f3b5c1d2e4a6b7c8d9e0f1a2b3c4d5e6f708192",
+        "compare": {"kind": "working", "uncommitted": false},
+        "language": "go"
+      },
+      "location": {"state": "anchored", "path": "code/main.go", "side": "new", "lines": [7, 7]},
+      "messages": [
+        {
+          "number": 1,
+          "author": "user",
+          "body": "Keep the greeting in a constant so the CLI and tests share it.",
+          "bodyHTML": "<p>Keep the greeting in a constant so the CLI and tests share it.</p>\n",
+          "createdAt": "2026-11-10T09:12:00Z"
+        }
+      ],
+      "createdAt": "2026-11-10T09:12:00Z",
+      "updatedAt": "2026-11-10T09:12:00Z"
+    },
+    {
+      "number": 2,
+      "status": "resolved",
+      "awaiting": "user",
+      "anchor": {
+        "path": "code/app.js",
+        "side": "new",
+        "lines": [2, 3],
+        "text": ["const root = document.querySelector(\"#app\")", "root.textContent = \"hello\""],
+        "before": ["// app.js"],
+        "after": [""],
+        "blob": "1a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d",
+        "compare": {"kind": "branch", "base": "main", "head": "feature/greeting", "uncommitted": false},
+        "language": "js"
+      },
+      "location": {"state": "moved", "path": "code/app.js", "side": "new", "lines": [4, 5]},
+      "messages": [
+        {
+          "number": 1,
+          "author": "user",
+          "body": "Guard against a missing `#app` element.",
+          "bodyHTML": "<p>Guard against a missing <code>#app</code> element.</p>\n",
+          "createdAt": "2026-11-10T09:14:00Z"
+        },
+        {
+          "number": 2,
+          "author": "agent",
+          "name": "claude",
+          "body": "Added an early return when the element is missing.",
+          "bodyHTML": "<p>Added an early return when the element is missing.</p>\n",
+          "status": "resolved",
+          "image": {
+            "attachment": {
+              "id": "at-c5w2n8p4ke",
+              "mediaType": "image/png",
+              "width": 468,
+              "height": 144,
+              "bytes": 6010,
+              "sha256": "cb8cbeea7e8e35a23ac29fcb5c4b2b8d3278f6107af421031dfeab1751c2eea9"
+            },
+            "available": true
+          },
+          "createdAt": "2026-11-10T09:30:00Z"
+        }
+      ],
+      "createdAt": "2026-11-10T09:14:00Z",
+      "updatedAt": "2026-11-10T09:30:00Z"
+    },
+    {
+      "number": 3,
+      "status": "open",
+      "awaiting": "agent",
+      "anchor": {
+        "path": "config/zero.toml",
+        "side": "old",
+        "lines": [4, 4],
+        "text": ["depth = 3"],
+        "blob": "0f1e2d3c4b5a69788796a5b4c3d2e1f00f1e2d3c",
+        "compare": {"kind": "branch", "base": "main", "head": "feature/greeting", "uncommitted": false},
+        "language": "toml"
+      },
+      "location": {"state": "outdated", "path": "config/zero.toml", "side": "old"},
+      "messages": [
+        {
+          "number": 1,
+          "author": "user",
+          "body": "Why did the default depth change?",
+          "bodyHTML": "<p>Why did the default depth change?</p>\n",
+          "createdAt": "2026-11-10T09:16:00Z"
+        }
+      ],
+      "createdAt": "2026-11-10T09:16:00Z",
+      "updatedAt": "2026-11-10T09:16:00Z"
+    },
+    {
+      "number": 4,
+      "status": "wontfix",
+      "awaiting": "user",
+      "anchor": {
+        "path": "guides/getting-started.md",
+        "side": "new",
+        "language": "markdown"
+      },
+      "location": {"state": "anchored", "path": "guides/getting-started.md", "side": "new"},
+      "messages": [
+        {
+          "number": 1,
+          "author": "user",
+          "body": "Split this guide into install and first run.",
+          "bodyHTML": "<p>Split this guide into install and first run.</p>\n",
+          "createdAt": "2026-11-10T09:18:00Z"
+        },
+        {
+          "number": 2,
+          "author": "agent",
+          "body": "Out of scope for this branch; the guide is rewritten in the docs redesign.",
+          "bodyHTML": "<p>Out of scope for this branch; the guide is rewritten in the docs redesign.</p>\n",
+          "status": "wontfix",
+          "createdAt": "2026-11-10T09:31:00Z"
+        }
+      ],
+      "createdAt": "2026-11-10T09:18:00Z",
+      "updatedAt": "2026-11-10T09:31:00Z"
+    },
+    {
+      "number": 5,
+      "status": "open",
+      "awaiting": "agent",
+      "visual": {
+        "attachment": {
+          "id": "at-7hq2mx4kpa",
+          "mediaType": "image/png",
+          "width": 612,
+          "height": 288,
+          "bytes": 18316,
+          "sha256": "67a507bbd8be7fa1f955576e45316eaad58eaf169893ec2551107d0519c2f5fa"
+        },
+        "rect": {
+          "x": 96,
+          "y": 96,
+          "width": 420,
+          "height": 96
+        },
+        "page": {
+          "url": "http://localhost:5173/settings?tab=billing&session=REDACTED#plan",
+          "title": "Settings · Acme",
+          "viewport": {
+            "width": 1440,
+            "height": 900,
+            "deviceScaleFactor": 2
+          },
+          "scroll": {
+            "x": 0,
+            "y": 1320
+          },
+          "clip": {
+            "x": 1114,
+            "y": 544,
+            "width": 612,
+            "height": 288
+          },
+          "localhost": "viewer"
+        },
+        "element": {
+          "selector": "main form > button[data-testid=\"save\"]",
+          "tag": "button",
+          "role": "button",
+          "name": "Save changes",
+          "text": "Save changes",
+          "box": {
+            "x": 96,
+            "y": 96,
+            "width": 420,
+            "height": 96
+          }
+        },
+        "head": "4e1d8c2b7a9f0e3d5c6b1a2f8e7d9c0b3a4f5e6d",
+        "available": true
+      },
+      "messages": [
+        {
+          "number": 1,
+          "author": "user",
+          "body": "Save overlaps the card edge at 1440 px. Keep it inside the card padding.",
+          "bodyHTML": "<p>Save overlaps the card edge at 1440 px. Keep it inside the card padding.</p>\n",
+          "createdAt": "2026-11-12T14:02:00Z"
+        }
+      ],
+      "createdAt": "2026-11-12T14:02:00Z",
+      "updatedAt": "2026-11-12T14:02:00Z"
+    },
+    {
+      "number": 6,
+      "status": "resolved",
+      "awaiting": "user",
+      "visual": {
+        "attachment": {
+          "id": "at-q3v6ne2wjd",
+          "mediaType": "image/png",
+          "width": 1280,
+          "height": 720,
+          "bytes": 211904,
+          "sha256": "c1a9e7f5d3b1a0f8e6d4c2b0a9f7e5d3c1b0a8f6e4d2c0b9a7f5e3d1c0b8a6f4"
+        },
+        "rect": {
+          "x": 300,
+          "y": 200,
+          "width": 240,
+          "height": 60
+        },
+        "head": "4e1d8c2b7a9f0e3d5c6b1a2f8e7d9c0b3a4f5e6d",
+        "available": false
+      },
+      "messages": [
+        {
+          "number": 1,
+          "author": "user",
+          "body": "This empty state has no call to action.",
+          "bodyHTML": "<p>This empty state has no call to action.</p>\n",
+          "createdAt": "2026-11-18T10:00:00Z"
+        },
+        {
+          "number": 2,
+          "author": "agent",
+          "name": "claude",
+          "body": "Added a \"New project\" button to the empty state.",
+          "bodyHTML": "<p>Added a &quot;New project&quot; button to the empty state.</p>\n",
+          "status": "resolved",
+          "image": {
+            "attachment": {
+              "id": "at-r7k3m2x5qa",
+              "mediaType": "image/png",
+              "width": 468,
+              "height": 144,
+              "bytes": 6010,
+              "sha256": "cb8cbeea7e8e35a23ac29fcb5c4b2b8d3278f6107af421031dfeab1751c2eea9"
+            },
+            "available": true
+          },
+          "createdAt": "2026-11-18T10:20:00Z"
+        }
+      ],
+      "createdAt": "2026-11-18T10:00:00Z",
+      "updatedAt": "2026-11-18T10:20:00Z"
+    }
+  ],
+  "createdAt": "2026-11-10T09:12:00Z",
+  "updatedAt": "2026-11-18T10:20:00Z"
+}
