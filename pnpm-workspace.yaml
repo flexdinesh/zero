@@ -26,7 +26,7 @@ allowBuilds:
 patchedDependencies:
   '@pierre/diffs@1.6.1': patches/@pierre__diffs@1.6.1.patch
   '@pierre/trees@1.0.0-beta.6': patches/@pierre__trees@1.0.0-beta.6.patch
-  vocs@2.10.3: patches/vocs@2.10.3.patch
+  vocs@2.14.1: patches/vocs@2.14.1.patch
 
 # Vocs's own dependencies hold these below their security fixes (decision
 # 0220). Drop each one once Vocs or its dependencies ask for a fixed version.

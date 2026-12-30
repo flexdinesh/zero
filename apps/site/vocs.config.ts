@@ -1,15 +1,59 @@
 import { defineConfig } from 'vocs/config'
+import { install, links, site } from './src/landing/links'
+
+const description =
+  'The code viewer for the agentic era. Read what your agents changed, comment on the line or the page, and get the fix back in the same place.'
+
+// The landing page is React, so its Markdown twin for agents is written here.
+const landingMarkdown = `# Zero
+
+${description}
+
+\`\`\`sh
+${install}
+\`\`\`
+
+For macOS and Linux. [CLI only and other options](${links.quickStart})
+
+- [Review changes](${links.review}): every worktree in one window, as a single diff.
+- [Comment on code](${links.codeFeedback}): your agent reads the thread, changes the code, and replies beside it.
+- [Comment on a web page](${links.browserFeedback})
+- [Walkthroughs](${links.walkthroughs})
+- [Connect your agent](${links.agents})
+- [Work remotely](${links.remote})`
 
 export default defineConfig({
   title: 'Zero',
-  description:
-    'The code viewer for the agentic era. Read what your agents changed, comment on the line or the page, and get the fix back in the same place.',
+  description,
+  baseUrl: site,
   renderStrategy: 'full-static',
   accentColor: 'light-dark(#325dc8, #74ade8)',
   iconUrl: '/favicon.svg',
   logoUrl: { light: '/logo-light.svg', dark: '/logo-dark.svg' },
-  // Absolute, because link crawlers need it. `baseUrl` would also load every asset from the live site.
-  ogImageUrl: 'https://zero.hoplabs.dev/og.png',
+  // Absolute, because link crawlers need it.
+  ogImageUrl: `${site}/og.png`,
+  head: {
+    // Vocs adds <base href={baseUrl}>, which loads every asset from the live site, also on localhost and previews.
+    base: false,
+    link: [{ rel: 'apple-touch-icon', href: '/apple-touch-icon.png' }],
+    meta: {
+      themeColor: [
+        { content: '#ffffff', media: '(prefers-color-scheme: light)' },
+        { content: '#272b32', media: '(prefers-color-scheme: dark)' },
+      ],
+    },
+  },
+  // The host clones without history, so git has no real dates.
+  sitemap: { include: (path) => path !== '/404', lastmod: false },
+  markdown: {
+    output: {
+      components: [
+        { module: './src/landing/Landing.tsx', export: 'Landing', render: () => landingMarkdown },
+        { module: './src/landing/AppShot.tsx', export: 'AppShot', render: () => '' },
+        { module: './src/docs/GuideDemo.tsx', export: 'GuideDemo', render: () => '' },
+      ],
+    },
+  },
   sidebar: [
     {
       text: 'Start',

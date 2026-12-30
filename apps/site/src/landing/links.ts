@@ -1,3 +1,7 @@
+export const site = 'https://zero.hoplabs.dev'
+
+export const install = 'curl -fsSL https://raw.githubusercontent.com/flexdinesh/zero/main/scripts/install.sh | sh'
+
 export const links = {
   docs: '/docs',
   quickStart: '/docs/getting-started',

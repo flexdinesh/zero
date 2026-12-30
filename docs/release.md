@@ -172,5 +172,6 @@ settings:
 | Build variables | `SKIP_DEPENDENCY_INSTALL=1`; `PNPM_VERSION=11.24.0` if the build image ignores `packageManager` |
 
 The filtered install skips the web workspace. `pnpm build:site`
-fails on dead internal links. `not_found_handling` serves `404.html` for unknown
+fails on dead internal links, then `check:output` checks head tags, headings,
+redirects, and cache rules in the built files (decision 0223). `not_found_handling` serves `404.html` for unknown
 paths.

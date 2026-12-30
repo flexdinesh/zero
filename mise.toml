@@ -145,7 +145,10 @@ run = "bash scripts/release/verify.sh"
 description = "Build the docs site; skipped when inputs are unchanged"
 run = "pnpm build:site"
 sources = [
+  "apps/site/public/**/*",
+  "apps/site/scripts/**/*",
   "apps/site/src/**/*",
+  "patches/vocs@*.patch",
   "apps/site/package.json",
   "apps/site/tsconfig.json",
   "apps/site/vocs.config.ts",

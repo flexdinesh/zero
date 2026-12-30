@@ -245,3 +245,4 @@ These explain most of today's architecture:
 | [0220](0220-release-hardening.md) | Release hardening | Accepted; extends 0098 and 0199 |
 | [0221](0221-history-free-repository.md) | A repository without the old history | Accepted; extends 0110 |
 | [0222](0222-row-state-paint-clears-scrollbar-lane.md) | Row state paint clears the scrollbar lane | Partially superseded by 0204; renumbered from 0154 |
+| [0223](0223-steady-fonts-and-clean-site-urls.md) | Steady fonts and clean URLs on the site | Accepted; amends 0103 and 0142 |
