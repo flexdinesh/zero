@@ -48,16 +48,30 @@ Only the manual workflow publishes.
    and run it. The workflow selects the tag for its dispatched commit and
    uses the same release commands as a local build. A tag push does not
    trigger publication.
-3. After verification, the workflow publishes the assets on a GitHub Release,
-   marks it latest, and publishes the amd64/arm64 image to
+3. After verification, the run waits for [approval](#approval). Approve it on
+   the run's page under **Review deployments**.
+4. The workflow then publishes the assets on a GitHub Release, marks it latest,
+   and publishes the amd64/arm64 image to
    `ghcr.io/flexdinesh/zero:<version>` and `ghcr.io/flexdinesh/zero:latest`.
    Publishing uses the workflow's `GITHUB_TOKEN`. It also signs a
    [provenance attestation](#provenance) for each asset and the image.
-4. Read the run's summary page. It names the outcome and tag, the commit, and
+5. Read the run's summary page. It names the outcome and tag, the commit, and
    its full commit message, including when nothing new was released.
 
 Re-running a published commit preserves its release assets. To ship a fix,
 merge the fix to `main` and dispatch the next patch release.
+
+### Approval
+
+The `publish` job runs in the `release` environment and waits for a reviewer
+before it gets its write token. The image is pushed only after it, so one
+approval covers both. The gate is a repository setting: the environment needs a
+required reviewer and only `main` as a deployment branch. Without it, GitHub
+creates the environment unprotected and publishes with no approval. Leave
+"Prevent self-review" off while there is one maintainer.
+
+Approve within 30 days, before the built files expire and GitHub fails the run.
+A waiting run holds back the next one; reject it to drop the release.
 
 ## Assets
 
@@ -111,6 +125,8 @@ To update one, resolve the new tag to its commit and change both.
 - An image package that an earlier repository created refuses the new one's
   `GITHUB_TOKEN`. In the package's settings, under **Manage Actions access**, add
   the new repository with the **Write** role before the first release.
+- Environments do not carry over. Create `release` with its reviewer before the
+  first release ([approval](#approval)).
 
 ## Install and update
 

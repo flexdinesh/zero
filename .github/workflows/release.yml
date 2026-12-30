@@ -65,6 +65,9 @@ jobs:
   publish:
     needs: [check, build]
     runs-on: ubuntu-latest
+    # Waits for the reviewer set on this environment (docs/release.md#approval).
+    # `image` needs this job, so one approval covers both.
+    environment: release
     permissions:
       contents: write
       # Sign and store the provenance attestation.
