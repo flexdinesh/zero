@@ -8,7 +8,7 @@
   },
   "type": "module",
   "scripts": {
-    "build:site": "pnpm --filter @zero/site build",
+    "build:site": "pnpm --filter @zero/site build && pnpm --filter @zero/site check:output",
     "build:web": "pnpm --filter @zero/web build",
     "check": "mise run check:pr",
     "dev:site": "pnpm --filter @zero/site dev",

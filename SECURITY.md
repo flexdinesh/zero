@@ -15,5 +15,5 @@ gets fixes. Run `zero update` before you report.
 
 ## What to expect from Zero
 
-[Security](https://zero.hoplabs.dev/docs/security/) explains what Zero can read
+[Security](https://zero.hoplabs.dev/docs/security) explains what Zero can read
 and change, who can reach it, and what it sends out.

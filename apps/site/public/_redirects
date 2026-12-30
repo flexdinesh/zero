@@ -14,3 +14,7 @@
 /docs/editing/ /docs/explore#edit-a-file 301
 /docs/code-navigation /docs/explore#go-to-definition 301
 /docs/code-navigation/ /docs/explore#go-to-definition 301
+
+# Vocs links to /docs/x.md but writes /assets/md/docs/x.md. The first rule keeps the second off its own target.
+/assets/md/* /assets/md/:splat 200
+/*.md /assets/md/:splat.md 200

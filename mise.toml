@@ -146,6 +146,9 @@ description = "Build the docs site; skipped when inputs are unchanged"
 run = "pnpm build:site"
 sources = [
   "apps/site/src/**/*",
+  "apps/site/public/**/*",
+  "apps/site/scripts/**/*",
+  "patches/vocs@*.patch",
   "apps/site/package.json",
   "apps/site/tsconfig.json",
   "apps/site/vocs.config.ts",

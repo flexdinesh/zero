@@ -9,7 +9,7 @@
 
 **The code viewer for the agentic era.**
 
-[Website](https://zero.hoplabs.dev) · [Docs](https://zero.hoplabs.dev/docs/) · [Quick start](#quick-start) · [Contributing](CONTRIBUTING.md)
+[Website](https://zero.hoplabs.dev) · [Docs](https://zero.hoplabs.dev/docs) · [Quick start](#quick-start) · [Contributing](CONTRIBUTING.md)
 
 [![Latest release](https://img.shields.io/github/v/release/flexdinesh/zero?label=release)](https://github.com/flexdinesh/zero/releases/latest)
 [![MIT license](https://img.shields.io/github/license/flexdinesh/zero)](LICENSE)
@@ -36,23 +36,23 @@ zero .
 ```
 
 macOS and Linux, no sudo. This installs the CLI and the desktop app, then opens
-the current folder. [CLI only, updates, and uninstall →](https://zero.hoplabs.dev/docs/getting-started/)
+the current folder. [CLI only, updates, and uninstall →](https://zero.hoplabs.dev/docs/getting-started)
 
 ## Usage
 
-- **[Explore code](https://zero.hoplabs.dev/docs/explore/).** Every file, search, and go to definition.
+- **[Explore code](https://zero.hoplabs.dev/docs/explore).** Every file, search, and go to definition.
   One Go binary, a 9 MB CLI download, no Electron.
-- **[Review changes](https://zero.hoplabs.dev/docs/review/).** Switch between worktrees and read
+- **[Review changes](https://zero.hoplabs.dev/docs/review).** Switch between worktrees and read
   uncommitted work, commits, and branches as one live diff.
-- **[Comment on code](https://zero.hoplabs.dev/docs/code-feedback/).** Mark a line. Your agent fixes it
+- **[Comment on code](https://zero.hoplabs.dev/docs/code-feedback).** Mark a line. Your agent fixes it
   and replies in the thread.
-- **[Comment on a web page](https://zero.hoplabs.dev/docs/browser-feedback/).** Open your app in the
+- **[Comment on a web page](https://zero.hoplabs.dev/docs/browser-feedback).** Open your app in the
   built-in browser, local or deployed, and point at what to change. Experimental.
-- **[Follow a walkthrough](https://zero.hoplabs.dev/docs/walkthroughs/).** Your agent guides you through
+- **[Follow a walkthrough](https://zero.hoplabs.dev/docs/walkthroughs).** Your agent guides you through
   its change, step by step.
-- **[Connect your agent](https://zero.hoplabs.dev/docs/agents/).** Any agent works, over the CLI or MCP.
+- **[Connect your agent](https://zero.hoplabs.dev/docs/agents).** Any agent works, over the CLI or MCP.
   `zero mcp config` prints the setup.
-- **[Work remotely](https://zero.hoplabs.dev/docs/remote/).** Open a remote box with
+- **[Work remotely](https://zero.hoplabs.dev/docs/remote).** Open a remote box with
   `zero ~/code --remote`, or a container with `zero attach docker://web`.
 
 ## License

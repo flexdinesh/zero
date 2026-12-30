@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "build": "vocs build",
+    "check:output": "node scripts/check-output.mjs",
     "dev": "vocs dev",
     "preview": "vocs preview",
     "typecheck": "tsc --noEmit"
@@ -14,8 +15,8 @@
     "lucide-react": "1.43.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "vocs": "2.10.3",
-    "waku": "1.0.0-rc.3"
+    "vocs": "2.14.1",
+    "waku": "1.0.0-rc.5"
   },
   "devDependencies": {
     "@types/node": "22.19.21",

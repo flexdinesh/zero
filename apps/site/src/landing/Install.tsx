@@ -2,8 +2,8 @@
 
 import { Check, Copy } from 'lucide-react'
 import { useRef, useState } from 'react'
+import { install } from './links'
 
-const command = 'curl -fsSL https://raw.githubusercontent.com/flexdinesh/zero/main/scripts/install.sh | sh'
 const labels = { idle: 'Copy', copied: 'Copied', failed: 'Press Cmd/Ctrl+C', failedTouch: 'Hold text to copy' }
 
 export function Install() {
@@ -12,7 +12,7 @@ export function Install() {
 
   async function copy() {
     try {
-      await navigator.clipboard.writeText(command)
+      await navigator.clipboard.writeText(install)
       setStatus('copied')
     } catch {
       // The browser refused the clipboard: select the command to copy by hand.
@@ -26,7 +26,7 @@ export function Install() {
     <div className="landing-install">
       {/* Scrolls sideways when it doesn't fit, so the keyboard needs to reach it. */}
       <code ref={code} tabIndex={0}>
-        {command}
+        {install}
       </code>
       <button type="button" data-status={status} onClick={() => void copy()}>
         <Copy size={18} aria-hidden="true" />
