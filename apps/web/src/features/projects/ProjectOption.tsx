@@ -1,9 +1,9 @@
-import { CheckIcon, CornerDownLeftIcon, FolderGit2Icon, FolderIcon, FolderOpenIcon, FolderSearchIcon, GitForkIcon, HistoryIcon } from "lucide-react"
+import { CheckIcon, CornerDownLeftIcon, FolderGit2Icon, FolderIcon, FolderOpenIcon, FolderSearchIcon, GitForkIcon } from "lucide-react"
 
 import type { PickerRow } from "./project-picker.ts"
 
 // OptionIcon and OptionText draw a row's icon and text; Welcome's project
-// list shares them.
+// list shares them, and the launcher the icon and path.
 export function OptionIcon({ row }: { row: PickerRow }) {
   switch (row.kind) {
     case "browse": return <FolderSearchIcon aria-hidden="true" />
@@ -20,12 +20,11 @@ export function OptionIcon({ row }: { row: PickerRow }) {
 }
 
 // OptionPath truncates from the start so the deepest folders stay visible.
-function OptionPath({ path, title = path }: { path: string; title?: string }) {
+export function OptionPath({ path, title = path }: { path: string; title?: string }) {
   return <span className="project-option-path project-option-path-tail" title={title}><span dir="ltr">{path}</span></span>
 }
 
-// last marks the project last opened when choosing one (decision 0153).
-export function OptionText({ row, last = false }: { row: PickerRow; last?: boolean }) {
+export function OptionText({ row }: { row: PickerRow }) {
   switch (row.kind) {
     case "browse":
       return <>
@@ -59,7 +58,6 @@ export function OptionText({ row, last = false }: { row: PickerRow; last?: boole
         {row.disabled && <span className={row.problem ? "project-option-meta project-option-problem" : "project-option-meta"} title={row.problem || undefined}>{row.note}</span>}
         {row.worktrees > 1 && <span className="project-option-meta">{row.worktrees} worktrees</span>}
         {row.current && <span className="project-option-current"><CheckIcon aria-hidden="true" />Current</span>}
-        {last && !row.current && <span className="project-option-current"><HistoryIcon aria-hidden="true" />Last opened</span>}
       </>
   }
 }

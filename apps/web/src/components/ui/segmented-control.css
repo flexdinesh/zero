@@ -23,6 +23,12 @@
   background: transparent;
 }
 
+/* field stands beside selects and fields; the pressed segment is a stronger
+   fill, since the surface it lifts to elsewhere is its own ground here. */
+.ui-segmented[data-size="field"] {
+  height: var(--field-height-touch, var(--field-height));
+}
+
 .ui-segmented-item {
   display: inline-flex;
   min-width: 0;
@@ -86,6 +92,16 @@
   box-shadow: none;
 }
 
+.ui-segmented[data-size="field"] .ui-segmented-item {
+  min-width: var(--control-lg);
+}
+
+.ui-segmented[data-size="field"] .ui-segmented-item[aria-pressed="true"],
+.ui-segmented[data-size="field"] .ui-segmented-item[aria-pressed="true"]:hover:not(:disabled, [aria-disabled="true"]) {
+  background: var(--color-row-selected);
+  box-shadow: none;
+}
+
 .ui-segmented-item:focus-visible {
   outline: 1px solid var(--color-focus);
   outline-offset: -1px;
@@ -105,6 +121,10 @@
   /* Segments touch so view and zoom controls fit at 320px. */
   .ui-segmented[data-size="md"] {
     gap: 0;
+  }
+
+  :where(:root:not([data-density="pointer"])) .ui-segmented[data-size="field"] {
+    --field-height-touch: var(--control-touch);
   }
 
   :where(:root:not([data-density="pointer"])) .ui-segmented[data-size="sm"] {

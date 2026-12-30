@@ -69,7 +69,7 @@ test("inline blame marks uncommitted lines, opens from the palette, and follows 
 
   await page.getByRole("button", { name: "Settings", exact: true }).click()
   const dialog = page.getByRole("dialog", { name: "Settings", exact: true })
-  await dialog.getByRole("combobox", { name: "Source Control: Inline Blame" }).selectOption("off")
+  await dialog.getByRole("switch", { name: "Source Control: Inline Blame" }).click()
   await page.keyboard.press("Escape")
   await expect(dialog).toBeHidden()
   await source(page).locator('[data-line="2"] .source-document-line-content').click()

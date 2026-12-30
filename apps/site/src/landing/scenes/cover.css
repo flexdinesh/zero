@@ -6,63 +6,57 @@
   position: absolute;
   top: 32px;
   left: 32px;
-  width: 520px;
+  width: 560px;
   height: 560px;
 }
 
-.cv .zs-window > .ss-window__bar {
-  position: relative;
-}
-
-.cv .zs-window .ss-window__title {
-  position: absolute;
-  left: 50%;
-  flex: none;
-  margin: 0;
-  translate: -50% 0;
-}
-
-.cv .cv-dim {
-  color: var(--l-muted);
-}
-
-.cv .cv-rest {
-  position: absolute;
-  top: 120px;
-  left: 400px;
-}
-
-/* Breadcrumbs above the source */
-.cv .cv-crumbs {
+/* The tab strip leads with history. */
+.cv .cv-strip {
   display: flex;
+  flex: none;
   align-items: center;
-  height: 26px;
-  padding: 0 16px;
-  font-size: 11px;
+  gap: 12px;
+  padding-left: 8px;
+}
+
+.cv .cv-strip .zs-tabs {
+  flex: 1;
+  padding-left: 0;
+}
+
+.cv .cv-nav {
+  width: 14px;
+  height: 14px;
   color: var(--l-muted);
-  border-bottom: 1px solid var(--l-border);
 }
 
-.cv .cv-crumb {
-  display: inline-flex;
-  align-items: center;
-}
-
-.cv .cv-crumb svg {
-  width: 11px;
-  height: 11px;
-  margin: 0 4px;
-}
-
-.cv .cv-crumb[data-file] {
-  color: var(--l-text);
-}
-
-/* Source lines; the change marker sits on the gutter's edge. */
+/* Source lines */
 .cv .cv-source {
-  padding-top: 2px;
+  padding-top: 10px;
 }
 
+.cv .zs-line {
+  font-size: 12.5px;
+}
+
+.cv .zs-src {
+  grid-template-columns: 38px minmax(0, 1fr);
+}
+
+.cv .zs-ln {
+  padding-right: 4px;
+  font-size: 12px;
+}
+
+.cv .zs-line.cv-line {
+  transition: background-color 0.15s ease;
+}
+
+.cv .zs-line.cv-line[data-settled] {
+  background: var(--l-surface-2);
+}
+
+/* The change marker sits on the gutter's edge. */
 .cv .cv-line .zs-code {
   box-shadow: inset 2px 0 0 transparent;
   transition: box-shadow 0.4s ease;
@@ -72,36 +66,47 @@
   box-shadow: inset 2px 0 0 var(--l-accent);
 }
 
-/* The thread: an editor zone under its line. */
+/* The thread: a full-width band under its line. */
 .cv .cv-thread {
   will-change: transform;
-  max-width: 356px;
-  margin: 6px 16px 8px 40px;
-  padding: 10px 12px;
-  font-family: var(--l-sans);
-  font-size: 12.5px;
-  line-height: 1.45;
+  padding: 10px 0 10px 16px;
+  font-family: var(--l-ui);
+  font-size: 13px;
+  line-height: 1.5;
   color: var(--l-text);
-  background: var(--l-surface);
-  border: 1px solid var(--l-border);
-  box-shadow: inset 2px 0 0 var(--l-accent);
+  background: var(--l-surface-2);
+  border-block: 1px solid var(--l-border);
+}
+
+.cv .cv-thread > * {
+  max-width: 372px;
 }
 
 .cv .cv-thread-head {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding-bottom: 8px;
+  gap: 12px;
+  padding-bottom: 6px;
+}
+
+.cv .cv-place {
   font-family: var(--l-mono);
-  font-size: 11px;
+  font-size: 11.5px;
+  color: var(--l-muted);
 }
 
 .cv .cv-thread-status {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  font-weight: 650;
+  font-weight: 600;
   color: var(--l-text);
+}
+
+.cv .cv-thread-status[data-new] {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--l-muted);
 }
 
 .cv .cv-thread-status .ss-states {
@@ -113,7 +118,10 @@
   display: block;
   width: 14px;
   height: 14px;
-  color: var(--l-muted);
+}
+
+.cv .cv-thread-status svg {
+  color: var(--l-text-2);
 }
 
 .cv .cv-thread-status[data-resolved] svg {
@@ -123,15 +131,15 @@
 .cv .cv-message {
   display: flex;
   flex-direction: column;
-  gap: 1px;
   padding-bottom: 8px;
 }
 
 .cv .cv-author {
+  display: block;
   font-family: var(--l-mono);
-  font-size: 10.5px;
-  line-height: 1.2;
-  color: var(--l-text-2);
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--l-text);
 }
 
 .cv .cv-agent {
@@ -140,27 +148,19 @@
 
 .cv .cv-time {
   margin-left: 8px;
+  font-family: var(--l-ui);
   color: var(--l-muted);
-  opacity: 0;
-  transition: opacity 0.3s ease;
-}
-
-.cv .cv-time[data-show] {
-  opacity: 1;
 }
 
 .cv .cv-draft {
-  --ss-draft-pad-y: 3px;
+  --ss-draft-pad-y: 6px;
   --ss-draft-pad-x: 8px;
   --ss-draft-ring: var(--l-accent);
-  --ss-draft-radius: 0px;
-  line-height: 1.35;
+  --ss-draft-radius: 6px;
 }
 
-.cv .cv-event {
-  font-family: var(--l-mono);
-  font-size: 10.5px;
-  color: var(--l-muted);
+.cv .cv-draft[data-editing] > .ss-draft__box {
+  background: var(--l-hover);
 }
 
 .cv .cv-composer-foot {
@@ -168,8 +168,7 @@
   align-items: center;
   gap: 8px;
   padding-bottom: 2px;
-  font-family: var(--l-mono);
-  font-size: 10.5px;
+  font-size: 12px;
 }
 
 .cv .cv-hint {
@@ -179,8 +178,9 @@
 
 .cv .cv-button {
   padding: 3px 10px;
-  font-size: 11px;
+  font-weight: 500;
   color: var(--l-text-2);
+  border-radius: 6px;
 }
 
 .cv .cv-button-primary {
@@ -192,25 +192,30 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 12px;
   color: var(--l-text-2);
 }
 
 .cv .cv-folded svg {
   flex: none;
-  width: 13px;
-  height: 13px;
+  width: 14px;
+  height: 14px;
   color: var(--l-add-mark);
+}
+
+.cv .cv-rest {
+  position: absolute;
+  top: 120px;
+  left: 400px;
 }
 
 /* The agent's CLI: the transcript from the top, the input at the foot. */
 .cv .cv-terminal {
   position: absolute;
-  top: 72px;
+  top: 84px;
   right: 32px;
   bottom: 32px;
   z-index: 10;
-  width: 352px;
+  width: 340px;
 }
 
 .cv .cv-terminal > .ss-window__body {
@@ -231,9 +236,10 @@
 
 .cv .cv-user {
   margin: 2px 0 8px;
-  padding: 3px 8px;
+  padding: 4px 8px;
   color: #f1f1f3;
   background: rgb(255 255 255 / 0.07);
+  border-radius: 6px;
 }
 
 .cv .cv-tool {
@@ -287,9 +293,10 @@
   align-items: center;
   gap: 8px;
   margin-top: auto;
-  padding: 6px 10px;
+  padding: 7px 10px;
   color: #f1f1f3;
-  border: 1px solid rgb(255 255 255 / 0.14);
+  background: rgb(255 255 255 / 0.06);
+  border-radius: 6px;
 }
 
 .cv .cv-input-sigil {
@@ -297,6 +304,5 @@
 }
 
 .cv .cv-placeholder {
-  margin-left: -6px;
-  color: #63636b;
+  color: #8a919c;
 }

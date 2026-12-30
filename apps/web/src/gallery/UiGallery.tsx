@@ -22,6 +22,7 @@ import { Slider } from "../components/ui/slider.tsx"
 import { Select } from "../components/ui/select.tsx"
 import { TextArea, TextField } from "../components/ui/text-field.tsx"
 import { Checkbox } from "../components/ui/checkbox.tsx"
+import { Switch } from "../components/ui/switch.tsx"
 import { ToggleButton, ToggleGlyph } from "../components/ui/toggle-button.tsx"
 import { ViewHeader } from "../components/ui/view-header.tsx"
 import { useTheme } from "../settings/ThemeProvider.tsx"
@@ -112,6 +113,14 @@ export default function UiGallery() {
           <Checkbox label="Stage file" checked={caseSensitive} onCheckedChange={setCaseSensitive} />
           <Checkbox label="Stage part of a file" checked="mixed" onCheckedChange={() => undefined} />
           <Checkbox label="Stage read-only" checked disabledReason="This folder is read-only" onCheckedChange={() => undefined} />
+        </Row>
+      </Section>
+
+      <Section title="Switch">
+        <Row>
+          <Switch aria-label="Word wrap" checked={caseSensitive} onCheckedChange={setCaseSensitive} />
+          <Switch aria-label="Inline blame" checked onCheckedChange={() => undefined} />
+          <Switch aria-label="Locked" checked disabled onCheckedChange={() => undefined} />
         </Row>
       </Section>
 

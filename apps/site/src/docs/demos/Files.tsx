@@ -1,9 +1,9 @@
 'use client'
 
-import { ChevronDownIcon, ChevronRightIcon, FileCodeIcon, FileIcon, FileTextIcon, FolderIcon, FolderOpenIcon, SearchIcon } from 'lucide-react'
+import { ChevronDownIcon, ChevronRightIcon, FileIcon, FileTextIcon, FolderIcon, FolderOpenIcon, SearchIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Field, Kbd, Popover, Row, Segmented, Stage, States, type Act } from '../../landing/kit'
-import { SourceLine, Tabs, ZeroWindow, fn, kw, num, str } from '../../landing/scenes/app'
+import { Page, SourceLine, Tabs, TsIcon, ZeroWindow, fn, kw, num, str } from '../../landing/scenes/app'
 import { demoSpeed } from './timing'
 import './files.css'
 
@@ -17,7 +17,7 @@ const frame = {
 const files = ['health.ts', 'orders.ts', 'routes.ts', 'server.ts', 'config.yaml', 'package.json', 'README.md']
 
 function fileIcon(name: string) {
-  if (name.endsWith('.ts')) return <FileCodeIcon />
+  if (name.endsWith('.ts')) return <TsIcon />
   if (name.endsWith('.md')) return <FileTextIcon />
   return <FileIcon />
 }
@@ -45,7 +45,7 @@ function FileWindow({ file, previous, tools, children }: {
   return (
     <ZeroWindow title={file + ' · api'} active="files" side={<Explorer file={file} />}>
       <Tabs tabs={[...tabs, { name: file, icon: fileIcon(file), active: true }]} trailing={tools} />
-      {children}
+      <Page>{children}</Page>
       <span data-target="margin" className="gf-margin" />
     </ZeroWindow>
   )
@@ -109,7 +109,7 @@ function GoToFile({ picker, query }: Browse) {
         <>
           <div className="gf-group">recently opened</div>
           <Row pad={8} selected lead={<FileIcon />} title="config.yaml" />
-          <Row pad={8} lead={<FileCodeIcon />} title="routes.ts" meta="src" />
+          <Row pad={8} lead={<TsIcon />} title="routes.ts" meta="src" />
         </>
       )}
     </Popover>

@@ -1,6 +1,6 @@
 # 0210: Floating page and cards
 
-- Status: Accepted
+- Status: Accepted; its scenes consequence superseded by [0224](0224-launcher-settings-switches-and-scene-look.md)
 - Date: 2026-12-20
 - Supersedes: [0102](0102-sharp-slate-panes.md)'s square corners, hairline
   panes, active tab and activity row; [0056](0056-borderless-editor-tabs.md)'s

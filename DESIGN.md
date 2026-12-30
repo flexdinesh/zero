@@ -115,7 +115,7 @@ typography:
     fontSize: "0.8125rem"
   source:
     fontFamily: "\"JetBrains Mono Variable\", ui-monospace, \"SFMono-Regular\", Consolas, \"Liberation Mono\", monospace"
-    fontSize: "0.90625rem"
+    fontSize: "0.875rem"
     lineHeight: "1.5rem"
   site-display:
     fontFamily: "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif"
@@ -318,7 +318,7 @@ Don't:
 - Don't center preview prose or substitute generic heading/body tokens for the preview scale.
 - Don't introduce decorative gradients, fully round containers, heavy shadows, or cards around document sections.
 - Don't rely on color alone for focus, errors, or status, or for selection outside rows; selected rows are a fill alone (decision 0204).
-- (+6 more)
+- (+7 more)
 Components (46): Primitives, Activity bar, Explorer, Project picker, Choose a project, Line selection, Footer, Settings, Command palette, Quick Open, Content search, Find in file, Source Control, Review tabs, Walkthroughs, Feedback, Screen comments, Panels, Markdown, code, diagrams, Install field, App screenshot, Feature, Tag, Docs sidebar, Docs content bar (+21 more in DESIGN.md)
 Map: apps/web/src/styles/tokens.css
 Map: apps/web/src/components/ui/

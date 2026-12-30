@@ -1,0 +1,70 @@
+/* A squared track in the control radius, so it sits with fields and buttons.
+   Its edge holds 3:1 when off (WCAG 1.4.11); on, the fill does. */
+.ui-switch {
+  position: relative;
+  display: inline-flex;
+  box-sizing: border-box;
+  width: 1.875rem;
+  height: 1.125rem;
+  flex: none;
+  align-items: center;
+  padding: calc(var(--space-1) / 2);
+  border: 1px solid var(--color-field-border);
+  border-radius: var(--radius-control);
+  background: var(--color-field-bg);
+  cursor: pointer;
+}
+
+.ui-switch-knob {
+  width: var(--icon-xs);
+  box-sizing: border-box;
+  height: 100%;
+  border-radius: var(--radius-mark);
+  /* Forced colors keep the edge when they drop the fill. */
+  border: 1px solid transparent;
+  background: var(--color-text-secondary);
+  transition: transform var(--duration-base) var(--ease-out-expo);
+}
+
+.ui-switch[aria-checked="true"] {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+}
+
+.ui-switch[aria-checked="true"] > .ui-switch-knob {
+  background: var(--color-on-accent);
+  transform: translateX(var(--icon-xs));
+}
+
+.ui-switch:hover:not(:disabled) {
+  border-color: var(--color-accent);
+}
+
+.ui-switch[aria-checked="true"]:hover:not(:disabled) {
+  background: var(--color-accent-hover);
+}
+
+.ui-switch:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.ui-switch:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+@media (max-width: 48rem) {
+  /* The target grows to touch size around the track. */
+  :where(:root:not([data-density="pointer"])) .ui-switch::after {
+    position: absolute;
+    inset: calc((100% - var(--control-touch)) / 2);
+    content: "";
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-switch-knob {
+    transition: none;
+  }
+}

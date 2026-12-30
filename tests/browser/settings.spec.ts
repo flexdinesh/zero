@@ -48,7 +48,7 @@ test("settings categories, global search, and modified filter compose and recove
   // A browser cannot show desktop notifications, so it offers no settings for them.
   await expect(categories.getByRole("button", { name: "Notifications" })).toHaveCount(0)
   await categories.getByRole("button", { name: "Code Navigation" }).click()
-  await expect(dialog.getByRole("combobox", { name: "Code Navigation: Language Servers" })).toBeVisible()
+  await expect(dialog.getByRole("group", { name: "Code Navigation: Language Servers" })).toBeVisible()
   await expect(dialog.getByRole("spinbutton")).toHaveCount(0)
   await search.fill("nord")
   await expect(dialog.getByRole("status")).toHaveText("1 setting")
@@ -78,6 +78,36 @@ test("settings categories, global search, and modified filter compose and recove
   await expect(page.getByRole("button", { name: "Settings", exact: true })).toBeFocused()
 })
 
+// Rows paint nothing under the pointer; only their controls answer it
+// (decision 0224).
+test("controls answer the pointer, rows do not, and a reset keeps focus on its setting", async ({ page }) => {
+  await page.goto(`/?project=${rootParam}`)
+  await page.getByRole("button", { name: "Settings", exact: true }).click()
+  const dialog = page.getByRole("dialog", { name: "Settings", exact: true })
+  const row = dialog.locator('[data-setting="theme"]')
+  const paint = () => row.evaluate((element) => [getComputedStyle(element).backgroundColor, getComputedStyle(element, "::before").content])
+  const atRest = await paint()
+  await row.hover()
+  expect(await paint()).toEqual(atRest)
+
+  const blame = dialog.getByRole("switch", { name: "Source Control: Inline Blame" })
+  await expect(blame).toBeChecked()
+  await dialog.getByText("Inline Blame", { exact: false }).first().click()
+  await expect(blame).not.toBeChecked()
+  await dialog.getByRole("button", { name: "Reset Inline Blame" }).click()
+  await expect(blame).toBeChecked()
+  await expect(blame).toBeFocused()
+
+  const servers = dialog.getByRole("group", { name: "Code Navigation: Language Servers" })
+  const ask = servers.getByRole("button", { name: "Ask" })
+  await expect(ask).toHaveAttribute("aria-pressed", "true")
+  await servers.getByRole("button", { name: "Off" }).click()
+  await expect(ask).toHaveAttribute("aria-pressed", "false")
+  await dialog.getByRole("button", { name: "Reset Language Servers" }).click()
+  await expect(ask).toHaveAttribute("aria-pressed", "true")
+  await expect(ask).toBeFocused()
+})
+
 test("settings keeps controls and footer reachable on short desktop and mobile", async ({ page }) => {
   for (const viewport of [{ width: 1280, height: 480 }, { width: 390, height: 667 }]) {
     await page.setViewportSize(viewport)
@@ -88,7 +118,7 @@ test("settings keeps controls and footer reachable on short desktop and mobile",
     await font.fill("20")
     const categories = dialog.getByRole("navigation", { name: "Settings categories" })
     await categories.getByRole("button", { name: "Code Navigation" }).click()
-    const servers = dialog.getByRole("combobox", { name: "Code Navigation: Language Servers" })
+    const servers = dialog.getByRole("group", { name: "Code Navigation: Language Servers" })
     await servers.scrollIntoViewIfNeeded()
     await expect(servers).toBeInViewport()
     const reset = dialog.getByRole("button", { name: "Reset all", exact: true })

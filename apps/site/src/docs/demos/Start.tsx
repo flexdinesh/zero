@@ -7,7 +7,7 @@ import {
 } from 'lucide-react'
 import { Caret, Collapse, Field, Kbd, Popover, Prompt, Row, Stage, Window, type Act } from '../../landing/kit'
 import { Mark } from '../../landing/Mark'
-import { SourceLine, Tabs, ZeroWindow, fn, num, str } from '../../landing/scenes/app'
+import { Page, SourceLine, Tabs, ZeroWindow, fn, num, str } from '../../landing/scenes/app'
 import { demoSpeed } from './timing'
 import './start.css'
 
@@ -89,7 +89,7 @@ function Workspace({ page, repo = 'atlas', picking = false }: { page: Page; repo
   return (
     <ZeroWindow title={`${page} · ${repo}`} active="files" side={<Explorer repo={repo} page={page} picking={picking} />}>
       <Tabs tabs={[{ name: page, active: true, icon: page === 'Welcome' ? <Mark /> : page === 'README.md' ? <FileTextIcon /> : <FileCodeIcon /> }]} />
-      <div key={repo + page} className="zstart-content"><Document page={page} repo={repo} /></div>
+      <Page><div key={repo + page} className="zstart-content"><Document page={page} repo={repo} /></div></Page>
     </ZeroWindow>
   )
 }

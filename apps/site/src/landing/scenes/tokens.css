@@ -1,20 +1,27 @@
 /*
- * The scenes' slate (decisions 0102, 0141): colors, type, and resets for the
- * Stageshow scenes behind the README cover and the docs demos. Only their
+ * The scenes' slate (decisions 0102, 0141, 0224): the app's own colors, type,
+ * and resets for the Stageshow scenes behind the README cover and the docs
+ * demos. Only their
  * recorders load it; the landing has its own tokens (decision 0213).
  */
 @import '@fontsource-variable/inter';
 
 .landing {
   --l-bg: light-dark(#ffffff, #272b32);
-  --l-surface: light-dark(#ffffff, #2e323b);
-  --l-surface-2: light-dark(#f4f5f7, #343944);
-  --l-chrome: light-dark(#f4f5f7, #2e323b);
+  /* The document's page, fills set into it, and overlays above it. */
+  --l-surface: light-dark(#ffffff, #272b32);
+  --l-surface-2: light-dark(#f9fafb, #2e323b);
+  --l-raised: light-dark(#ffffff, #343944);
+  /* The ground the page floats on: title band, rail, sidebar, and tabs. */
+  --l-chrome: light-dark(#f4f5f7, #1d2026);
+  --l-line: light-dark(rgb(227 229 233 / 0.7), rgb(62 68 79 / 0.7));
+  --l-hover: light-dark(rgb(36 39 44 / 0.08), rgb(220 224 229 / 0.08));
+  --l-active: light-dark(rgb(36 39 44 / 0.12), rgb(220 224 229 / 0.12));
   --l-border: light-dark(#e3e5e9, #3e444f);
   --l-text: light-dark(#24272c, #dce0e5);
   --l-text-2: light-dark(#4b515b, #b0b6c2);
-  --l-muted: light-dark(#5b616c, #a2a8b4);
-  --l-line-number: light-dark(#5b616c, #9aa0ab);
+  --l-muted: light-dark(#5e6571, #959ca9);
+  --l-line-number: light-dark(#5e6571, #959ca9);
   --l-accent: light-dark(#325dc8, #74ade8);
   --l-accent-hover: light-dark(#2348ac, #a8cdf5);
   --l-accent-subtle: light-dark(#dbe5fa, #2f4563);
@@ -27,10 +34,12 @@
   --l-del: light-dark(#f9e1df, #4a2f33);
   --l-del-text: light-dark(#7f1d1d, #f6c9cd);
   --l-del-mark: light-dark(#b8332c, #ee8f98);
-  --l-keyword: light-dark(#7c3aed, #c4a1f5);
-  --l-string: light-dark(#1d7a43, #8fc97a);
-  --l-function: light-dark(#325dc8, #74ade8);
-  --l-number: light-dark(#a3500b, #e5a96b);
+  --l-keyword: light-dark(#cf222e, #ff9389);
+  --l-string: light-dark(#0a3069, #a5d6ff);
+  --l-function: light-dark(#6639ba, #d2a8ff);
+  --l-number: light-dark(#0550ae, #79c0ff);
+  --l-variable: light-dark(#953800, #79c0ff);
+  --l-type: light-dark(#0550ae, #f5a05f);
   --l-mark: light-dark(#f2502e, #ff6b4a);
   --l-mark-ink: light-dark(#2b2d33, #ffffff);
   --l-mono: 'JetBrains Mono Variable', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;

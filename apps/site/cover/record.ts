@@ -77,12 +77,14 @@ async function recordLoop(browser: Browser, url: string, theme: Theme) {
 
 async function encode(dir: string, theme: Theme) {
   const target = path.join(out, `cover-${theme}.webp`)
+  // The encoder skips pixels it finds close enough to the last frame, and more
+  // of them at lower quality: at 82, the end of a fade left a visible residue.
   await run('ffmpeg', [
     '-y', '-loglevel', 'error',
     '-framerate', String(FPS),
     '-i', path.join(dir, 'f%04d.png'),
     '-vf', `scale=${WEBP_WIDTH}:-2:flags=lanczos`,
-    '-c:v', 'libwebp_anim', '-quality', '82', '-compression_level', '6',
+    '-c:v', 'libwebp_anim', '-quality', '95', '-compression_level', '6',
     '-pix_fmt', 'yuva420p', '-loop', '0',
     target,
   ])
@@ -97,13 +99,13 @@ async function main() {
   if (url === undefined) throw new Error('cover: the capture server has no local URL')
   const browser = await chromium.launch()
   try {
-    for (const theme of ['light', 'dark'] satisfies Theme[]) {
+    await Promise.all((['light', 'dark'] satisfies Theme[]).map(async (theme) => {
       const { dir, count } = await recordLoop(browser, url, theme)
       const target = await encode(dir, theme)
       if (keep) console.log(`${theme}: frames kept in ${dir}`)
       else await rm(dir, { recursive: true, force: true })
       console.log(`${theme}: ${count} frames (${(count / FPS).toFixed(1)} s) -> ${path.relative(process.cwd(), target)}`)
-    }
+    }))
   } finally {
     await browser.close()
     await server.close()

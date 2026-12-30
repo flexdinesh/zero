@@ -177,7 +177,7 @@ These explain most of today's architecture:
 | [0150](0150-remote-connect-copy.md) | Copy the connect command on `--remote` | Accepted; extends 0098 |
 | [0151](0151-desktop-app-named-zero.md) | Desktop app named Zero; process names | Accepted; supersedes 0095's and 0118's desktop names; revises 0101's PATH launcher |
 | [0152](0152-persistent-logs-and-problem-reports.md) | Persistent logs and Report a Problem | Accepted; extends 0061, 0080, 0081, 0094 |
-| [0153](0153-links-name-their-project.md) | Links name their project; a link without one asks | Accepted; only-project landing superseded by 0191; supersedes 0052's Landing and 0007's landing project; extends 0098, 0127 |
+| [0153](0153-links-name-their-project.md) | Links name their project; a link without one asks | Accepted; only-project landing superseded by 0191; supersedes 0052's Landing and 0007's landing project; extends 0098, 0127; page revised by 0224 |
 | [0154](0154-document-tabs-before-content-and-bounded-scroll-anchors.md) | Document tabs before content and bounded scroll anchors | Accepted; extends 0048, 0111 |
 | [0155](0155-review-file-activation-expands-diffs.md) | Review file activation expands its diff | Accepted; amends 0137 |
 | [0156](0156-feedback-badge-and-sidebar-width.md) | Open feedback badge and window-relative sidebar width | Accepted; amends 0120, 0102 |
@@ -226,13 +226,13 @@ These explain most of today's architecture:
 | [0201](0201-wrapped-blame-overlay.md) | Wrapped lines keep their blame on the line | Accepted; supersedes 0173's wrapped blame placement; extends 0139 |
 | [0202](0202-one-vocabulary-for-agent-prompts.md) | One vocabulary for agent prompts | Accepted; revises 0049; extends 0052, 0120, 0187 |
 | [0203](0203-teach-agent-prompts.md) | Teach agent prompts to new users | Accepted; supersedes 0202's empty-state shape; extends 0052, 0184, 0187 |
-| [0204](0204-reading-sizes-and-borderless-edge-to-edge-rows.md) | Reading sizes and borderless edge-to-edge rows | Accepted; revises 0122, 0165, 0167; supersedes 0222's trailing paint inset and range outline, the row selection mark of 0109; extends 0140, 0149 |
+| [0204](0204-reading-sizes-and-borderless-edge-to-edge-rows.md) | Reading sizes and borderless edge-to-edge rows | Accepted; revises 0122, 0165, 0167; supersedes 0222's trailing paint inset and range outline, the row selection mark of 0109; extends 0140, 0149; code size revised by 0224 |
 | [0205](0205-launch-link-is-the-first-window.md) | A launch link is the first window | Accepted; extends 0098, 0128, 0152 |
 | [0206](0206-scan-budget-and-unread-folders.md) | Scan to a budget; show every folder, read the rest on demand | Accepted; supersedes 0060's depth scope and 0194's Scan files prompt; extends 0050, 0145, 0192, 0196 |
 | [0207](0207-zero-dev-amber-icon.md) | Zero Dev icon is amber with a DEV band | Accepted; supersedes 0199's launcher icon |
 | [0208](0208-guide-demos.md) | Task demos and consolidated guides | Accepted, extends 0141, 0142, 0144 and 0164; guide list superseded by 0213 |
 | [0209](0209-stage-and-commit.md) | Stage and commit | Accepted; extends 0024, 0040, 0117, 0196; supersedes 0023 and 0024 on never running git, for writes |
-| [0210](0210-floating-page-and-cards.md) | Floating page and cards | Accepted; supersedes 0102's square corners and hairline panes, 0056's tab fill, 0133; amends 0045, 0119, 0135, 0172, 0185, 0209 |
+| [0210](0210-floating-page-and-cards.md) | Floating page and cards | Accepted; supersedes 0102's square corners and hairline panes, 0056's tab fill, 0133; amends 0045, 0119, 0135, 0172, 0185, 0209; scenes consequence superseded by 0224 |
 | [0211](0211-scrollbar-corner-clearance-and-source-padding.md) | Scrollbar corner clearance, Source padding, and level cards | Accepted; amends 0140, 0210 |
 | [0212](0212-validation-on-the-hosts-architecture.md) | Validation runs on the host's architecture | Accepted; amends 0110 |
 | [0213](0213-lean-readme-docs-and-landing.md) | Lean README, docs, and landing | Accepted; supersedes 0106, 0144, 0141's landing, 0142's docs home, and square corners on the site; speed section superseded by 0214; install redirect superseded by 0215; screenshot edge amended by 0216 |
@@ -246,3 +246,4 @@ These explain most of today's architecture:
 | [0221](0221-history-free-repository.md) | A repository without the old history | Accepted; extends 0110 |
 | [0222](0222-row-state-paint-clears-scrollbar-lane.md) | Row state paint clears the scrollbar lane | Partially superseded by 0204; renumbered from 0154 |
 | [0223](0223-steady-fonts-and-clean-site-urls.md) | Steady fonts and clean URLs on the site | Accepted; amends 0103 and 0142 |
+| [0224](0224-launcher-settings-switches-and-scene-look.md) | A project launcher, settings rows with switches, and scenes in the app's look | Accepted; revises 0153, 0165, 0204; extends 0033, 0164, 0208, 0210 |
