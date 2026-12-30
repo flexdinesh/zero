@@ -6,10 +6,10 @@
 // (the line changes live in zero), and `zero feedback reply --resolve`, and
 // its reply lands in the thread. Every file and message is synthetic.
 
-import { CircleCheckIcon, CircleDotIcon, ChevronRightIcon, FileCodeIcon, MessageSquarePlusIcon } from 'lucide-react'
+import { ArrowLeftIcon, ArrowRightIcon, CircleCheckIcon, CircleDotIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Caret, Collapse, Draft, Prompt, Roll, Stage, States, Window, type Act } from '../kit'
-import { Tabs, ZeroWindow, fn, kw, num, str } from './app'
+import { Page, Tabs, TsIcon, ZeroWindow, fn, kw, num, str, v } from './app'
 import './cover.css'
 
 type S = {
@@ -52,24 +52,22 @@ const POSTER: S = { ...initial, selected: true, composer: true, draft: COMMENT, 
 
 // The lines before and after the commented one.
 const before: ReactNode[] = [
-  <>{kw('import')} {'{'} clock {'}'} {kw('from')} {str('"../clock"')}</>,
-  <>{kw('const')} maxAge = {num('30')} * {num('60')} * {num('1000')}</>,
-  <>{kw('export function')} {fn('requireSession')}(req, res, next) {'{'}</>,
-  <>{'  '}{kw('const')} at = req.session?.issuedAt ?? {num('0')}</>,
+  <>{kw('import')} {'{'} {v('clock')} {'}'} {kw('from')} {str('"../clock"')}</>,
+  ' ',
+  <>{kw('const')} {v('maxAge')} {kw('=')} {num('30')} {kw('*')} {num('60')} {kw('*')} {num('1000')}</>,
+  ' ',
+  <>{kw('export function')} {fn('requireSession')}({v('req')}, {v('res')}, {v('next')}) {'{'}</>,
+  <>{'  '}{kw('const')} {v('at')} {kw('=')} {v('req')}.{v('session')}?.{v('issuedAt')} {kw('??')} {num('0')}</>,
 ]
 
 const after: ReactNode[] = [
-  <>{'    '}{kw('return')} res.status({num('401')}).end()</>,
+  <>{'    '}{kw('return')} {v('res')}.{fn('status')}({num('401')}).{fn('end')}()</>,
   '  }',
   <>{'  '}{fn('next')}()</>,
   '}',
   ' ',
-  <>{kw('export const')} {fn('sessionAge')} = (session) =&gt;</>,
-  <>{'  '}clock.{fn('now')}() - session.issuedAt</>,
-  ' ',
-  <>{kw('export function')} {fn('touch')}(session) {'{'}</>,
-  <>{'  '}session.issuedAt = clock.{fn('now')}()</>,
-  '}',
+  <>{kw('export const')} {v('sessionAge')} {kw('=')} ({v('session')}) {kw('=>')}</>,
+  <>{'  '}{v('clock')}.{fn('now')}() {kw('-')} {v('session')}.{v('issuedAt')}</>,
 ]
 
 const LINE = before.length + 1
@@ -154,21 +152,23 @@ function Thread({ s }: { s: S }) {
     <div className="cv-thread">
       <Collapse open={!s.folded}>
         <div className="cv-thread-head">
-          <span className="cv-thread-status" data-resolved={s.resolved || undefined}>
-            <States value={!s.posted ? 'new' : s.resolved ? 'resolved' : 'open'} states={{ new: <MessageSquarePlusIcon />, open: <CircleDotIcon />, resolved: <CircleCheckIcon /> }} />
+          <span className="cv-thread-status" data-new={!s.posted || undefined} data-resolved={s.resolved || undefined}>
+            {s.posted ? <States value={s.resolved ? 'resolved' : 'open'} states={{ open: <CircleDotIcon />, resolved: <CircleCheckIcon /> }} /> : null}
             <Roll>{!s.posted ? 'New comment' : s.resolved ? 'Resolved' : 'Open'}</Roll>
           </span>
-          <span className="cv-dim">session.ts:{LINE}</span>
+          <span className="cv-place">{PATH}:{LINE}</span>
         </div>
         <div className="cv-message">
-          <span className="cv-author">
-            you<span className="cv-time" data-show={s.posted || undefined}>just now</span>
-          </span>
-          <Draft className="cv-draft" value={s.draft} full={COMMENT} editing={s.typing} placeholder="Leave a comment" />
+          <Collapse open={s.posted}>
+            <span className="cv-author">
+              you<span className="cv-time">just now</span>
+            </span>
+          </Collapse>
+          <Draft className="cv-draft" value={s.draft} full={COMMENT} editing={s.typing} placeholder="Leave a comment for the agent" />
         </div>
         <Collapse open={!s.posted}>
           <div className="cv-composer-foot">
-            <span className="cv-hint">Ctrl+Enter</span>
+            <span className="cv-hint">Ctrl+Enter to comment</span>
             <span className="cv-button">Cancel</span>
             <span className="cv-button cv-button-primary">Comment</span>
           </div>
@@ -176,10 +176,9 @@ function Thread({ s }: { s: S }) {
         <Collapse open={s.answer} reveal="drop">
           <div className="cv-message">
             <span className="cv-author cv-agent">
-              agent<span className="cv-time" data-show>just now</span>
+              agent<span className="cv-time">just now</span>
             </span>
             <span className="cv-words">{ANSWER}</span>
-            <span className="cv-event">resolved this</span>
           </div>
         </Collapse>
       </Collapse>
@@ -246,9 +245,11 @@ function Agent({ s }: { s: S }) {
       </div>
       <div className="cv-input" data-target="input" data-cursor="text">
         <span className="cv-input-sigil">›</span>
-        <span>{s.input}</span>
-        <Caret still={s.input.length > 0} />
-        {s.input.length === 0 ? <span className="cv-placeholder">Ask the agent</span> : null}
+        <span>
+          {s.input}
+          <Caret still={s.input.length > 0} />
+          {s.input.length === 0 ? <span className="cv-placeholder">Ask the agent</span> : null}
+        </span>
       </div>
     </>
   )
@@ -269,39 +270,37 @@ export function CoverScene() {
       {(s) => (
         <>
           <ZeroWindow className="cv-window" title="session.ts · api" active="files" badge={s.posted && !s.resolved ? 1 : undefined}>
-            <Tabs tabs={[{ name: 'session.ts', icon: <FileCodeIcon />, active: true }, { name: 'clock.ts' }]} />
-            <div className="cv-crumbs">
-              {PATH.split('/').map((part, index, parts) => (
-                <span key={part} className="cv-crumb" data-file={index === parts.length - 1 || undefined}>
-                  {part}
-                  {index < parts.length - 1 ? <ChevronRightIcon /> : null}
-                </span>
-              ))}
+            <div className="cv-strip">
+              <ArrowLeftIcon className="cv-nav" />
+              <ArrowRightIcon className="cv-nav" />
+              <Tabs tabs={[{ name: 'session.ts', icon: <TsIcon />, active: true }, { name: 'clock.ts', icon: <TsIcon /> }]} />
             </div>
-            <div className="zs-lines cv-source">
-              {before.map((code, index) => (
-                <Line key={index} n={index + 1}>
-                  {code}
-                </Line>
-              ))}
-              <div className="zs-line zs-src cv-line" data-selected={s.selected || undefined} data-marker={s.edited || undefined} data-target="line" data-cursor="pointer">
-                <span className="zs-ln">
-                  <span>{LINE}</span>
-                </span>
-                <span className="zs-code">
-                  {'  '}
-                  {kw('if')} (<Roll>{s.edited ? 'clock.now()' : 'Date.now()'}</Roll> - at &gt; maxAge) {'{'}
-                </span>
+            <Page>
+              <div className="zs-lines cv-source">
+                {before.map((code, index) => (
+                  <Line key={index} n={index + 1}>
+                    {code}
+                  </Line>
+                ))}
+                <div className="zs-line zs-src cv-line" data-selected={s.selected || undefined} data-settled={s.posted || undefined} data-marker={s.edited || undefined} data-target="line" data-cursor="pointer">
+                  <span className="zs-ln">
+                    <span>{LINE}</span>
+                  </span>
+                  <span className="zs-code">
+                    {'  '}
+                    {kw('if')} (<Roll className={s.edited ? 'zs-var' : 'zs-type'}>{s.edited ? 'clock' : 'Date'}</Roll>.{fn('now')}() {kw('-')} {v('at')} {kw('>')} {v('maxAge')}) {'{'}
+                  </span>
+                </div>
+                <Collapse open={s.composer} reveal="drop">
+                  <Thread s={s} />
+                </Collapse>
+                {after.map((code, index) => (
+                  <Line key={index} n={LINE + index + 1}>
+                    {code}
+                  </Line>
+                ))}
               </div>
-              <Collapse open={s.composer} reveal="drop">
-                <Thread s={s} />
-              </Collapse>
-              {after.map((code, index) => (
-                <Line key={index} n={LINE + index + 1}>
-                  {code}
-                </Line>
-              ))}
-            </div>
+            </Page>
           </ZeroWindow>
 
           <Window chrome="terminal" title="agent — ~/api" className="cv-terminal">

@@ -210,7 +210,7 @@ test("on opts requests in without asking, and off persists", async ({ page }) =>
   await page.keyboard.press("Escape")
   await page.keyboard.press("ControlOrMeta+,")
   const settings = page.getByRole("dialog", { name: "Settings" })
-  await settings.getByRole("combobox", { name: "Code Navigation: Language Servers" }).selectOption("off")
+  await settings.getByRole("group", { name: "Code Navigation: Language Servers" }).getByRole("button", { name: "Off" }).click()
   await settings.getByRole("button", { name: "Close settings" }).click()
   await page.reload()
   await expect(page.getByText("LSP off", { exact: true })).toBeVisible()

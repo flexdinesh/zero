@@ -2,11 +2,11 @@
 
 import {
   ArrowLeftIcon, BookOpenIcon, CheckIcon, ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon, CircleDotIcon,
-  EllipsisIcon, FileCodeIcon, GitBranchIcon, MapPinIcon, MessageSquareTextIcon, PanelLeftIcon, RouteIcon, XIcon,
+  EllipsisIcon, GitBranchIcon, MapPinIcon, MessageSquareTextIcon, PanelLeftIcon, RouteIcon, XIcon,
 } from 'lucide-react'
 import { Fragment } from 'react'
 import { Button, Caret, Collapse, Draft, Roll, Row, Stage, States, Tooltip, Window, type Act } from '../../landing/kit'
-import { SourceLine, Tabs, ZeroWindow, fn, kw, num, type SourceLineSpec } from '../../landing/scenes/app'
+import { Page, SourceLine, Tabs, TsIcon, ZeroWindow, fn, kw, num, v, type SourceLineSpec } from '../../landing/scenes/app'
 import { demoSpeed } from './timing'
 import './agents.css'
 
@@ -14,17 +14,17 @@ const compact = { below: 560, width: 358, height: 300 }
 const cursor = { at: { wide: { x: 520, y: 180 }, compact: { x: 285, y: 170 } }, idle: 900, ripple: true }
 
 const source: SourceLineSpec[] = [
-  { n: 1, code: <>{kw('const')} limit = {num('30')} * {num('60')} * {num('1000')}</> },
-  { n: 2, code: <>{kw('function')} {fn('expired')}(session) {'{'}</> },
-  { n: 3, code: <>{'  '}{kw('const')} start = session.issuedAt</> },
-  { n: 4, code: <>{'  '}{kw('return')} Date.now() - start &gt;= limit</> },
+  { n: 1, code: <>{kw('const')} {v('limit')} {kw('=')} {num('30')} {kw('*')} {num('60')} {kw('*')} {num('1000')}</> },
+  { n: 2, code: <>{kw('function')} {fn('expired')}({v('session')}) {'{'}</> },
+  { n: 3, code: <>{'  '}{kw('const')} {v('start')} {kw('=')} {v('session')}.{v('issuedAt')}</> },
+  { n: 4, code: <>{'  '}{kw('return')} <span className="zs-type">Date</span>.{fn('now')}() {kw('-')} {v('start')} {kw('>=')} {v('limit')}</> },
   { n: 5, code: '}' },
   { n: 6, code: '' },
-  { n: 7, code: <>{kw('export function')} {fn('check')}(session) {'{'}</> },
-  { n: 8, code: <>{'  '}{kw('if')} ({fn('expired')}(session)) {'{'}</> },
+  { n: 7, code: <>{kw('export function')} {fn('check')}({v('session')}) {'{'}</> },
+  { n: 8, code: <>{'  '}{kw('if')} ({fn('expired')}({v('session')})) {'{'}</> },
   { n: 9, code: <>{'    '}{kw('return')} {fn('signOut')}()</> },
   { n: 10, code: '  }' },
-  { n: 11, code: <>{'  '}{kw('return')} session</> },
+  { n: 11, code: <>{'  '}{kw('return')} {v('session')}</> },
   { n: 12, code: '}' },
 ]
 
@@ -122,7 +122,7 @@ function TourSidebar({ view, copied }: Tour) {
         <Row lead={<BookOpenIcon />} pad={8} title="Overview" selected={view === 'overview'} />
         {steps.map(({ title, line }, index) => (
           <Row key={title} pad={8} title={title} subtitle={`session.ts:${line}`}
-            lead={<>{view === 'second' && index === 0 ? <CheckIcon /> : index + 1}<FileCodeIcon /></>}
+            lead={<>{view === 'second' && index === 0 ? <CheckIcon /> : index + 1}<TsIcon /></>}
             selected={view === 'first' && index === 0 || view === 'second' && index === 1} />
         ))}
       </Collapse>
@@ -136,51 +136,53 @@ function TourDocument({ view }: Tour) {
   const cover = view === 'overview'
   const step = second ? 2 : 1
   const tourTab = { name: 'Session expiry', icon: <RouteIcon />, active: cover }
-  const fileTab = { name: 'session.ts', active: !cover }
+  const fileTab = { name: 'session.ts', icon: <TsIcon />, active: !cover }
   return (
     <>
       <Tabs tabs={cover ? [tourTab] : reading ? [tourTab, fileTab] : [fileTab]} />
-      <Collapse open={cover} reveal="drop">
-        <div className="zga-cover">
-          <div className="zga-meta">Walkthrough · 3 steps · just now</div>
-          <div className="zga-title">Session expiry</div>
-          How the API limits every session to 30 minutes.
-          <div><Button variant="primary" data-target="start">Start walkthrough</Button></div>
-          {steps.map(({ title, line }, i) => <Row key={line} title={title} lead={i + 1} meta={`session.ts:${line}`} pad={8} />)}
-        </div>
-      </Collapse>
-      <Collapse open={!cover}>
-        <Collapse open={reading}>
-          <div className="zga-panel">
-            <div className="zga-controls">
-              <ChevronDownIcon />
-              <Roll className="zga-meta">{`Step ${step} of 3`}</Roll>
-              <Roll variant="fade">{steps[step - 1].title}</Roll>
-              <MessageSquareTextIcon /><ChevronLeftIcon />
-              <span className="zga-icon" data-target="next" data-cursor="pointer"><ChevronRightIcon /></span>
-              <XIcon />
-            </div>
-            <div className="zga-progress"><span data-current={!second || undefined} /><span data-current={second || undefined} /><span /></div>
-            <States align="start" value={second ? 'age' : 'start'} states={{
-              start: 'The server records issuedAt when you sign in. It stays fixed as you browse.',
-              age: 'After 30 minutes the session expires, even if you’re still using the app.',
-            }} />
+      <Page>
+        <Collapse open={cover} reveal="drop">
+          <div className="zga-cover">
+            <div className="zga-meta">Walkthrough · 3 steps · just now</div>
+            <div className="zga-title">Session expiry</div>
+            How the API limits every session to 30 minutes.
+            <div><Button variant="primary" data-target="start">Start walkthrough</Button></div>
+            {steps.map(({ title, line }, i) => <Row key={line} title={title} lead={i + 1} meta={`session.ts:${line}`} pad={8} />)}
           </div>
         </Collapse>
-        <div className="zs-lines" data-reading={reading || undefined}>
-          {source.map((line) => {
-            const highlight = reading && line.n === steps[step - 1].line
-            return (
-              <Fragment key={line.n}>
-                <SourceLine line={{ ...line, highlight }} />
-                {(line.n === 3 || line.n === 4) && <Collapse open={highlight}>
-                  <div className="zga-marker"><MapPinIcon />Step {line.n - 2}</div>
-                </Collapse>}
-              </Fragment>
-            )
-          })}
-        </div>
-      </Collapse>
+        <Collapse open={!cover}>
+          <Collapse open={reading}>
+            <div className="zga-panel">
+              <div className="zga-controls">
+                <ChevronDownIcon />
+                <Roll className="zga-meta">{`Step ${step} of 3`}</Roll>
+                <Roll variant="fade">{steps[step - 1].title}</Roll>
+                <MessageSquareTextIcon /><ChevronLeftIcon />
+                <span className="zga-icon" data-target="next" data-cursor="pointer"><ChevronRightIcon /></span>
+                <XIcon />
+              </div>
+              <div className="zga-progress"><span data-current={!second || undefined} /><span data-current={second || undefined} /><span /></div>
+              <States align="start" value={second ? 'age' : 'start'} states={{
+                start: 'The server records issuedAt when you sign in. It stays fixed as you browse.',
+                age: 'After 30 minutes the session expires, even if you’re still using the app.',
+              }} />
+            </div>
+          </Collapse>
+          <div className="zs-lines" data-reading={reading || undefined}>
+            {source.map((line) => {
+              const highlight = reading && line.n === steps[step - 1].line
+              return (
+                <Fragment key={line.n}>
+                  <SourceLine line={{ ...line, highlight }} />
+                  {(line.n === 3 || line.n === 4) && <Collapse open={highlight}>
+                    <div className="zga-marker"><MapPinIcon />Step {line.n - 2}</div>
+                  </Collapse>}
+                </Fragment>
+              )
+            })}
+          </div>
+        </Collapse>
+      </Page>
     </>
   )
 }
@@ -280,7 +282,7 @@ function FeedbackSidebar({ thread, copied }: Feedback) {
         </div>
       </Collapse>
       <Collapse open={posted} reveal="drop">
-        <Row lead={<FileCodeIcon />} title="session.ts" pad={8} />
+        <Row lead={<TsIcon />} title="session.ts" pad={8} />
         <Row selected lead={<CircleDotIcon />} title={question}
           subtitle={<Roll>{thread === 'answered' ? 'session.ts:3 · agent' : 'session.ts:3 · you'}</Roll>} />
       </Collapse>
@@ -293,7 +295,7 @@ function Thread({ thread, draft }: Feedback) {
   return (
     <div className="zga-thread">
       <div className="zga-meta">
-        <States value={writing ? 'new' : 'open'} states={{ new: 'New comment', open: <><CircleDotIcon />Open</> }} />
+        <States align="start" value={writing ? 'new' : 'open'} states={{ new: 'New comment', open: <><CircleDotIcon />Open</> }} />
         session.ts:3
       </div>
       <div className="zga-author">you</div>
@@ -320,19 +322,21 @@ export function FeedbackScene() {
       {(s, rect, layout) => (
         <>
           <ZeroWindow title="session.ts · api" active="feedback" data-sidebar={s.sidebar || undefined} side={<FeedbackSidebar {...s} />}>
-            <Tabs tabs={[{ name: 'session.ts', active: true }]} trailing={layout === 'compact'
+            <Tabs tabs={[{ name: 'session.ts', icon: <TsIcon />, active: true }]} trailing={layout === 'compact'
               ? <span className="zga-icon" data-target="sidebar" data-cursor="pointer"><PanelLeftIcon /></span> : undefined} />
-            <div className="zs-lines">
-              {source.map((line) => line.n === 3 ? (
-                <Fragment key={line.n}>
-                  <div className="zs-line zs-src" data-selected={s.selected || undefined}>
-                    <span className="zs-ln" data-target="number" data-cursor="pointer">{line.n}</span>
-                    <span className="zs-code">{line.code}</span>
-                  </div>
-                  <Collapse open={s.thread !== 'closed'} reveal="drop"><Thread {...s} /></Collapse>
-                </Fragment>
-              ) : <SourceLine key={line.n} line={line} />)}
-            </div>
+            <Page>
+              <div className="zs-lines">
+                {source.map((line) => line.n === 3 ? (
+                  <Fragment key={line.n}>
+                    <div className="zs-line zs-src" data-selected={s.selected || undefined}>
+                      <span className="zs-ln" data-target="number" data-cursor="pointer">{line.n}</span>
+                      <span className="zs-code">{line.code}</span>
+                    </div>
+                    <Collapse open={s.thread !== 'closed'} reveal="drop"><Thread {...s} /></Collapse>
+                  </Fragment>
+                ) : <SourceLine key={line.n} line={line} />)}
+              </div>
+            </Page>
           </ZeroWindow>
           <Tooltip show={s.tooltip} at={rect('copy')}>Copy Prompt</Tooltip>
           <Agent state={s.agent} />

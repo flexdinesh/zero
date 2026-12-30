@@ -1,6 +1,6 @@
 # 0204: Reading sizes and borderless edge-to-edge rows
 
-- Status: Accepted
+- Status: Accepted; code size revised by [0224](0224-launcher-settings-switches-and-scene-look.md)
 - Date: 2026-12-06
 - Revises: [0122](0122-type-roles-and-list-size.md) (list row height),
   [0165](0165-tab-code-size.md) (source size and rows),

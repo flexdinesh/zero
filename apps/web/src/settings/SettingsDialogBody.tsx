@@ -6,9 +6,10 @@ import { DialogShell } from "../components/ui/dialog-shell.tsx"
 import { IconButton } from "../components/ui/icon-button.tsx"
 import { ListButton } from "../components/ui/list-row.tsx"
 import { Notice } from "../components/ui/notice.tsx"
+import { SegmentedControl, SegmentedItem } from "../components/ui/segmented-control.tsx"
 import { Select } from "../components/ui/select.tsx"
+import { Switch } from "../components/ui/switch.tsx"
 import { TextField } from "../components/ui/text-field.tsx"
-import { ToggleButton } from "../components/ui/toggle-button.tsx"
 import { ViewHeader } from "../components/ui/view-header.tsx"
 
 import { notificationProblem } from "../features/notifications/notifications.ts"
@@ -44,37 +45,41 @@ function SettingItem({ setting, revealed, onReset }: SettingItemProps) {
     setInvalid(!setting.set(value))
   }
 
+  const labelId = `${id}-label`
   const describedBy = `${id}-description${invalid ? ` ${id}-error` : ""}`
   return (
-    <div className="setting-item" data-setting={definition.id} data-modified={modified || undefined}
-      data-revealed={revealed || undefined}>
-      <div className="setting-heading">
-        <label className="setting-title" htmlFor={id}>
-          <span className="setting-category">{definition.category}: </span>
-          <span className="setting-name">{definition.title}</span>
-        </label>
-        {modified && (
-          <>
-            <span className="setting-modified">Modified</span>
-            <IconButton
-              className="setting-reset"
-              title={`Reset to default (${setting.defaultLabel})`}
-              label={`Reset ${definition.title}`}
-              icon={<RotateCcwIcon aria-hidden="true" />}
-              onClick={() => {
-                setDraft(null)
-                setInvalid(false)
-                setting.reset()
-                // The reset control disappears; keep focus on the setting.
-                control.current?.focus()
-                onReset()
-              }}
-            />
-          </>
+    <div className="setting-item" data-setting={definition.id} data-kind={definition.kind} data-revealed={revealed || undefined}>
+      <div className="setting-text">
+        <div className="setting-heading">
+          <label className="setting-title" id={labelId} htmlFor={definition.kind === "choice" ? undefined : id}>
+            <SettingName category={definition.category} title={definition.title} />
+          </label>
+          {modified && <span className="setting-modified">Modified</span>}
+        </div>
+        <p className="setting-description" id={`${id}-description`}>{definition.description}</p>
+        {invalid && definition.kind === "number" && (
+          <p className="setting-error" id={`${id}-error`}>
+            Enter a whole number from {definition.min} to {definition.max}.
+          </p>
         )}
       </div>
-      <p className="setting-description" id={`${id}-description`}>{definition.description}</p>
       <div className="setting-control">
+        {modified && (
+          <IconButton
+            size="xs"
+            title={`Reset to default (${setting.defaultLabel})`}
+            label={`Reset ${definition.title}`}
+            icon={<RotateCcwIcon aria-hidden="true" />}
+            onClick={() => {
+              setDraft(null)
+              setInvalid(false)
+              setting.reset()
+              // The reset control disappears; keep focus on the setting.
+              control.current?.focus()
+              onReset()
+            }}
+          />
+        )}
         {definition.kind === "number" ? (
           <>
             <TextField
@@ -97,6 +102,17 @@ function SettingItem({ setting, revealed, onReset }: SettingItemProps) {
             />
             <span className="setting-unit">{definition.unit}</span>
           </>
+        ) : definition.kind === "switch" ? (
+          <Switch ref={setControl} id={id} checked={setting.value === "on"} aria-describedby={describedBy}
+            onCheckedChange={(checked) => { setting.set(checked ? "on" : "off") }} />
+        ) : definition.kind === "choice" ? (
+          <SegmentedControl size="field" aria-labelledby={labelId} aria-describedby={describedBy}>
+            {definition.options.map((option) => (
+              <SegmentedItem key={option.value} pressed={option.value === setting.value}
+                ref={option.label === setting.defaultLabel ? setControl : undefined}
+                onClick={() => { setting.set(option.value) }}>{option.label}</SegmentedItem>
+            ))}
+          </SegmentedControl>
         ) : (
           <Select ref={setControl} className="setting-select" id={id} value={setting.value} aria-describedby={describedBy}
             onChange={(event) => { setting.set(event.target.value) }}>
@@ -104,13 +120,14 @@ function SettingItem({ setting, revealed, onReset }: SettingItemProps) {
           </Select>
         )}
       </div>
-      {invalid && definition.kind === "number" && (
-        <p className="setting-error" id={`${id}-error`}>
-          Enter a whole number from {definition.min} to {definition.max}.
-        </p>
-      )}
     </div>
   )
+}
+
+// SettingName names a control by its category too, which sighted users read
+// from the heading above.
+function SettingName({ category, title }: { category: string; title: string }) {
+  return <><span className="visually-hidden">{category}: </span>{title}</>
 }
 
 // ExperimentalSetting is the desktop app's experimental features (decision
@@ -122,34 +139,31 @@ function ExperimentalSetting({ state }: { state: ExperimentalState }) {
   const [failed, setFailed] = useState(false)
   const lock = experimentalLock(state.source)
 
-  function change(value: string) {
+  function change(enabled: boolean) {
     setFailed(false)
     const set = desktopBridge()?.setExperimental
     if (!set) return
-    void set(value === "on").then((result) => {
+    void set(enabled).then((result) => {
       if (!result) setFailed(true)
     })
   }
 
   return (
-    <div className="setting-item" data-setting="experimental" data-modified={state.source === "setting" || undefined}>
-      <div className="setting-heading">
-        <label className="setting-title" htmlFor={id}>
-          <span className="setting-category">{EXPERIMENTAL_CATEGORY}: </span>
-          <span className="setting-name">{EXPERIMENTAL_TITLE}</span>
-        </label>
-        {state.source === "setting" && <span className="setting-modified">Modified</span>}
+    <div className="setting-item" data-setting="experimental" data-kind="switch">
+      <div className="setting-text">
+        <div className="setting-heading">
+          <label className="setting-title" htmlFor={id}>
+            <SettingName category={EXPERIMENTAL_CATEGORY} title={EXPERIMENTAL_TITLE} />
+          </label>
+          {state.source === "setting" && <span className="setting-modified">Modified</span>}
+        </div>
+        <p className="setting-description" id={`${id}-description`}>{EXPERIMENTAL_DESCRIPTION}{lock ? ` ${lock}` : ""}</p>
+        {failed && <p className="setting-error" id={`${id}-error`}>The app could not change this. Try again.</p>}
       </div>
-      <p className="setting-description" id={`${id}-description`}>{EXPERIMENTAL_DESCRIPTION}{lock ? ` ${lock}` : ""}</p>
       <div className="setting-control">
-        <Select className="setting-select" id={id} value={state.enabled ? "on" : "off"} disabled={lock !== ""}
-          aria-describedby={`${id}-description${failed ? ` ${id}-error` : ""}`}
-          onChange={(event) => change(event.target.value)}>
-          <option value="off">Off</option>
-          <option value="on">On</option>
-        </Select>
+        <Switch id={id} checked={state.enabled} disabled={lock !== ""}
+          aria-describedby={`${id}-description${failed ? ` ${id}-error` : ""}`} onCheckedChange={change} />
       </div>
-      {failed && <p className="setting-error" id={`${id}-error`}>The app could not change this. Try again.</p>}
     </div>
   )
 }
@@ -183,8 +197,6 @@ export function SettingsDialogBody({ registerOpen, notificationStatus }: Setting
   const experimentalShown = experimentalMatched && (category === null || category === EXPERIMENTAL_CATEGORY)
   const categories = [...new Set(results.map((definition) => definition.category))]
   const allCategories = [...new Set(definitions.map((definition) => definition.category)), ...(experimental ? [EXPERIMENTAL_CATEGORY] : [])]
-  const count = (item: string | null) => (item === EXPERIMENTAL_CATEGORY ? 0 : matches.filter((definition) => item === null || definition.category === item).length)
-    + (experimentalMatched && (item === null || item === EXPERIMENTAL_CATEGORY) ? 1 : 0)
   const shown = results.length + (experimentalShown ? 1 : 0)
   const problem = notificationProblem(notificationStatus)
 
@@ -225,7 +237,7 @@ export function SettingsDialogBody({ registerOpen, notificationStatus }: Setting
     if (!revealed) return
     const item = list.current?.querySelector<HTMLElement>(`[data-setting="${revealed.setting}"]`)
     item?.scrollIntoView({ block: "nearest" })
-    const control = item?.querySelector<HTMLElement>("input, select")
+    const control = item?.querySelector<HTMLElement>("input, select, [role='switch'], [aria-pressed='true']")
     control?.focus()
     if (control instanceof HTMLInputElement) control.select()
     const timer = window.setTimeout(() => setRevealed(null), REVEAL_MS)
@@ -257,45 +269,46 @@ export function SettingsDialogBody({ registerOpen, notificationStatus }: Setting
           actions={<IconButton className="settings-close" label="Close settings" icon={<XIcon aria-hidden="true" />}
                 onClick={close} />}
         />
-        <TextField
-          className="settings-search"
-          inputRef={search}
-          icon={<SearchIcon aria-hidden="true" />}
-          trailing={query ? <IconButton className="settings-search-clear" label="Clear settings search"
-            icon={<XIcon aria-hidden="true" />} onClick={() => { setQuery(""); search.current?.focus() }} /> : undefined}
-          type="search"
-          placeholder="Search settings"
-          aria-label="Search settings"
-          aria-controls="settings-list"
-          value={query}
-          onChange={(event) => {
-            setQuery(event.target.value)
-            setCategory(null)
-          }}
-          onKeyDown={(event) => {
-            // WebKit's search input can consume Escape before dialog cancel.
-            if (event.key === "Escape") {
-              event.preventDefault()
-              cancel()
-            }
-          }}
-        />
-        <div className="settings-tools">
-          <span role="status">{shown} {shown === 1 ? "setting" : "settings"}</span>
-          <ToggleButton ref={modifiedFilter} size="text" className="settings-modified-filter" pressed={onlyModified}
-            label="Show modified settings"
-            onPressedChange={setOnlyModified}>Show modified <span>{modifiedCount}</span></ToggleButton>
-        </div>
         <div className="settings-body">
-          <nav className="settings-categories" aria-label="Settings categories">
-            {[null, ...allCategories].map((item) => (
-              <ListButton key={item ?? "all"} selected={category === item} aria-current={category === item ? "true" : undefined}
-                aria-controls="settings-list" onClick={() => { setCategory(item); list.current?.scrollTo(0, 0) }}>
-                <span>{item ?? "All settings"}</span>
-                <span className="settings-category-count">{count(item)}</span>
-              </ListButton>
-            ))}
-          </nav>
+          <div className="settings-rail">
+            <TextField
+              className="settings-search"
+              inputRef={search}
+              icon={<SearchIcon aria-hidden="true" />}
+              trailing={query ? <IconButton size="xs" label="Clear settings search"
+                icon={<XIcon aria-hidden="true" />} onClick={() => { setQuery(""); search.current?.focus() }} /> : undefined}
+              type="search"
+              placeholder="Search"
+              aria-label="Search settings"
+              aria-controls="settings-list"
+              value={query}
+              onChange={(event) => {
+                setQuery(event.target.value)
+                setCategory(null)
+              }}
+              onKeyDown={(event) => {
+                // WebKit's search input can consume Escape before dialog cancel.
+                if (event.key === "Escape") {
+                  event.preventDefault()
+                  cancel()
+                }
+              }}
+            />
+            <span className="visually-hidden" role="status">{shown} {shown === 1 ? "setting" : "settings"}</span>
+            <nav className="settings-categories" aria-label="Settings categories">
+              {[null, ...allCategories].map((item) => (
+                <ListButton key={item ?? "all"} density="menu" selected={category === item} aria-current={category === item ? "true" : undefined}
+                  aria-controls="settings-list" onClick={() => { setCategory(item); list.current?.scrollTo(0, 0) }}>
+                  {item ?? "All settings"}
+                </ListButton>
+              ))}
+            </nav>
+            <ListButton ref={modifiedFilter} density="menu" className="settings-modified-filter" selected={onlyModified}
+              aria-pressed={onlyModified} aria-label="Show modified settings" title="Show modified settings"
+              aria-controls="settings-list" onClick={() => setOnlyModified(!onlyModified)}>
+              Modified <span className="settings-modified-count">{modifiedCount}</span>
+            </ListButton>
+          </div>
           <div ref={list} className="settings-list" id="settings-list">
             {shown ? categories.map((category) => (
               <section key={category} aria-label={category}>

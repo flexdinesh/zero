@@ -186,8 +186,8 @@ test("command palette opens settings at the chosen setting", async ({ page }) =>
   const source = page.getByRole("textbox", { name: "Markdown source" })
   await source.click()
   const computedFontSize = (locator: Locator) => locator.evaluate((element) => Number.parseFloat(getComputedStyle(element).fontSize))
-  // Code in tabs reads half a step over file names, which take the list size (decision 0204).
-  await expect.poll(() => computedFontSize(source)).toBeCloseTo(14.5, 2)
+  // Code in tabs and file names share the list size (decision 0224).
+  await expect.poll(() => computedFontSize(source)).toBeCloseTo(14, 2)
   const fileName = page.getByRole("complementary", { name: "Files" }).getByRole("treeitem", { name: "getting-started.md" })
   await expect.poll(() => computedFontSize(fileName)).toBe(14)
 
@@ -249,7 +249,7 @@ test("command palette opens settings at the chosen setting", async ({ page }) =>
   await expect(item).not.toHaveAttribute("data-revealed")
 
   await page.keyboard.type("15")
-  await expect.poll(() => computedFontSize(source)).toBeCloseTo(15 * 29 / 26, 2)
+  await expect.poll(() => computedFontSize(source)).toBeCloseTo(15 * 28 / 26, 2)
   await page.keyboard.press("Escape")
   await page.keyboard.press("ControlOrMeta+Shift+P")
   await page.keyboard.press("ArrowDown")

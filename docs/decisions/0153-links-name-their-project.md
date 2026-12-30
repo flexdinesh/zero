@@ -1,6 +1,6 @@
 # 0153: Links name their project; a link without one asks
 
-- Status: Accepted; `/` opening the only project superseded by [0191](0191-open-nothing-implicitly.md)
+- Status: Accepted; `/` opening the only project superseded by [0191](0191-open-nothing-implicitly.md); the page itself revised by [0224](0224-launcher-settings-switches-and-scene-look.md)
 - Date: 2026-11-15
 - Supersedes parts of: [0052](0052-welcome-tab-and-contextual-empty-state.md)
   (Landing), [0007](0007-projects-and-project-picker.md) (the first root as

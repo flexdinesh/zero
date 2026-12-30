@@ -3,6 +3,7 @@ import { useNavigate, useRouterState, useSearch } from "@tanstack/react-router"
 import { useCallback, useEffect, useRef, useState } from "react"
 
 import type { ProjectsResponse } from "@zero/contracts"
+import { BrandMark } from "../../components/ui/brand-mark.tsx"
 import { Button } from "../../components/ui/button.tsx"
 import { isAbort } from "../../api/http.ts"
 import { checkoutsOf, fetchProjects, landing, lastOpened, repoKey } from "../../api/projects-data.ts"
@@ -12,7 +13,7 @@ import { TitleBar } from "../../workspace/TitleBar.tsx"
 import { useDesktopOpenFolder } from "../../workspace/use-desktop-open-folder.ts"
 import { readMemory } from "../../workspace/workspace-memory.ts"
 import { usePresence } from "../live-updates/use-presence.ts"
-import { ProjectList } from "./ProjectList.tsx"
+import { ProjectLauncher } from "./ProjectLauncher.tsx"
 import { ProjectPicker } from "./ProjectPicker.tsx"
 import type { PickerOpenOptions } from "./project-picker.ts"
 
@@ -50,7 +51,7 @@ function useElsewhere(identity: string) {
 }
 
 // ChooseProject is what a link that names no project shows (decisions 0153,
-// 0191): the served projects, the last opened one marked, and nothing
+// 0191): the served projects, the last opened one first, and nothing
 // loaded until one is picked. It paints before projects are listed, and
 // says so when no folder is served (decision 0193). A link that names a
 // repository identity (repo=, decision 0188) lists its checkouts, or says
@@ -121,16 +122,18 @@ export function ChooseProject() {
       <TitleBar title={title} />
       <main className="choose-project">
         <div className="choose-project-body">
-          <h1 className="choose-project-title">{identity ? "Choose a checkout" : "Choose a project"}</h1>
-          {noFolder ? <p className="choose-project-summary">No folder is open.</p> : response && (identity
-            ? <p className="choose-project-summary">
-              {count(checkouts, "checkout", "checkouts")} of <span className="choose-project-identity">{repo}</span>.{" "}
-              <Button variant="link" size="inline" onClick={() => setShowAll(true)}>Show all projects</Button>
-            </p>
-            : <p className="choose-project-summary">
-              {repo && checkouts === 0 && <>No checkout of <span className="choose-project-identity">{repo}</span> on this server.{" "}</>}
-              Serving {count(response.roots.length, "folder", "folders")}.
-            </p>)}
+          <header className="choose-project-header">
+            <BrandMark size="display" tone="brand" className="choose-project-mark" />
+            <h1 className="choose-project-title">{identity ? "Choose a checkout" : "Choose a project"}</h1>
+          </header>
+          {noFolder && <p className="choose-project-summary">No folder is open.</p>}
+          {identity && <p className="choose-project-summary">
+            {count(checkouts, "checkout", "checkouts")} of <span className="choose-project-identity">{repo}</span>.{" "}
+            <Button variant="link" size="inline" onClick={() => setShowAll(true)}>Show all projects</Button>
+          </p>}
+          {response && repo && checkouts === 0 && <p className="choose-project-summary">
+            No checkout of <span className="choose-project-identity">{repo}</span> on this server.
+          </p>}
           {elsewhere.matches.length > 0 && (
             <ul className="choose-project-elsewhere" aria-label="Open elsewhere">
               {elsewhere.matches.map((match) => (
@@ -141,14 +144,11 @@ export function ChooseProject() {
             </ul>
           )}
           {noFolder ? response?.manageRoots === true && (
-            <Button variant="outline" onClick={openFolder}><FolderOpenIcon aria-hidden="true" />Open folder…</Button>
-          ) : response
-            ? <ProjectList key={identity} response={response} current="" last={last} enter autoFocus status={status} identity={identity} onOpen={open} />
-            : <div className="project-list-status" role="status" aria-live="polite">{status ?? (scanning ? "Scanning for projects…" : "")}</div>}
-          {!noFolder && response?.manageRoots && (
-            <div className="choose-project-actions">
-              <Button variant="link" size="inline" onClick={openFolder}><FolderOpenIcon aria-hidden="true" />Open folder…</Button>
-            </div>
+            <div><Button variant="outline" onClick={openFolder}><FolderOpenIcon aria-hidden="true" />Open folder…</Button></div>
+          ) : (
+            <ProjectLauncher key={identity} response={response} last={last} identity={identity}
+              status={status ?? (scanning ? "Scanning for projects…" : "")} onOpen={open}
+              onOpenFolder={response?.manageRoots ? openFolder : undefined} />
           )}
         </div>
       </main>

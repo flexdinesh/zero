@@ -85,7 +85,7 @@ test("setting search matches every term across category, title, and description"
   assert.deepEqual(matchSettings("").map((definition) => definition.id), ["theme", "fontSize", "wordWrap", "languageServers", "showWelcome", "inlineBlame"])
   assert.deepEqual(matchSettings("welcome startup").map((definition) => definition.id), ["showWelcome"])
   assert.deepEqual(matchSettings("blame").map((definition) => definition.id), ["inlineBlame"])
-  assert.deepEqual(matchSettings("gopls").map((definition) => definition.id), ["languageServers"])
+  assert.deepEqual(matchSettings("references").map((definition) => definition.id), ["languageServers"])
   assert.deepEqual(matchSettings("font").map((definition) => definition.id), ["fontSize"])
   assert.deepEqual(matchSettings("APPEARANCE size").map((definition) => definition.id), ["fontSize"])
   assert.deepEqual(matchSettings("dark").map((definition) => definition.id), ["theme"])

@@ -25,14 +25,16 @@ const scenes: Record<string, ComponentType> = {
 
 declare global {
   interface Window {
-    captureDemo: (name: string, fps: number) => void
+    captureDemo: (name: string, fps: number) => Promise<void>
     stepDemo: () => Promise<{ end: boolean; changed: boolean }>
   }
 }
 
-window.captureDemo = (name, fps) => {
+window.captureDemo = async (name, fps) => {
   const Scene = scenes[name]
   if (!Scene) throw new Error('Unknown demo ' + name)
+  // The kit fixes some words' widths on mount: a face that loads later clips them.
+  await Promise.all(['Inter Variable', 'JetBrains Mono Variable'].map((face) => document.fonts.load(`13px "${face}"`)))
   const clock = installVirtualClock({ fps })
   const root = document.createElement('div')
   root.className = 'landing'

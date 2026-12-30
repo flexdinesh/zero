@@ -522,7 +522,7 @@ for (const change of ["file", "project", "settings", "binary"]) {
       } else if (change === "settings") {
         await page.keyboard.press("ControlOrMeta+,")
         const settings = page.getByRole("dialog", { name: "Settings", exact: true })
-        await settings.getByRole("combobox", { name: "Code Navigation: Language Servers" }).selectOption("off")
+        await settings.getByRole("group", { name: "Code Navigation: Language Servers" }).getByRole("button", { name: "Off" }).click()
         await settings.getByRole("button", { name: "Close settings" }).click()
       } else {
         await tree.getByRole("treeitem", { name: "assets", exact: true }).click()

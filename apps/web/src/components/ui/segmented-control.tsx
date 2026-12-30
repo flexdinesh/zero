@@ -2,8 +2,9 @@ import { cn } from "cn"
 import type { ButtonHTMLAttributes, HTMLAttributes, Ref } from "react"
 
 interface SegmentedControlProps extends HTMLAttributes<HTMLDivElement> {
-  // sm sits in view headers on a track; md fills the document toolbar as tabs.
-  size?: "sm" | "md"
+  // sm sits in view headers on a track; md fills the document toolbar as
+  // tabs; field is a form control's height, on a track.
+  size?: "sm" | "md" | "field"
 }
 
 // SegmentedControl groups mutually exclusive views or modes on a translucent

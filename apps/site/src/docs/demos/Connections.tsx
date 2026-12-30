@@ -2,7 +2,7 @@
 
 import { FileTextIcon, FolderIcon, GitBranchIcon, ServerIcon } from 'lucide-react'
 import { Caret, Prompt, Stage, Window, type Act } from '../../landing/kit'
-import { Tabs, ZeroWindow } from '../../landing/scenes/app'
+import { Page, Tabs, ZeroWindow } from '../../landing/scenes/app'
 import { demoSpeed } from './timing'
 import './connections.css'
 
@@ -88,13 +88,15 @@ export function RemoteScene() {
           <ZeroWindow active="files" side={size === 'wide' ? <Project /> : undefined}
             title="Zero: box" className="cx-final" data-show={s.result}>
             <Tabs tabs={[{ name: 'README.md', icon: <FileTextIcon />, active: true }]} />
-            <div className="cx-readme">
-              <span><ServerIcon />box / atlas</span>
-              <strong>Atlas</strong>
-              <div>Offline trail maps for hikers.</div>
-              <b>Build a map</b>
-              <div>Choose a region and run the export.</div>
-            </div>
+            <Page>
+              <div className="cx-readme">
+                <span><ServerIcon />box / atlas</span>
+                <strong>Atlas</strong>
+                <div>Offline trail maps for hikers.</div>
+                <b>Build a map</b>
+                <div>Choose a region and run the export.</div>
+              </div>
+            </Page>
           </ZeroWindow>
         </>
       )}

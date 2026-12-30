@@ -134,12 +134,14 @@ export interface NumberSettingDefinition extends SettingBase {
   unit: string
 }
 
-export interface SelectSettingDefinition extends SettingBase {
-  kind: "select"
+// OptionSettingDefinition offers named values: a switch between off and on, a
+// choice of a few side by side, or a select for a long list.
+export interface OptionSettingDefinition extends SettingBase {
+  kind: "switch" | "choice" | "select"
   options: readonly { label: string; value: string }[]
 }
 
-export type SettingDefinition = NumberSettingDefinition | SelectSettingDefinition
+export type SettingDefinition = NumberSettingDefinition | OptionSettingDefinition
 
 export const NOTIFICATIONS_CATEGORY = "Notifications"
 
@@ -149,7 +151,7 @@ export const settingDefinitions: readonly SettingDefinition[] = [
     kind: "select",
     category: "Appearance",
     title: "Theme",
-    description: "Color theme for the interface, code, and diagrams. Auto follows the operating system's light or dark mode.",
+    description: "Colors for the interface, code, and diagrams. Auto follows your system.",
     options: themeOptions,
   },
   {
@@ -157,46 +159,46 @@ export const settingDefinitions: readonly SettingDefinition[] = [
     kind: "number",
     category: "Appearance",
     title: "Font Size",
-    description: "Base size for explorer, tab, and source text. Preview, status bar, and spacing scale with it.",
+    description: "Explorer, tabs, and source text. Everything else scales with it.",
     min: FONT_SIZE_MIN,
     max: FONT_SIZE_MAX,
     unit: "px",
   },
   {
     id: "wordWrap",
-    kind: "select",
+    kind: "switch",
     category: "Editor",
     title: "Word Wrap",
-    description: "Wrap long lines to fit Source and Format by default. Use Toggle Word Wrap in the command palette to override this for the open tab.",
+    description: "Wrap long lines in Source and Format. Toggle Word Wrap overrides it for one tab.",
     options: wordWrapOptions,
   },
   {
     id: "languageServers",
-    kind: "select",
+    kind: "choice",
     category: "Code Navigation",
     title: "Language Servers",
-    description: "Use installed language servers, such as gopls and typescript-language-server, for go to definition and find references. Each starts on first use, can take hundreds of MB, and stops after 10 idle minutes. Language servers can run code from the project: Ask starts them only in projects you trust, On in every project. Off disables code navigation.",
+    description: "Go to definition and find references through installed servers, which can run a project's code. Ask starts them only in projects you trust.",
     options: languageServerOptions,
   },
   {
     id: "showWelcome",
-    kind: "select",
+    kind: "switch",
     category: "Workbench",
     title: "Show Welcome on Startup",
-    description: "Open the Welcome tab when a project opens with no tabs to restore. Off opens the project picker on first launch instead.",
+    description: "Open Welcome when a project has no tabs to restore.",
     options: showWelcomeOptions,
   },
   {
     id: "inlineBlame",
-    kind: "select",
+    kind: "switch",
     category: "Source Control",
     title: "Inline Blame",
-    description: "Show who last changed the active line in Source, and when, after its text. Hover or tap it for details.",
+    description: "Show who last changed the active line in Source, and when.",
     options: inlineBlameOptions,
   },
   {
     id: "notifyCommits",
-    kind: "select",
+    kind: "switch",
     category: NOTIFICATIONS_CATEGORY,
     title: "New Commits",
     description: "When a project's branch gets a new commit.",
@@ -204,7 +206,7 @@ export const settingDefinitions: readonly SettingDefinition[] = [
   },
   {
     id: "notifyBranches",
-    kind: "select",
+    kind: "switch",
     category: NOTIFICATIONS_CATEGORY,
     title: "Branch Switches",
     description: "When a project checks out another branch.",
@@ -212,15 +214,15 @@ export const settingDefinitions: readonly SettingDefinition[] = [
   },
   {
     id: "notifyEdits",
-    kind: "select",
+    kind: "switch",
     category: NOTIFICATIONS_CATEGORY,
     title: "File Edits",
-    description: "When edits stop for 10 seconds. Keeps the project's folders watched while the window is hidden.",
+    description: "When edits stop for 10 seconds. Keeps watching while the window is hidden.",
     options: notifyOptions,
   },
   {
     id: "notifyWalkthroughs",
-    kind: "select",
+    kind: "switch",
     category: NOTIFICATIONS_CATEGORY,
     title: "Walkthroughs",
     description: "When a walkthrough is published or updated.",
@@ -228,7 +230,7 @@ export const settingDefinitions: readonly SettingDefinition[] = [
   },
   {
     id: "notifyFeedback",
-    kind: "select",
+    kind: "switch",
     category: NOTIFICATIONS_CATEGORY,
     title: "Feedback Replies",
     description: "When an agent replies to review feedback or starts a thread.",
@@ -249,7 +251,7 @@ export function availableSettings(notificationsAvailable: boolean): readonly Set
 // windows. They are listed with the settings and searched like them.
 export const EXPERIMENTAL_CATEGORY = "Experimental"
 export const EXPERIMENTAL_TITLE = "Experimental Features"
-export const EXPERIMENTAL_DESCRIPTION = "Shows features that are still being built, such as the Browser view. The app's windows reopen when this changes."
+export const EXPERIMENTAL_DESCRIPTION = "Show features that are still being built, such as the Browser view. The app's windows reopen when this changes."
 
 // experimentalMatches reports whether a settings search finds the
 // experimental features setting.
@@ -335,7 +337,7 @@ export function uiScale(settings: Settings): number {
 export function matchSettings(query: string, definitions: readonly SettingDefinition[]): readonly SettingDefinition[] {
   const terms = query.toLowerCase().split(/\s+/).filter(Boolean)
   return definitions.filter((definition) => {
-    const options = definition.kind === "select" ? definition.options.map((option) => option.label).join(" ") : ""
+    const options = definition.kind !== "number" ? definition.options.map((option) => option.label).join(" ") : ""
     const text = `${definition.category} ${definition.title} ${definition.description} ${options}`.toLowerCase()
     return terms.every((term) => text.includes(term))
   })

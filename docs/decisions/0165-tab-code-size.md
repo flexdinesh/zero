@@ -1,6 +1,6 @@
 # 0165: Tab code size
 
-- Status: Accepted
+- Status: Accepted; size revised by [0204](0204-reading-sizes-and-borderless-edge-to-edge-rows.md) and [0224](0224-launcher-settings-switches-and-scene-look.md)
 - Date: 2026-11-18
 - Revises: [0122](0122-type-roles-and-list-size.md) (source size), [0130](0130-ibm-plex-mono-quiet-scm-chrome-and-container-focus.md) (file names at the source size)
 

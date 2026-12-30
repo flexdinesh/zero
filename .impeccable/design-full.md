@@ -115,7 +115,7 @@ typography:
     fontSize: "0.8125rem"
   source:
     fontFamily: "\"JetBrains Mono Variable\", ui-monospace, \"SFMono-Regular\", Consolas, \"Liberation Mono\", monospace"
-    fontSize: "0.90625rem"
+    fontSize: "0.875rem"
     lineHeight: "1.5rem"
   site-display:
     fontFamily: "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif"
@@ -341,7 +341,7 @@ Choices: Auto, Zero Light, Zero Dark, Dracula, Solarized Light, and Omarchy's 23
 - `--color-hover` and `--color-active`: `text-primary` at 8% and 12%, layered over whatever surface the control sits on, so hover reads the same on panes and overlays. `--color-active` also fills the open tab, the active activity row, and the pressed toolbar mode (decision 0210).
 - `--color-selected` (`text-primary` at 12%, the active layer) with `--color-selected-text` (= `text-primary`): active and selected rows, pressed toggles (including a pressed IconButton), highlighted menu items. The fill is neutral in every theme; the accent ring marks it (decision 0109). Palette matches on the selected row take `selected-text`. Content highlights keep the `accent-subtle` tint: text selection, selected source line ranges (numbers in `accent-hover`), and the settings flash.
 - `--color-focus` (= `accent`): keyboard focus.
-- `--color-field-bg` (= `--color-hover`): text fields, text areas, and selects are a fill with no edge; focus and invalid draw a border and ring (decision 0210). Placeholders, icons, and trailing text take `--color-field-ink` (60% `text-primary` in `text-secondary`), 4.5:1 on the fill in every theme. `--color-field-border` (`text-muted` mixed 90% into `surface`; `#7a808a` in Zero Light) is the 3:1 edge of checkboxes, and of fields under `prefers-contrast: more`.
+- `--color-field-bg` (= `--color-hover`): text fields, text areas, and selects are a fill with no edge; focus and invalid draw a border and ring (decision 0210). Placeholders, icons, and trailing text take `--color-field-ink` (60% `text-primary` in `text-secondary`), 4.5:1 on the fill in every theme. `--color-field-border` (`text-muted` mixed 90% into `surface`; `#7a808a` in Zero Light) is the 3:1 edge of checkboxes and switches, and of fields under `prefers-contrast: more`.
 - `--color-row-selected` (16% ink, twice the hover layer): selected rows in lists and trees, a commit range's whole run included, are this fill alone, with no mark, as in Zed (decision 0204). Keyboard focus still draws its outline.
 - `--color-selected-border` (= `accent`): the selection mark on controls. The selection fill is under 3:1, so menus' highlighted item and a pressed IconButton or ToggleButton draw a 1px inset ring that holds 3:1 on it. The open tab, the active activity row, and the pressed toolbar mode are a fill and darker ink, without an accent mark (decision 0210).
 
@@ -362,10 +362,10 @@ One base size drives the whole scale: the Font Size setting (default 13px, 10–
 | File names in lists: Explorer, Source Control changes and trees, review rail, Search files, Quick Open (`--text-file`) | 14px | Sans (`--font-file`) with `cv05` and `cv08`, `text-primary` |
 | Supporting UI / search input / tables | 14px / 20px | Shared small text role |
 | Footer / metadata | 12px | Sans; footer line-height 1; counts, ages, folders beside names, stats, git status letters (600), kbd, toggle glyphs |
-| Source and diffs (`--text-source`) | 14.5px / 24px | Monospace, fixed line rows; `--text-code` × 29/26, so it scales with Font Size |
-| Preview code (`--text-source`) | 14.5px | Monospace; block line-height 1.6 |
+| Source and diffs (`--text-source`) | 14px / 24px | Monospace, fixed line rows; `--text-code` × 28/26, so it scales with Font Size |
+| Preview code (`--text-source`) | 14px | Monospace; block line-height 1.6 |
 
-The UI uses three steps, 12, 13, and 14px, and carries further hierarchy in weight and color; the activity badge's 10px is the one smaller size (decision 0122). Sidebar rows sit at 14px Inter, which matches the optical size of monospace source and of 14px prose, so the sidebar never reads a step smaller than the document beside it; file names in those rows and tabs take the same 14px (decision 0204). Code in tabs sits half a step above, at 14.5px (`--text-source`) on 24px rows, about Zed's comfortable ratio (decisions 0165, 0204). Monospace content inside the UI (review file paths, navigation snippets, branch names, walkthrough targets) uses `--text-code`. Project name uses 12px and 600 weight. UI uses the `--text-*` roles; preview uses `--preview-*` roles.
+The UI uses three steps, 12, 13, and 14px, and carries further hierarchy in weight and color; the activity badge's 10px is the one smaller size (decision 0122). Sidebar rows sit at 14px Inter, which matches the optical size of monospace source and of 14px prose, so the sidebar never reads a step smaller than the document beside it; file names in those rows and tabs take the same 14px (decision 0204). Code in tabs is the same 14px (`--text-source`) on 24px rows, where JetBrains Mono's taller x-height already reads a touch larger (decisions 0165, 0224). Monospace content inside the UI (review file paths, navigation snippets, branch names, walkthrough targets) uses `--text-code`. Project name uses 12px and 600 weight. UI uses the `--text-*` roles; preview uses `--preview-*` roles.
 
 ## Layout
 
@@ -412,9 +412,10 @@ Every view composes these from `apps/web/src/components/ui/`; a missing capabili
 - **Button**: primary, outline, ghost, plain, destructive, link. md 28px default, sm 24, lg 32, `inline` for text-flow actions; 44px on narrow screens. 13px 500 label. Outline and ghost hover add the state layer; plain is ghost without hover or press layers, its pointer cursor the only hover cue (review file headers); disabled is 50% opacity. Actions such as Retry, Open File, and Clear filter are outline md.
 - **IconButton**: icon-only, required `label` (also the tooltip). xs 20px (12px glyph) in rows and tabs, sm 24px (16px) in headers, toolbars, and fields, md 28px (16px) in panels, `bar` fills its band (`--bar-size`, 14px glyph) in the status bar, activity bar, and toolbar. The `gutter` variant floats over code: `surface-raised`, a strong border, and the control shadow. The `bare` variant takes no hover or press fill, only the ink change, for toggles inside rows that carry their own hover fill (the commit details chevron). `disabledReason` keeps it focusable and explains why. With `aria-pressed`, the pressed state takes the selection tint. `indicator` draws an accent dot (`--indicator-size`) at the top end, inset `--space-1` and ringed 1px in the ground, for state the button hides (an applied filter behind the explorer's funnel). Dialogs raise targets to 44px on narrow screens.
 - **ToggleButton**: independent on/off options (match case, Show modified). Pressed uses an accent border with the selection fill and ink. **ToggleGlyph** sets a letter face (`Aa`, `ab`, `.*`) as type in the UI face at 12px 500, hidden from assistive technology; the toggle's label names it.
-- **SegmentedControl**: mutually exclusive modes (Preview/Source, zoom, diff layout, Branch/All). `sm` (view headers): a translucent `--color-hover` track; the pressed item lifts onto `surface` with the control shadow. `md` (document toolbar): 26px segments sit on the ground like tabs, and the pressed one takes the `--color-active` fill as the active tab does (decision 0210). Icon-only items are square.
+- **SegmentedControl**: mutually exclusive modes (Preview/Source, zoom, diff layout, Branch/All). `sm` (view headers): a translucent `--color-hover` track; the pressed item lifts onto `surface` with the control shadow. `md` (document toolbar): 26px segments sit on the ground like tabs, and the pressed one takes the `--color-active` fill as the active tab does (decision 0210). `field` (forms): a field-height track, 44px on narrow screens, whose pressed item takes the row selection fill. Icon-only items are square.
+- **Switch**: one setting on or off, applied at once (decision 0224): a 30 by 18px track in the control corner with a 12px knob. Off is the field fill inside a 3:1 `--color-field-border` edge; on is `accent` with an `--color-on-accent` knob. A label names it; its target grows to 44px on narrow screens.
 - **Slider**: one value on a 2px `border-strong` track whose filled part is `accent`, with a 12px thumb on `surface-raised` (accent border on hover and drag, 1px accent focus ring); the hit area is 24px tall, 44px with an 18px thumb on narrow screens. Base UI's slider: arrows step, Page Up/Down step by ten, Home/End jump to the ends; `label` names it and `valueText` reads its value (decision 0116).
-- **TextField** and **Select**: 28px fields with icon, leading, and trailing slots; the palette variant has no fill, 40px (44px mobile), on a faint underline that takes the accent on focus. **TextArea** shares the field's fill, focus, and selection, grows with its content to 16rem, and resizes vertically.
+- **TextField** and **Select**: 28px fields with icon, leading, and trailing slots; the palette variant has no fill, 40px (44px mobile), on a faint underline that takes the accent on focus. A Select is opaque for its native list: a form off the raised surface sets `--select-ground`. **TextArea** shares the field's fill, focus, and selection, grows with its content to 16rem, and resizes vertically.
 - **ListRow** / **ListButton**: `text-primary` ink; list density 26px, pick 32px, menu, and drawer. They own their sideways insets (decision 0149): `indent` picks the leading inset by reason, `flush` 8px (default), `toggle` 4px (the row leads with its own chevron), `nested` 24px (under a pane or file header), `match` 40px (a search match under its file), each a `--row-indent-*` token; every row ends at `--row-inset-end` (the scrollbar lane plus 4px) so trailing content clears the overlay scrollbar. Features set no sideways padding on rows; two-line rows set `padding-block` only. Hover adds the state layer; active and selected rows use the row selection fill (`--color-row-selected`) and ink, with no mark; disabled (`aria-disabled`) rows take no hover.
   Hover, active, selection, and keyboard focus paint live on a noninteractive `::before` state layer behind content (`pointer-events: none`), edge to edge; overlay scrollbars draw opaque thumbs over it (decision 0204). Row width, click targets, leading/content insets, and the 4px trailing content clearance stay unchanged. A commit range is the selection fill across the run; a pending range anchor draws its dashed outline on this layer.
 - **SectionToggle** and **Chevron**: 26px disclosure rows (`--row-list`); the chevron rotates inside any `aria-expanded="true"` row.
@@ -518,21 +519,28 @@ folder.”
 
 ### Choose a project
 
-A link without a project, while there is more than one to open (decision
-0153), shows a flat page on the document surface instead of the workspace:
-the title band, then a 40rem column with “Choose a project” at the preview h1
-size (600, -0.02em), a secondary “Serving N folders.” line at the preview
-font size, and Welcome's project list (`ProjectList`: the 28px filter field,
-focused, then the picker's 32px rows with worktree expansion and problem
-notes). The project last opened carries an accent “Last opened” mark with a
-12px history icon where the picker shows Current; rows keep the server's
-order. Enter in the filter opens it, or the first match once there is a
-query. Where the server manages roots, a link-variant “Open folder…” with a
-14px folder icon sits under a 1px `border`, opening the picker's Browse. No
-eyebrow, host name, or status bar. The page paints before projects are
-listed (decision 0193): heading first, the list's “Scanning for projects…”
-after 150 ms. Serving no folder, the summary reads “No folder is open.” and
-an outline “Open folder…” replaces the list where roots can be managed.
+A link without a project (decisions 0153, 0191) shows a launcher instead of the
+workspace (decision 0224): the title band, then a 42rem column on the ground
+with the 24px brand mark beside “Choose a project” at the preview h2 size (600,
+-0.02em). Under it one card (`surface`, a 1px `--color-line`, the pane corner)
+holds the 40px palette field “Search projects”, focused, the rows, and a 40px
+footer: the keys (↑ ↓ move, → worktrees, Enter open; hidden on phones) and,
+where the server manages roots, a ghost “Open folder…”. The card ends inside
+the window; only its rows scroll.
+
+Rows are the picker's 32px rows (44px on phones), their fill inset 4px with the
+control corner: icon, name at 500, branch in muted 12px, then the identity
+without `github.com/` and “3 worktrees” with a chevron, each in its own column.
+12px muted headings group them: “Last opened” first, one row, already active
+with an Enter hint; then each served folder's projects under the folder's
+name, ending in “Everything in <name>”; then “Folders” for folders that hold
+nothing else. Typing flattens the groups into ranked matches. Arrows wrap over
+the rows and hover moves the same mark; Right and Left show and hide a
+repository's worktrees, indented under it. A folder zero cannot read says why
+in `warning` and takes no mark. The page paints before projects are listed
+(decision 0193): the field works at once and “Scanning for projects…” shows
+after 150 ms. Serving no folder, it reads “No folder is open.” with an outline
+“Open folder…” where roots can be managed.
 
 ### Loading and folders not scanned
 
@@ -601,7 +609,13 @@ selected lines.
 
 ### Settings
 
-The footer gear or Ctrl/Cmd+, opens Settings, a VS Code-style dialog (56rem maximum width, centered and bounded by the viewport, transparent backdrop so changes show live). Its header, search, filters, and footer stay visible while settings scroll independently. A compact left category rail filters All settings, Appearance, Code Navigation, Workbench, or (desktop app only) Notifications, with counts; its hover and selected fills start at the search field's left edge and run to the rail's border; mobile moves categories into a horizontally scrollable row with 44px targets. A 32px header names it and holds Close. A bordered “Search settings” field (focused on open; accent ring) filters by every term across category, title, and description; Escape clears a query from any setting control, then closes. A clear-search action returns focus to search. A result count and Show modified toggle sit below search; search matches globally across categories, and Clear filters recovers empty results. Settings group under 16px section titles (Appearance). Each item reads “Category: **Title**”, a 13px secondary description, then its control. Flat items take a `surface-recessed` fill on hover/focus. A changed value shows a 2px accent bar in the item's left gutter (VS Code's modified marker), an italic muted “Modified”, and a reset icon (restores the default; focus moves to the control). Settings, in order: Theme (an 18rem maximum-width `Select` of the named themes, default Zero Dark; its chevron sits as far from the right border as the text from the left), Font Size, Editor: Word Wrap (Off by default), Code Navigation: Language Servers (On by default; Off disables code navigation in this browser), Workbench: Show Welcome on Startup (On by default; decision 0052), and, in the desktop app only, Notifications: New Commits, Branch Switches, and Walkthroughs (On by default) and File Edits (Off by default; decision 0099), each an Off/On `Select`. A warning `Notice` tops the Notifications section when notices cannot reach the user, naming the fix when there is one; browsers show neither the category nor its palette commands. Number controls are 5rem fields with a muted unit; values apply on every valid keystroke; invalid input keeps the last valid value, marks the field `aria-invalid`, and says “Enter a whole number from 10 to 20.” Selects apply on change. The footer matches the header's 32px height (44px on mobile) and reads “Saved in this browser. Changes apply immediately.” (“Saved for this connection.” in the desktop app) with a ghost Reset all action, disabled when nothing differs; it restores Zero Dark, 13px, Word Wrap Off, language servers On, Welcome on startup On, and the notification defaults. Only changed values persist, under `zero-settings` in localStorage; theme keeps `zero-theme`. Search also matches select option labels (“nord” finds Theme).
+The footer gear or Ctrl/Cmd+, opens Settings, a dialog (56rem maximum width, centered and bounded by the viewport, transparent backdrop so changes show live) drawn as a small window of the app (decision 0224): its header, left rail, and footer on the ground, the settings on the document surface, `--color-line` between them. The 32px header names it and holds Close. The 12rem rail holds the “Search” field (focused on open), the categories All settings, Appearance, Editor, Code Navigation, Workbench, Source Control, and in the desktop app Notifications and Experimental, as 28px rows, and at its foot “Modified” with the count of changed settings, which filters to them. On phones the rail lies down: search and Modified, then the categories in a scrolling row, all 44px.
+
+Search matches every term across category, title, description, and option labels (“nord” finds Theme), in every category; Escape clears it from any control, then closes. The result count is announced, not shown. Empty results offer Clear filters, which returns focus to search.
+
+Settings group under muted 12px headings. A row reads its title (13px, 500) and a short 12px `text-secondary` description on the left and its control on the right, with a `--color-line` between rows. The row paints no hover or focus fill: only the control answers the pointer. On/off settings are a `Switch`, Language Servers a `field` SegmentedControl (Ask, Off, On), Theme an 11rem `Select`, and Font Size a 4.5rem number field with a muted unit; on phones the wide ones go under their description. A changed value says “Modified” in 12px accent beside its title and leads its control with a 20px reset button, which restores the default and returns focus to the control. Never a side bar. Values apply on every valid keystroke; invalid input keeps the last valid value, marks the field `aria-invalid`, and says “Enter a whole number from 10 to 20.” A warning `Notice` tops Notifications when notices cannot reach the user, naming the fix when there is one; browsers show neither the category nor its palette commands. An Experimental switch that the build or environment decides is disabled, and its description says why.
+
+The footer reads “Saved in this browser. Changes apply immediately.” (“Saved for this connection.” in the desktop app) with a ghost Reset all, disabled when nothing differs. Only changed values persist, under `zero-settings` in localStorage; theme keeps `zero-theme`.
 
 Opened at a setting (from the command palette), Settings clears its search, scrolls the item into view, focuses its control (selecting a number's text), and flashes the item: `accent-subtle` fill and a 1px inset accent ring hold for the first third of 1.6s, then ease out (`cubic-bezier(0.16, 1, 0.3, 1)`). Reduced motion shows the highlight statically for 1.6s.
 
@@ -1024,6 +1038,7 @@ One prose system across documents. Tables: 14px, neutral headers, horizontal ove
 - Don't paint chrome over the ground, or box a region that isn't the page or a card; don't round rows, trees, or diffs.
 - Don't center preview prose or substitute generic heading/body tokens for the preview scale.
 - Don't introduce decorative gradients, fully round containers, heavy shadows, or cards around document sections.
+- Don't mark state or decorate a box with a side stripe (decision 0224). Git change marks in the gutter, Markdown quotes, and the docs outline's track are content, not decoration.
 - Don't rely on color alone for focus, errors, or status, or for selection outside rows; selected rows are a fill alone (decision 0204).
 - Don't require a CDN, frontend sidecar, or system JavaScript runtime in production; build and embed assets, never edit the generated web dist directory under `apps/zero/internal/web` directly.
 

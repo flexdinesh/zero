@@ -19,13 +19,10 @@
   align-items: center;
   gap: 0;
   color: var(--l-text-2);
-  border-bottom: 1px solid var(--l-border);
 }
 .website .site-browser .ss-window__lights { justify-self: center; }
-.website .site-browser .zs-tabs { align-self: end; border: 0; }
 .website .site-browser .zs-tab {
   padding-inline: var(--label-inset);
-  border-left: 1px solid var(--l-border);
   gap: 13px;
   font-weight: 500;
   font-size: 12px;
@@ -42,9 +39,9 @@
   height: 26px;
   padding-inline: var(--label-inset);
   font: 12px/1 var(--l-mono);
-  background: var(--l-chrome);
+  background: var(--l-hover);
   color: var(--l-text);
-  border: 1px solid var(--l-border);
+  border-radius: 6px;
 }
 
 .website .site-label, .website .site-foot, .website .site-send, .website .site-agent .ok,
@@ -134,7 +131,6 @@
   left: 304px;
   width: 312px;
   padding: 12px;
-  background: var(--l-surface);
   font: 13px/1.45 var(--l-ui);
   color: var(--l-text);
 }

@@ -2,7 +2,7 @@ import assert from "node:assert/strict"
 import test from "node:test"
 
 import type { ProjectsResponse } from "@zero/contracts"
-import { enterTarget, holdsLast, projectListSections } from "./project-list.ts"
+import { launcherLines, launcherSections, projectListSections, shortIdentity } from "./project-list.ts"
 
 const response: ProjectsResponse = {
   sessionKey: "/work",
@@ -39,25 +39,52 @@ test("a query flattens projects into ranked matches without expansion", () => {
   assert.deepEqual(projectListSections(response, [], "/work", "zzz"), [])
 })
 
-test("the last opened project marks its row or the repository that collapses it", () => {
-  const rows = projectListSections(response, [], "", "").flatMap((section) => section.rows)
-  const app = rows.find((entry) => entry.row.name === "app")
-  const notes = rows.find((entry) => entry.row.name === "notes")
-  assert.ok(app && notes)
-  assert.equal(holdsLast(app, "/work/app-fix"), true)
-  assert.equal(holdsLast(notes, "/work/notes"), true)
-  assert.equal(holdsLast(notes, "/work/app-fix"), false)
-  assert.equal(holdsLast(notes, ""), false)
+const shown = (sections: ReturnType<typeof launcherSections>) => sections.map((section) => [section.title, section.rows.map((entry) => entry.label)])
+
+test("the launcher groups a folder's projects under its name, the folder itself last", () => {
+  assert.deepEqual(shown(launcherSections(response, [], "", "")), [["work", ["app", "notes", "Everything in work"]]])
 })
 
-test("Enter opens the last opened project, else the first row that opens", () => {
-  const all = projectListSections(response, [], "", "")
-  assert.equal(enterTarget(all, "/work/app-fix", ""), "/work/app-fix")
-  assert.equal(enterTarget(all, "", ""), "/work")
-  assert.equal(enterTarget(all, "/gone", ""), "/work")
-  // A filter opens its first match, whatever was last opened.
-  assert.equal(enterTarget(projectListSections(response, [], "", "notes"), "/work/app-fix", "notes"), "/work/notes")
-  assert.equal(enterTarget([], "/work", ""), "")
+test("the launcher lists the last opened project first, a worktree under its repository's name", () => {
+  const [first, ...rest] = launcherSections(response, [], "/work/app-fix", "")
+  assert.equal(first?.last, true)
+  assert.deepEqual(first?.rows.map((entry) => [entry.label, entry.row.branch, entry.row.id]), [["app", "fix", "/work/app-fix"]])
+  // It keeps its place among its folder's projects too.
+  assert.deepEqual(shown(rest), [["work", ["app", "notes", "Everything in work"]]])
+  // A project no longer listed is not offered.
+  assert.equal(launcherSections(response, [], "/gone", "").some((section) => section.last), false)
+})
+
+test("folders that hold nothing else share one group", () => {
+  const several: ProjectsResponse = {
+    ...response,
+    roots: [...response.roots, { path: "/dotfiles", name: "dotfiles", isRepo: true }, { path: "/scratch", name: "scratch", isRepo: false }],
+    projects: [
+      ...response.projects,
+      { id: "/dotfiles", name: "dotfiles", path: "/dotfiles", kind: "repo", group: "/dotfiles", root: "/dotfiles", branch: "main", repository: "dotfiles", identity: "", available: true },
+      { id: "/scratch", name: "scratch", path: "/scratch", kind: "folder", group: "", root: "/scratch", branch: "", repository: "", identity: "", available: true },
+    ],
+  }
+  assert.deepEqual(shown(launcherSections(several, [], "", "")), [
+    ["work", ["app", "notes", "Everything in work"]], ["Folders", ["dotfiles", "scratch"]],
+  ])
+})
+
+test("the keyboard walks every row that opens, and worktrees once shown", () => {
+  const ids = (last: string, query: string, expanded: string[] = []) =>
+    launcherLines(launcherSections(response, [], last, query), new Set(expanded)).map((line) => line.row.id)
+  assert.deepEqual(ids("", ""), ["/work/app", "/work/notes", "/work"])
+  assert.deepEqual(ids("", "", ["/work/app"]), ["/work/app", "/work/app", "/work/app-fix", "/work/notes", "/work"])
+  // Enter takes the first line: the last opened project, or a search's best match.
+  assert.equal(ids("/work/app-fix", "")[0], "/work/app-fix")
+  assert.equal(ids("/work/app-fix", "notes")[0], "/work/notes")
+  const blocked: ProjectsResponse = { ...response, roots: [{ path: "/work", name: "work", isRepo: false, problem: "blocked" }], projects: [] }
+  assert.deepEqual(launcherLines(launcherSections(blocked, [], "", ""), new Set()), [])
+})
+
+test("identities drop only GitHub's host", () => {
+  assert.equal(shortIdentity("github.com/acme/api"), "acme/api")
+  assert.equal(shortIdentity("gitlab.com/acme/api"), "gitlab.com/acme/api")
 })
 
 test("an identity lists only its repository's checkouts and shows the identity", () => {

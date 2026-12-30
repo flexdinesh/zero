@@ -16,7 +16,7 @@ const views: { id: View; icon: ReactNode }[] = [
   { id: 'feedback', icon: <MessageSquareIcon /> },
 ]
 
-// ActivityBar is the app's left rail of views; the active one carries the accent edge.
+// ActivityBar is the app's left rail of views; the active one is a filled pill.
 export function ActivityBar({ active, badge }: { active: View; badge?: number }) {
   return (
     <div className="zs-activity">
@@ -28,6 +28,16 @@ export function ActivityBar({ active, badge }: { active: View; badge?: number })
       ))}
     </div>
   )
+}
+
+// TsIcon is the app's colored icon for a TypeScript file.
+export function TsIcon() {
+  return <span className="zs-ts">TS</span>
+}
+
+// Page is the open document: a card floating on the window's ground.
+export function Page({ children }: { children: ReactNode }) {
+  return <div className="zs-page">{children}</div>
 }
 
 export type TabSpec = { name: string; icon?: ReactNode; active?: boolean }
@@ -61,7 +71,7 @@ export function FileBand({ path, add, del, status, viewed }: { path: string; add
   return (
     <div className="zs-band">
       <ChevronDownIcon className="zs-band-chevron" />
-      <span className="zs-ts">TS</span>
+      <TsIcon />
       <span className="zs-band-path">{path}</span>
       <Counts add={add} del={del} />
       <span className="zs-band-status" data-status={status}>{status}</span>
@@ -109,6 +119,7 @@ export const kw = (text: string) => <span className="zs-kw">{text}</span>
 export const fn = (text: string) => <span className="zs-fn">{text}</span>
 export const str = (text: string) => <span className="zs-str">{text}</span>
 export const num = (text: string) => <span className="zs-num">{text}</span>
+export const v = (text: string) => <span className="zs-var">{text}</span>
 
 export function StatusBar({ children }: { children: ReactNode }) {
   return <div className="zs-status">{children}</div>

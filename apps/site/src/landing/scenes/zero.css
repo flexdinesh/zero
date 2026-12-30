@@ -1,14 +1,15 @@
 /*
  * The landing scenes' look (decision 0141): the vendored Stageshow kit's tokens
- * mapped to the landing's slate tokens, so every scene follows the page's light
- * and dark themes, plus the faux zero app's chrome. Scoped under .zs.
+ * mapped to the scenes' slate tokens, so every scene follows the page's light
+ * and dark themes, plus the faux zero app's chrome:
+ * one ground with the document a card floating on it (decisions 0210, 0224). Scoped under .zs.
  */
 
 .zs .ss-stage {
   --ss-canvas: var(--l-bg);
   --ss-surface: var(--l-surface);
   --ss-chrome: var(--l-chrome);
-  --ss-raised: var(--l-surface);
+  --ss-raised: var(--l-raised);
   --ss-well: transparent;
   --ss-line: var(--l-border);
   --ss-line-faint: var(--l-surface-2);
@@ -31,10 +32,10 @@
   --ss-ink-5: light-dark(rgb(0 0 0 / 0.15), rgb(255 255 255 / 0.15));
   --ss-font: var(--l-mono);
   --ss-mono: var(--l-mono);
-  --ss-radius-sm: 2px;
-  --ss-radius-md: 2px;
-  --ss-radius-lg: 3px;
-  --ss-radius-window: 10px;
+  --ss-radius-sm: 6px;
+  --ss-radius-md: 6px;
+  --ss-radius-lg: 10px;
+  --ss-radius-window: 12px;
   --ss-shadow-hero:
     0 0 0 1px light-dark(rgb(36 39 44 / 0.14), rgb(0 0 0 / 0.5)),
     0 30px 60px -12px light-dark(rgb(36 45 70 / 0.22), rgb(0 0 0 / 0.5)),
@@ -43,25 +44,35 @@
     0 0 0 1px light-dark(rgb(36 39 44 / 0.16), rgb(0 0 0 / 0.55)),
     0 14px 32px -8px light-dark(rgb(36 45 70 / 0.26), rgb(0 0 0 / 0.55)),
     0 4px 10px -4px light-dark(rgb(0 0 0 / 0.12), rgb(0 0 0 / 0.4));
-  --ss-term-bg: light-dark(#1f2228, #1b1e23);
 
   font-family: var(--l-mono);
   font-variant-ligatures: none;
   color: var(--l-text);
 }
 
-/* The window: the app's title band, then its workspace. */
+/* The window: its title band and workspace are one ground. */
+.zs .zs-window,
+.zs .zs-window > .ss-window__bar,
+.zs .zs-window > .ss-window__body {
+  background: var(--l-chrome);
+}
+
 .zs .zs-window {
-  background: var(--l-surface);
   box-shadow: var(--ss-shadow-hero);
 }
 
 .zs .zs-window > .ss-window__bar {
-  background: var(--l-chrome);
-  border-bottom: 1px solid var(--l-border);
+  position: relative;
+  height: 34px;
+  border-bottom: 0;
 }
 
 .zs .zs-window .ss-window__title {
+  position: absolute;
+  left: 50%;
+  flex: none;
+  margin: 0;
+  translate: -50% 0;
   font-family: var(--l-ui);
   font-size: 12px;
   font-weight: 500;
@@ -71,7 +82,6 @@
 .zs .zs-window > .ss-window__body {
   flex: 1;
   min-height: 0;
-  background: var(--l-surface);
 }
 
 .zs .zs-workspace {
@@ -84,19 +94,20 @@
   display: flex;
   flex: none;
   flex-direction: column;
-  gap: 6px;
-  width: 40px;
-  padding-top: 8px;
-  background: var(--l-chrome);
-  border-right: 1px solid var(--l-border);
+  align-items: center;
+  gap: 4px;
+  width: 44px;
+  padding-top: 2px;
 }
 
 .zs .zs-activity-item {
   position: relative;
   display: grid;
   place-items: center;
+  width: 32px;
   height: 32px;
-  color: var(--l-muted);
+  color: var(--l-text-2);
+  border-radius: 6px;
 }
 
 .zs .zs-activity-item svg {
@@ -106,28 +117,49 @@
 
 .zs .zs-activity-item[data-active] {
   color: var(--l-text);
-  box-shadow: inset 2px 0 0 var(--l-accent);
+  background: var(--l-active);
 }
 
 .zs .zs-activity-badge {
   position: absolute;
-  right: 7px;
-  bottom: 4px;
-  min-width: 12px;
+  right: 1px;
+  bottom: 1px;
+  box-sizing: border-box;
+  min-width: 14px;
   padding: 0 3px;
+  font-family: var(--l-ui);
   font-size: 9px;
-  line-height: 12px;
+  font-weight: 600;
+  line-height: 14px;
   text-align: center;
   color: var(--l-on-accent);
   background: var(--l-accent);
+  border-radius: 4px;
 }
 
 .zs .zs-side {
   flex: none;
   width: 196px;
   min-width: 0;
-  border-right: 1px solid var(--l-border);
-  background: var(--l-surface);
+}
+
+/* Selection is a fill, on rows and in lists alike. */
+.zs .ss-row {
+  border-radius: 6px;
+}
+
+.zs .ss-row[data-hover] {
+  background: var(--l-hover);
+}
+
+.zs .ss-row[data-selected] {
+  background: var(--l-active);
+}
+
+/* Fields are a fill; focus draws their edge. */
+.zs .ss-field__box {
+  background: var(--l-hover);
+  box-shadow: inset 0 0 0 1px transparent;
 }
 
 .zs .zs-main {
@@ -137,25 +169,26 @@
   min-width: 0;
 }
 
-/* Tabs */
+/* Tabs: the open one is a pill on the ground. */
 .zs .zs-tabs {
   display: flex;
   flex: none;
-  align-items: stretch;
-  height: 32px;
-  background: var(--l-chrome);
-  border-bottom: 1px solid var(--l-border);
+  align-items: center;
+  gap: 2px;
+  height: 36px;
+  padding: 0 6px 0 0;
 }
 
 .zs .zs-tab {
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 0 12px;
+  height: 26px;
+  padding: 0 10px;
   font-family: var(--l-ui);
-  font-size: 11.5px;
-  color: var(--l-muted);
-  border-right: 1px solid var(--l-border);
+  font-size: 13px;
+  color: var(--l-text-2);
+  border-radius: 6px;
   white-space: nowrap;
 }
 
@@ -167,14 +200,10 @@
 
 .zs .zs-tab[data-active] {
   color: var(--l-text);
-  background: var(--l-surface);
-  box-shadow: inset 0 2px 0 var(--l-accent);
-  margin-bottom: -1px;
+  background: var(--l-active);
 }
 
 .zs .zs-tab .zs-tab-close {
-  width: 11px;
-  height: 11px;
   color: var(--l-muted);
 }
 
@@ -182,7 +211,17 @@
   display: flex;
   align-items: center;
   margin-left: auto;
-  padding-right: 10px;
+}
+
+/* The document's card runs off the stage's bottom with its window. */
+.zs .zs-page {
+  flex: 1;
+  min-height: 0;
+  margin-right: 6px;
+  overflow: hidden;
+  background: var(--l-surface);
+  border: 1px solid var(--l-line);
+  border-radius: 10px;
 }
 
 /* File bands and counts */
@@ -209,13 +248,18 @@
 }
 
 .zs .zs-ts {
+  display: grid;
   flex: none;
-  padding: 0 2px;
-  font-size: 7px;
+  width: 14px;
+  height: 14px;
+  place-items: center;
+  font-family: var(--l-mono);
+  font-size: 7.5px;
   font-weight: 700;
-  line-height: 10px;
-  color: var(--l-on-accent);
-  background: var(--l-accent);
+  line-height: 1;
+  color: light-dark(#1a85d4, #69b1ff);
+  background: light-dark(#c4e0f5, #2f4563);
+  border-radius: 4px;
 }
 
 .zs .zs-band-path {
@@ -327,14 +371,10 @@
 }
 
 .zs .zs-line[data-selected] > .zs-ln {
-  color: var(--l-on-accent);
-  background: var(--l-accent);
+  color: var(--l-text);
 }
 
-.zs .zs-line[data-selected] {
-  box-shadow: inset 0 0 0 1px var(--l-accent);
-}
-
+.zs .zs-line[data-selected],
 .zs .zs-src[data-highlight] {
   background: var(--l-accent-subtle);
 }
@@ -355,6 +395,14 @@
   color: var(--l-number);
 }
 
+.zs .zs-var {
+  color: var(--l-variable);
+}
+
+.zs .zs-type {
+  color: var(--l-type);
+}
+
 /* Status bar */
 .zs .zs-status {
   display: flex;
@@ -372,6 +420,7 @@
 
 /* Terminals keep the landing's mono and the app's dark slate. */
 .zs .ss-window[data-chrome='terminal'] {
+  --ss-term-bg: light-dark(#1f2228, #15171c);
   --ss-term-path: #8fb4f0;
   --ss-term-sigil: #8a919c;
   --ss-term-ok: #8fc97a;

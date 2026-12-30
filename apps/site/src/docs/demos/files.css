@@ -15,8 +15,7 @@
   gap: 8px;
   height: 32px;
   padding: 0 14px;
-  margin-bottom: 6px;
-  border-bottom: 1px solid var(--l-border);
+  margin-bottom: 2px;
   font-size: 13px;
   font-weight: 600;
 }
@@ -29,20 +28,15 @@
 .guide-files .gf-tree .ss-row__lead svg:only-child { margin-left: 19px; }
 .guide-files .gf-tree .gf-child { padding-left: 22px; }
 .guide-files .ss-row__title { font-weight: 400; }
-.guide-files .ss-row[data-selected] {
-  background: var(--l-accent-subtle);
-  box-shadow: inset 0 0 0 1px var(--l-accent);
-}
 .guide-files .zs-tabs-trailing {
   gap: 6px;
   padding-right: 94px;
   font-family: var(--l-ui);
 }
-.guide-files .ss-seg { --ss-row: 21px; background: var(--l-surface-2); }
+.guide-files .ss-seg { --ss-row: 22px; padding: 0; background: none; }
+.guide-files .ss-seg__thumb { top: 0; bottom: 0; left: 0; width: calc(100% / var(--n)); background: var(--l-active); box-shadow: none; }
 .guide-files .ss-seg__option { padding: 0 9px; font-size: 11.5px; }
-.guide-files .ss-seg__option[data-on],
-.guide-files .ss-seg__option[data-hover] { color: var(--l-accent); }
-.guide-files .ss-seg__option[data-hover] { background: var(--l-accent-subtle); }
+.guide-files .ss-seg__option[data-hover] { color: var(--l-text); }
 .guide-files .zs-lines { padding-top: 10px; }
 .guide-files .zs-line { font-size: 13.5px; height: 24px; line-height: 24px; }
 .guide-files .zs-ln { font-size: 12px; }
@@ -61,11 +55,13 @@
 .guide-files .gf-block {
   background: var(--l-surface-2);
   border: 1px solid var(--l-border);
+  border-radius: 8px;
   padding: 10px 14px;
   font: 13px/1.7 var(--l-mono);
 }
 
 .guide-files .gf-dialog {
+  font-family: var(--l-ui);
   --ss-popover-shadow: var(--ss-shadow-satellite);
   top: 112px;
   left: 146px;
@@ -82,6 +78,7 @@
 .guide-files [data-layout="compact"] .zs-activity,
 .guide-files [data-layout="compact"] .zs-side,
 .guide-files [data-layout="compact"] .zs-tab:not([data-active]) { display: none; }
+.guide-files [data-layout="compact"] .zs-main { padding-left: 6px; }
 .guide-files [data-layout="compact"] .zs-tabs-trailing { padding-right: 75px; }
 .guide-files [data-layout="compact"] .zs-tab { padding: 0 9px; }
 .guide-files [data-layout="compact"] .zs-line { font-size: 12.5px; height: 21px; line-height: 21px; }
