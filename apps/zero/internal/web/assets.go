@@ -5,6 +5,9 @@ import (
 	"io/fs"
 	"net/http"
 	"path"
+	"strings"
+
+	"github.com/flexdinesh/zero/pkg/buildidentity"
 )
 
 //go:embed dist vendor/PX0-LICENSE.txt
@@ -42,6 +45,14 @@ func (a *App) serveFrontendAsset(w http.ResponseWriter, name string) {
 		w.Header().Set("Content-Type", "text/javascript; charset=utf-8")
 	case ".woff2":
 		w.Header().Set("Content-Type", "font/woff2")
+	case ".svg":
+		w.Header().Set("Content-Type", "image/svg+xml")
+	case ".png":
+		w.Header().Set("Content-Type", "image/png")
+	case ".ico":
+		w.Header().Set("Content-Type", "image/x-icon")
+	case ".webmanifest":
+		w.Header().Set("Content-Type", "application/manifest+json")
 	case ".wasm":
 		w.Header().Set("Content-Type", "application/wasm")
 	default:
@@ -49,6 +60,18 @@ func (a *App) serveFrontendAsset(w http.ResponseWriter, name string) {
 	}
 	w.Header().Set("Cache-Control", "no-cache")
 	_, _ = w.Write(content)
+}
+
+// stampShell names the install in the app shell. Browser settings are read
+// before any API call, so a dev server reusing a stable server's localhost port
+// starts with its own storage; its icons and first title say Zero Dev before
+// any script runs (decision 0225).
+func stampShell(shell string) string {
+	return strings.NewReplacer(
+		`data-install="zero"`, `data-install="`+buildidentity.Name()+`"`,
+		"/icons/zero/", "/icons/"+buildidentity.Name()+"/",
+		"<title>Zero</title>", "<title>"+buildidentity.DisplayName()+"</title>",
+	).Replace(shell)
 }
 
 // serveShell writes the app shell; pages read their data from the API.

@@ -35,7 +35,10 @@ export default defineConfig({
   head: {
     // Vocs adds <base href={baseUrl}>, which loads every asset from the live site, also on localhost and previews.
     base: false,
-    link: [{ rel: 'apple-touch-icon', href: '/apple-touch-icon.png' }],
+    link: [
+      { rel: 'icon', href: '/favicon.ico', sizes: '32x32' },
+      { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' },
+    ],
     meta: {
       themeColor: [
         { content: '#ffffff', media: '(prefers-color-scheme: light)' },

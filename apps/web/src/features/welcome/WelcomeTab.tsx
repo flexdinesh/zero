@@ -4,12 +4,13 @@ import {
 } from "lucide-react"
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 
-import { BrandMark } from "../../components/ui/brand-mark.tsx"
+import { AppMark } from "../../components/AppMark.tsx"
 import { Button } from "../../components/ui/button.tsx"
 import { Kbd } from "../../components/ui/kbd.tsx"
 import { isAbort } from "../../api/http.ts"
 import type { ProjectsResponse } from "@zero/contracts"
 import { fetchProjects } from "../../api/projects-data.ts"
+import { appName } from "../../lib/desktop-bridge.ts"
 import { useDelayedFlag } from "../../lib/use-delayed-flag.ts"
 import { ProjectList } from "../projects/ProjectList.tsx"
 import { useManageRoots } from "../projects/use-manage-roots.ts"
@@ -65,8 +66,8 @@ export function WelcomeTab({ facts, onAction, onOpenProject, onStartupSetting, p
     <div className="welcome">
       <header className="welcome-header">
         <p className="welcome-meta">Serving {roots.join(", ")}</p>
-        <BrandMark className="welcome-mark" size="display" tone="brand" />
-        <h1 className="welcome-title">Zero</h1>
+        <AppMark className="welcome-mark" size="display" tone="brand" />
+        <h1 className="welcome-title">{appName()}</h1>
         <p className="welcome-tagline">Browse, search, and review local files.</p>
       </header>
       <div className="welcome-columns">

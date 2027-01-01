@@ -165,7 +165,12 @@ func readRecord(path, home string) (record, bool) {
 		if _, seen := parsed.rows[role]; seen {
 			return record{}, false
 		}
-		switch role {
+		// Each small Linux icon has a role, icon-<size> (decision 0225).
+		family := role
+		if size, ok := strings.CutPrefix(role, "icon-"); ok && size != "" && strings.Trim(size, "0123456789") == "" {
+			family = "icon"
+		}
+		switch family {
 		case "cli":
 			if rowPath != filepath.Join(home, ".local", "bin", name) && rowPath != filepath.Join(home, "bin", name) {
 				return record{}, false

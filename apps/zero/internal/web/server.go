@@ -9,7 +9,6 @@ import (
 	"log/slog"
 	"net/http"
 	"os"
-	"strings"
 	"sync"
 
 	"github.com/flexdinesh/zero/internal/app"
@@ -18,7 +17,6 @@ import (
 	"github.com/flexdinesh/zero/internal/lsp"
 	"github.com/flexdinesh/zero/internal/projects"
 	"github.com/flexdinesh/zero/internal/watch"
-	"github.com/flexdinesh/zero/pkg/buildidentity"
 	"github.com/flexdinesh/zero/pkg/contract"
 )
 
@@ -140,9 +138,7 @@ func New(config Config) (*App, error) {
 		options.Log = config.Log
 		config.LiveUpdates = watch.NewHub(options)
 	}
-	// Browser settings are read before any API call. Stamp the shell so a dev
-	// server reusing a stable server's localhost port starts with its own storage.
-	page := strings.Replace(string(shell), `data-install="zero"`, `data-install="`+buildidentity.Name()+`"`, 1)
+	page := stampShell(string(shell))
 	a := &App{config: config, roots: config.Roots, openFile: openFile, shell: page, servers: config.LanguageServers, watches: config.LiveUpdates, stopping: make(chan struct{})}
 	a.app, err = app.New(app.Config{
 		Roots:             config.Roots,

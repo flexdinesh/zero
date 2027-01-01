@@ -87,6 +87,7 @@ run = "node cover/record.ts"
 description = "Build embedded frontend assets; skipped when inputs are unchanged"
 run = "pnpm build:web"
 sources = [
+  "apps/web/public/**/*",
   "apps/web/src/**/*",
   "packages/contracts/**/*",
   "patches/**/*",
@@ -101,6 +102,10 @@ sources = [
   "pnpm-workspace.yaml",
 ]
 outputs = ["apps/zero/internal/web/dist/**/*", "apps/web/bundled-packages.json"]
+
+[tasks.icons]
+description = "Redraw every app icon and favicon (scripts/icons.ts, decision 0225)"
+run = "node scripts/icons.ts"
 
 # Release and install builds embed them; other builds say they are missing.
 [tasks.notices]

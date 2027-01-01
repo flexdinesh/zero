@@ -3,8 +3,9 @@ import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { appendFile, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
 import test from 'node:test'
+import { LINUX_SIZES } from '../scripts/icons.ts'
 
 test('release verification checks the complete installer asset set before unpacking', async (t) => {
   const dir = await mkdtemp(join(tmpdir(), 'zero-release-'))
@@ -52,6 +53,7 @@ test('release verification requires the license and third-party notices in the C
   const cli = 'zero_1.2.3_linux_amd64'
   const license = await readFile('LICENSE', 'utf8')
   const names = ['Go standard library and runtime go1.26', 'github.com/go-git/go-git/v5 v5', 'github.com/egoist/mygo v0', 'react 19', '@fontsource-variable/inter 5', 'px0', 'jsdiff']
+  const icons = Object.fromEntries(LINUX_SIZES.map((size) => [`icons/${size}.png`, 'icon']))
   const notices = names.map((name) => `- ${name}: MIT [1]\n`).join('')
 
   // verify runs release:verify on a set whose linux/amd64 packages hold the
@@ -60,11 +62,14 @@ test('release verification requires the license and third-party notices in the C
     const pack = async (archive: string, prefix: string, files: Record<string, string>) => {
       const staging = await mkdtemp(join(root, 'staging-'))
       await mkdir(join(staging, prefix), { recursive: true })
-      for (const [name, text] of Object.entries(files)) await writeFile(join(staging, prefix, name), text)
+      for (const [name, text] of Object.entries(files)) {
+        await mkdir(dirname(join(staging, prefix, name)), { recursive: true })
+        await writeFile(join(staging, prefix, name), text)
+      }
       assert.equal(spawnSync('tar', ['-czf', join(dir, archive), '-C', staging, prefix || '.']).status, 0)
     }
     await pack(`${cli}.tar.gz`, cli, { zero: '', 'README.md': 'readme', ...cliFiles })
-    await pack('zero-app_1.2.3_linux_amd64.tar.gz', '', { 'zero-app': '', 'zero-app.png': 'icon', 'zero-app.desktop': 'MimeType=x-scheme-handler/zero;\n', ...desktopFiles })
+    await pack('zero-app_1.2.3_linux_amd64.tar.gz', '', { 'zero-app': '', 'zero-app.png': 'icon', ...icons, 'zero-app.desktop': 'MimeType=x-scheme-handler/zero;\n', ...desktopFiles })
     const lines: string[] = []
     for (const os of ['linux', 'darwin']) {
       for (const arch of ['amd64', 'arm64']) {
@@ -87,6 +92,7 @@ test('release verification requires the license and third-party notices in the C
   await rejects(`different LICENSE: ${cli}`, { 'THIRD_PARTY_NOTICES.txt': notices }, complete)
   await rejects(`Missing THIRD_PARTY_NOTICES.txt: ${cli}`, { LICENSE: license }, complete)
   await rejects(`lacks github.com/egoist/mygo: ${cli}`, { ...complete, 'THIRD_PARTY_NOTICES.txt': notices.replace('mygo', 'other') }, complete)
+  await rejects('Missing 16px Linux icon', complete, { ...complete, 'icons/16.png': '' })
   await rejects('different LICENSE: zero-app_1.2.3_linux_amd64', complete, {})
   await rejects('Missing THIRD_PARTY_NOTICES.txt: zero-app_1.2.3_linux_amd64', complete, { LICENSE: license })
 })

@@ -30,6 +30,9 @@ test("a dev server on the same origin keeps its theme separate", async ({ page }
   })
   await page.reload()
   await expect(page.locator("html")).toHaveAttribute("data-install", "zero-dev")
+  // Zero Dev is told apart from stable in its tab and its chrome (decision 0225).
+  await expect(page).toHaveTitle(/Zero Dev$/)
+  await expect(page.getByRole("link", { name: "zero home" }).locator("svg")).toHaveAttribute("data-tone", "dev")
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark")
   const picker = await openColorTheme(page)
   await picker.getByRole("combobox").fill("tokyo")

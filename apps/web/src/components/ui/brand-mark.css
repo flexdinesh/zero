@@ -13,3 +13,15 @@
 .ui-brand-mark[data-tone="brand"] .ui-brand-mark-rails {
   fill: var(--color-brand-mark);
 }
+
+.ui-brand-mark-tile {
+  fill: var(--color-brand-dev);
+}
+
+.ui-brand-mark-ink {
+  fill: var(--color-brand-dev-ink);
+}
+
+.ui-brand-mark[data-tone="dev"] .ui-brand-mark-rails {
+  fill: var(--color-brand-dev-rails);
+}

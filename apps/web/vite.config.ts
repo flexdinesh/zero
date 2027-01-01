@@ -41,6 +41,14 @@ const devServerBanner: Plugin = {
   },
 }
 
+// A page Vite serves is a source build, so its tab shows Zero Dev's icon
+// (decision 0225). Its name and storage stay those of the server behind it.
+const devIcons: Plugin = {
+  name: "zero-dev-icons",
+  apply: "serve",
+  transformIndexHtml: (html) => html.replaceAll('"/icons/zero/', '"/icons/zero-dev/'),
+}
+
 // @pierre/diffs can load Shiki, its grammars, and every Pierre, Shiki, and
 // Highlights theme. zero highlights only with Highlights and its own theme,
 // so production builds resolve those imports to local stand-ins and none of
@@ -212,7 +220,7 @@ export default defineConfig(({ command, mode }) => ({
     emptyOutDir: true,
     outDir: "../zero/internal/web/dist",
   },
-  plugins: [diffsSubset, react(), tailwindcss(), devServerBanner, mockApi(mode === "mock"), packages.app],
+  plugins: [diffsSubset, react(), tailwindcss(), devServerBanner, devIcons, mockApi(mode === "mock"), packages.app],
   resolve: {
     alias: {
       "@": fileURLToPath(new URL("./src", import.meta.url)),

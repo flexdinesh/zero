@@ -1,6 +1,6 @@
 # 0207: Zero Dev icon is amber with a DEV band
 
-- Status: Accepted
+- Status: Superseded by [0225](0225-one-icon-set-and-lime-zero-dev.md)
 - Date: 2026-12-12
 - Supersedes: [0199](0199-zero-dev-and-release-installation.md)'s launcher
   icon ("Cobalt tile with a white Z")
