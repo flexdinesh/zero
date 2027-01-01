@@ -348,7 +348,8 @@ func selected(group, name string) bool {
 	// whose samples and labels its tests check against the CLI, and LICENSE,
 	// which the CLI embeds a copy of; tooling's release checks compare it.
 	// browser and desktop build the third-party notices into the binary they
-	// test (decision 0219).
+	// test (decision 0219). tooling redraws every icon and compares them
+	// (decision 0225).
 	prefixes := map[string][]string{
 		"repo":           {"apps/zero/", "apps/desktop/", "tools/", "packages/contracts/"},
 		"web-static":     {"apps/web/", "packages/contracts/"},
@@ -356,7 +357,7 @@ func selected(group, name string) bool {
 		"site-static":    {"apps/site/"},
 		"go":             {"apps/zero/", "tools/", "testdata/", "apps/web/", "packages/contracts/", "skills/", "LICENSE"},
 		"frontend":       {"apps/web/", "testdata/", "packages/contracts/"},
-		"tooling":        {"scripts/", "tests/", "tools/validate/", "testdata/", "LICENSE"},
+		"tooling":        {"scripts/", "tests/", "tools/validate/", "testdata/", "LICENSE", "docs/brand/", "apps/web/public/", "apps/web/index.html", "apps/web/src/components/ui/brand-mark.tsx", "apps/desktop/resources/", "apps/site/public/"},
 		"docs":           {"apps/site/"},
 		"browser":        {"apps/zero/", "testdata/", "apps/web/", "tests/", "scripts/", "packages/contracts/", "tools/notices/", "apps/desktop/internal/review/guest.js"},
 		"desktop":        {"apps/desktop/", "apps/zero/", "apps/web/", "packages/contracts/", "tools/notices/", "testdata/review/"},

@@ -72,6 +72,10 @@
   --color-line: color-mix(in srgb, var(--color-border) 70%, transparent);
   /* The logo's rails (decision 0104): one brand color in every theme, by polarity. */
   --color-brand-mark: light-dark(#f2502e, #ff6b4a);
+  /* Zero Dev's tile (decision 0225), the same in every theme. */
+  --color-brand-dev: #c5ec3d;
+  --color-brand-dev-ink: #2b2d33;
+  --color-brand-dev-rails: #5f7d00;
   /* Fills set into the document surface: the active source line, code
      blocks, table headers, diff separators, the image checkerboard. */
   --color-surface-recessed: var(--color-surface-secondary);

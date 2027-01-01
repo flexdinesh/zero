@@ -95,6 +95,9 @@ DESKTOP_SLUG="$PROFILE-app"
 DESKTOP_HOME="$DESKTOP_DATA/$DESKTOP_SLUG/app"
 DESKTOP_ID="$DESKTOP_SLUG.desktop"
 DESKTOP_ICON="$DESKTOP_DATA/icons/hicolor/512x512/apps/$DESKTOP_SLUG.png"
+# Smaller sizes have simpler art (decision 0225): scripts/icons.ts draws them.
+DESKTOP_ICON_SIZES="16 24 32 48 64 128 256"
+small_icon() { printf '%s' "$DESKTOP_DATA/icons/hicolor/$1x$1/apps/$DESKTOP_SLUG.png"; }
 # The app was zero-desktop before decision 0151; installs retire those paths.
 OLD_DESKTOP_HOME="$DESKTOP_DATA/zero-desktop/app"
 OLD_DESKTOP_ID="zero-desktop.desktop"
@@ -210,6 +213,10 @@ init_records() {
           "link:$HOME/.local/bin/zero-desktop" | "link:$HOME/bin/zero-desktop" | \
           "app:$OLD_DESKTOP_HOME" | 'app:/Applications/zero-desktop.app' | "app:$HOME/Applications/zero-desktop.app" | \
           "entry:$DESKTOP_DATA/applications/$OLD_DESKTOP_ID" | "icon:$OLD_DESKTOP_ICON") [ "$PROFILE" = zero ] || fail "invalid ownership path in $RECORD" ;;
+          icon-*)
+            size="${role#icon-}"
+            case " $DESKTOP_ICON_SIZES " in *" $size "*) ;; *) fail "invalid ownership path in $RECORD" ;; esac
+            [ "$path" = "$(small_icon "$size")" ] || fail "invalid ownership path in $RECORD" ;;
           *) fail "invalid ownership path in $RECORD" ;;
         esac
         case "$digest" in *[!a-f0-9:ldx]*) fail "invalid fingerprint in $RECORD" ;; esac

@@ -78,6 +78,7 @@ func TestDetect(t *testing.T) {
 		skipRecord bool
 	}{
 		{name: "full install", record: []string{"zero-install-v1", "name\tzero", appRow, cliRow}, env: in.env(in.cli), want: Method{Kind: KindScript, Desktop: true}},
+		{name: "small Linux icons", record: []string{"zero-install-v1", "name\tzero", appRow, "icon\t/x/512.png\tf:00:1", "icon-16\t/x/16.png\tf:00:1", cliRow}, env: in.env(in.cli), want: Method{Kind: KindScript, Desktop: true}},
 		{name: "cli-only install", record: []string{"zero-install-v1", "name\tzero", cliRow}, env: in.env(in.cli), want: Method{Kind: KindScript}},
 		{name: "bundled copy", record: []string{"zero-install-v1", "name\tzero", appRow, cliRow}, env: in.env(in.bundled), want: Method{Kind: KindBundled, CLIName: "zero"}},
 		{name: "modified binary", record: []string{"zero-install-v1", "name\tzero", "cli\t" + in.cli + "\tf:" + strings.Repeat("0", 64) + ":1"}, env: in.env(in.cli), want: Method{Kind: KindUnknown}},
@@ -112,6 +113,7 @@ func TestDetectRejectsMalformedRecords(t *testing.T) {
 		"extra field":      {"zero-install-v1", "name\tzero", cliRow + "\textra"},
 		"duplicate role":   {"zero-install-v1", "name\tzero", cliRow, cliRow},
 		"unknown role":     {"zero-install-v1", "name\tzero", "tool\t/x\tf:00:1", cliRow},
+		"unknown icon":     {"zero-install-v1", "name\tzero", "icon-x\t/x\tf:00:1", cliRow},
 		"cli elsewhere":    {"zero-install-v1", "name\tzero", "cli\t/usr/local/bin/zero\t" + scriptDigest(t, in.cli)},
 		"cli other name":   {"zero-install-v1", "name\tzero-cli", cliRow},
 		"invalid digest":   {"zero-install-v1", "name\tzero", "cli\t" + in.cli + "\t$(rm -rf)"},

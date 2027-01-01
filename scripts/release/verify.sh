@@ -70,6 +70,9 @@ for os in linux darwin; do
       resources="$dir"
       grep -Eq '^MimeType=(.*;)?x-scheme-handler/zero(;|$)' "$dir/zero-app.desktop" || fail "Missing zero URL handler"
       [[ -s "$dir/zero-app.png" ]] || fail "Missing Linux icon"
+      for size in 16 24 32 48 64 128 256; do
+        [[ -s "$dir/icons/$size.png" ]] || fail "Missing ${size}px Linux icon"
+      done
     else
       archive="$out/zero-app_${version}_darwin_${arch}.zip"
       unzip -q "$archive" -d "$dir"

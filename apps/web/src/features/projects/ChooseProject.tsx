@@ -3,11 +3,11 @@ import { useNavigate, useRouterState, useSearch } from "@tanstack/react-router"
 import { useCallback, useEffect, useRef, useState } from "react"
 
 import type { ProjectsResponse } from "@zero/contracts"
-import { BrandMark } from "../../components/ui/brand-mark.tsx"
+import { AppMark } from "../../components/AppMark.tsx"
 import { Button } from "../../components/ui/button.tsx"
 import { isAbort } from "../../api/http.ts"
 import { checkoutsOf, fetchProjects, landing, lastOpened, repoKey } from "../../api/projects-data.ts"
-import { desktopAppName, desktopBridge, type ProjectMatch } from "../../lib/desktop-bridge.ts"
+import { appName, desktopBridge, type ProjectMatch } from "../../lib/desktop-bridge.ts"
 import { useDelayedFlag } from "../../lib/use-delayed-flag.ts"
 import { TitleBar } from "../../workspace/TitleBar.tsx"
 import { useDesktopOpenFolder } from "../../workspace/use-desktop-open-folder.ts"
@@ -63,7 +63,7 @@ export function ChooseProject() {
   const search = useSearch({ strict: false })
   const hash = useRouterState({ select: (state) => state.location.hash })
   const repo = typeof search.repo === "string" ? repoKey(search.repo) : ""
-  const title = `Choose a project · ${desktopAppName()}`
+  const title = `Choose a project · ${appName()}`
   const [showAll, setShowAll] = useState(false)
   const [load, setLoad] = useState<Load>({ kind: "loading", previous: null })
   const controller = useRef<AbortController | null>(null)
@@ -123,7 +123,7 @@ export function ChooseProject() {
       <main className="choose-project">
         <div className="choose-project-body">
           <header className="choose-project-header">
-            <BrandMark size="display" tone="brand" className="choose-project-mark" />
+            <AppMark size="display" tone="brand" className="choose-project-mark" />
             <h1 className="choose-project-title">{identity ? "Choose a checkout" : "Choose a project"}</h1>
           </header>
           {noFolder && <p className="choose-project-summary">No folder is open.</p>}

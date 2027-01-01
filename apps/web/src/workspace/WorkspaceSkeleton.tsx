@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef } from "react"
 
 import { SkeletonRows } from "../components/ui/skeleton-rows.tsx"
+import { appName } from "../lib/desktop-bridge.ts"
 import { TitleBar } from "./TitleBar.tsx"
 import { savedSidebarWidth } from "./use-sidebar-resize.ts"
 
@@ -18,7 +19,7 @@ export function WorkspaceSkeleton() {
   }, [])
   return (
     <>
-      <TitleBar title="Zero" />
+      <TitleBar title={appName()} />
       <div ref={layout} className="layout workspace-skeleton">
         <div className="workspace-skeleton-pane">
           <div className="activity-bar" />

@@ -6,7 +6,7 @@ import { useProcessMetrics } from "./process-metrics.ts"
 import { BoxIcon, CheckIcon, CopyIcon, LockIcon, SearchIcon, ServerIcon, SettingsIcon } from "lucide-react"
 import { useClipboardCopy } from "../lib/clipboard.ts"
 import { useDisclosureLayer } from "../lib/overlay-layers.ts"
-import { BrandMark } from "../components/ui/brand-mark.tsx"
+import { AppMark } from "../components/AppMark.tsx"
 import { Button } from "../components/ui/button.tsx"
 import { IconButton } from "../components/ui/icon-button.tsx"
 import { lineRangeLabel, type LineRange } from "../lib/line-selection.ts"
@@ -129,7 +129,7 @@ export function StatusBar({ detail, diff, fileCount, unscanned = null, isLoading
           if (!onHome || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
           event.preventDefault()
           onHome()
-        }}><BrandMark /></a>
+        }}><AppMark /></a>
         <PlaceIndicator />
         <details className="status-process" onToggle={processLayer} onKeyDown={(event) => {
           if (event.key === "Escape") event.currentTarget.open = false

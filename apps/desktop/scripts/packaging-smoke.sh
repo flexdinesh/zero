@@ -63,7 +63,8 @@ git config --global "url.file://$work/origin.insteadOf" https://github.com/flexd
 dev_install() { sh "$repo/scripts/install-dev.sh" --ref smoke; }
 
 apps="$XDG_DATA_HOME/applications"
-icons="$XDG_DATA_HOME/icons/hicolor/512x512/apps"
+theme="$XDG_DATA_HOME/icons/hicolor"
+icons="$theme/512x512/apps"
 check_install() {
   name=$1 title=$2 icon=$3 expected=$4
   app="$XDG_DATA_HOME/$name-app/app"
@@ -73,6 +74,10 @@ check_install() {
   "$app/$name-app" --version | grep -F "$name-app $expected"
   cmp "$bin/$name" "$app/bin/zero"
   cmp "$repo/apps/desktop/resources/$icon.png" "$icons/$name-app.png"
+  for source in "$repo/apps/desktop/resources/icons${icon#icon}"/*.png; do
+    size="$(basename "$source" .png)"
+    cmp "$source" "$theme/${size}x$size/apps/$name-app.png"
+  done
   grep -Fxq "Name=$title" "$entry"
   grep -Fxq "Exec=$app/$name-app %U" "$entry"
   grep -Fxq "Icon=$name-app" "$entry"
@@ -82,7 +87,7 @@ check_install() {
   test -s "$XDG_CONFIG_HOME/$name/install.tsv"
 }
 check_removed() {
-  for path in "$bin/$1" "$apps/$1-app.desktop" "$icons/$1-app.png" \
+  for path in "$bin/$1" "$apps/$1-app.desktop" "$theme"/*/apps/"$1-app.png" \
       "$XDG_DATA_HOME/$1-app/app" "$XDG_CONFIG_HOME/$1/install.tsv"; do
     [ ! -e "$path" ] || fail "uninstall left $path"
   done

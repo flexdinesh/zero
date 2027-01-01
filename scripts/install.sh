@@ -104,6 +104,9 @@ DESKTOP_SLUG="$PROFILE-app"
 DESKTOP_HOME="$DESKTOP_DATA/$DESKTOP_SLUG/app"
 DESKTOP_ID="$DESKTOP_SLUG.desktop"
 DESKTOP_ICON="$DESKTOP_DATA/icons/hicolor/512x512/apps/$DESKTOP_SLUG.png"
+# Smaller sizes have simpler art (decision 0225): scripts/icons.ts draws them.
+DESKTOP_ICON_SIZES="16 24 32 48 64 128 256"
+small_icon() { printf '%s' "$DESKTOP_DATA/icons/hicolor/$1x$1/apps/$DESKTOP_SLUG.png"; }
 # The app was zero-desktop before decision 0151; installs retire those paths.
 OLD_DESKTOP_HOME="$DESKTOP_DATA/zero-desktop/app"
 OLD_DESKTOP_ID="zero-desktop.desktop"
@@ -219,6 +222,10 @@ init_records() {
           "link:$HOME/.local/bin/zero-desktop" | "link:$HOME/bin/zero-desktop" | \
           "app:$OLD_DESKTOP_HOME" | 'app:/Applications/zero-desktop.app' | "app:$HOME/Applications/zero-desktop.app" | \
           "entry:$DESKTOP_DATA/applications/$OLD_DESKTOP_ID" | "icon:$OLD_DESKTOP_ICON") [ "$PROFILE" = zero ] || fail "invalid ownership path in $RECORD" ;;
+          icon-*)
+            size="${role#icon-}"
+            case " $DESKTOP_ICON_SIZES " in *" $size "*) ;; *) fail "invalid ownership path in $RECORD" ;; esac
+            [ "$path" = "$(small_icon "$size")" ] || fail "invalid ownership path in $RECORD" ;;
           *) fail "invalid ownership path in $RECORD" ;;
         esac
         case "$digest" in *[!a-f0-9:ldx]*) fail "invalid fingerprint in $RECORD" ;; esac
@@ -453,6 +460,7 @@ check_desktop_conflicts() {
     APP_TARGET="$DESKTOP_HOME"
     check_target "$DESKTOP_DATA/applications/$DESKTOP_ID"
     check_target "$DESKTOP_ICON"
+    for size in $DESKTOP_ICON_SIZES; do check_target "$(small_icon "$size")"; done
   else
     apps=/Applications
     if [ ! -d "$apps" ] || [ ! -w "$apps" ]; then apps="$HOME/Applications"; fi
@@ -462,6 +470,10 @@ check_desktop_conflicts() {
   writable_dir "$(dirname "$APP_TARGET")" || fail "cannot write $APP_TARGET"
   if [ "$OS" = linux ]; then
     for destination in "$DESKTOP_DATA/applications/$DESKTOP_ID" "$DESKTOP_ICON"; do
+      writable_dir "$(dirname "$destination")" || fail "cannot write $destination"
+    done
+    for size in $DESKTOP_ICON_SIZES; do
+      destination="$(small_icon "$size")"
       writable_dir "$(dirname "$destination")" || fail "cannot write $destination"
     done
   fi
@@ -529,6 +541,14 @@ EOF2
   install_file "$TMP/desktop-entry" "$DESKTOP_DATA/applications/$DESKTOP_ID"
   record_path entry "$DESKTOP_DATA/applications/$DESKTOP_ID"
   record_path icon "$DESKTOP_ICON"
+  # Releases before decision 0225 have only the large icon.
+  for size in $DESKTOP_ICON_SIZES; do
+    [ -f "$DESKTOP_HOME/icons/$size.png" ] || continue
+    destination="$(small_icon "$size")"
+    mkdir -p "$(dirname "$destination")"
+    install_file "$DESKTOP_HOME/icons/$size.png" "$destination"
+    record_path "icon-$size" "$destination"
+  done
   if has update-desktop-database; then
     update-desktop-database "$DESKTOP_DATA/applications" >/dev/null 2>&1 || true
   fi

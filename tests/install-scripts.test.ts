@@ -312,11 +312,14 @@ function zipFiles(files: { name: string; content: string; mode?: number }[]): Bu
   return Buffer.concat([...local, directory, end])
 }
 
+// The icons beside the 512px one, as scripts/icons.ts draws them.
+const ICON_SIZES = [16, 24, 32, 48, 64, 128, 256]
+
 // createDesktopRelease writes the desktop app's assets for version: the Linux
 // archive for arch (the app, its bundled zero, and its icon) and the
 // darwin/arm64 zip, plus checksums.txt. legacy names them as releases before
 // decision 0151 did: zero-desktop_* holding zero-desktop and zero-desktop.app.
-async function createDesktopRelease(sandbox: Sandbox, options: { arch?: string; version?: string; legacy?: boolean } = {}): Promise<void> {
+async function createDesktopRelease(sandbox: Sandbox, options: { arch?: string; version?: string; legacy?: boolean; smallIcons?: boolean } = {}): Promise<void> {
   const arch = options.arch ?? 'amd64'
   const version = options.version ?? '0.1.7'
   const dev = version.startsWith('0.0.0-dev.')
@@ -327,6 +330,11 @@ async function createDesktopRelease(sandbox: Sandbox, options: { arch?: string; 
   await writeExecutable(join(staging, slug), `#!/bin/sh\necho "${slug} ${version} abc123"\n`)
   await writeExecutable(join(staging, 'bin', 'zero'), fakeZero(`${version} (abc123)`))
   await writeFile(join(staging, `${slug}.png`), 'desktop png')
+  // Releases before decision 0225 have only the large icon.
+  if (options.legacy !== true && options.smallIcons !== false) {
+    await mkdir(join(staging, 'icons'))
+    for (const size of ICON_SIZES) await writeFile(join(staging, `icons/${size}.png`), `desktop png ${size}`)
+  }
   await writeNotices(staging)
   await new Promise<void>((resolve, reject) => {
     execFile('tar', ['-czf', join(release, `${slug}_${version}_linux_${arch}.tar.gz`), '-C', staging, '.'], (error) => {
@@ -345,7 +353,7 @@ async function createDesktopRelease(sandbox: Sandbox, options: { arch?: string; 
 }
 
 // createFullRelease writes everything a default install downloads on Linux.
-async function createFullRelease(sandbox: Sandbox, options: { arch?: string; version?: string } = {}): Promise<void> {
+async function createFullRelease(sandbox: Sandbox, options: { arch?: string; version?: string; smallIcons?: boolean } = {}): Promise<void> {
   await createRelease(sandbox, options)
   await createDesktopRelease(sandbox, options)
 }
@@ -652,6 +660,28 @@ for (const { script, version, cliOnly, profile, appName } of CHANNELS) {
     assertOk(await run(script, sandbox, {}, ['--name', 'zero-custom']))
   })
 
+  void test(`${script}: every icon size is installed, owned, and removed`, async (t) => {
+    const sandbox = await createSandbox(t.after.bind(t))
+    await createFullRelease(sandbox, { version })
+    const icon = (size: number) => join(sandbox.home, `.local/share/icons/hicolor/${size}x${size}/apps/${slug}.png`)
+    assertOk(await run(script, sandbox))
+    const record = await readFile(recordPath(sandbox, profile), 'utf8')
+    for (const size of ICON_SIZES) {
+      assert.equal(await readFile(icon(size), 'utf8'), `desktop png ${size}`)
+      assert.ok(record.includes(`\nicon-${size}\t${icon(size)}\t`), String(size))
+    }
+    // A release without them retires the ones an earlier install left.
+    await createFullRelease(sandbox, { version, smallIcons: false })
+    assertOk(await run(script, sandbox))
+    for (const size of ICON_SIZES) assert.equal(await exists(icon(size)), false, String(size))
+    assert.ok(await exists(icon(512)))
+
+    await createFullRelease(sandbox, { version })
+    assertOk(await run(script, sandbox))
+    assertOk(await run('uninstall.sh', sandbox, {}, profile === 'zero-dev' ? ['--dev'] : []))
+    for (const size of [...ICON_SIZES, 512]) assert.equal(await exists(icon(size)), false, String(size))
+  })
+
   void test(`${script}: validates custom basenames and options before downloads`, async (t) => {
     const sandbox = await createSandbox(t.after.bind(t))
     const invalid = [['--name'], ['--name', '../zero'], ['--name', '/tmp/zero'], ['--name', '-zero'], ['--name', 'white space'], ['--name', ''], ['--name', 'zero-desktop'], ['--name', 'zero-app'], ['--wrong']]
@@ -664,7 +694,7 @@ for (const { script, version, cliOnly, profile, appName } of CHANNELS) {
   })
 
   void test(`${script}: desktop destination collisions preflight before either install`, async (t) => {
-    for (const relative of [`.local/share/${slug}/app`, `.local/share/applications/${slug}.desktop`, `.local/share/icons/hicolor/512x512/apps/${slug}.png`]) {
+    for (const relative of [`.local/share/${slug}/app`, `.local/share/applications/${slug}.desktop`, `.local/share/icons/hicolor/512x512/apps/${slug}.png`, `.local/share/icons/hicolor/16x16/apps/${slug}.png`]) {
       const sandbox = await createSandbox(t.after.bind(t))
       await createFullRelease(sandbox, { version })
       const path = join(sandbox.home, relative)

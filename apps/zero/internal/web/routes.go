@@ -7,12 +7,13 @@ import (
 	"net/url"
 	"strings"
 
+	"github.com/flexdinesh/zero/pkg/buildidentity"
 	"github.com/flexdinesh/zero/pkg/contract"
 )
 
 // contentSecurityPolicy lets pages load only zero's own scripts, styles,
 // fonts, and workers.
-const contentSecurityPolicy = "default-src 'none'; img-src 'self' data: blob: http: https:; font-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+const contentSecurityPolicy = "default-src 'none'; img-src 'self' data: blob: http: https:; font-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
 
 // fileContentSecurityPolicy sandboxes a project's own bytes, so an SVG or
 // image opened by its address runs nothing in zero's origin.
@@ -146,6 +147,11 @@ func (a *App) newRoutes() *routeTable {
 	})
 	mux.HandleFunc("GET /assets/{name...}", func(w http.ResponseWriter, r *http.Request) {
 		a.serveFrontendAsset(w, r.PathValue("name"))
+	})
+	// The shell links its icons under /assets; some clients only ask for
+	// /favicon.ico (decision 0225).
+	mux.HandleFunc("GET /favicon.ico", func(w http.ResponseWriter, _ *http.Request) {
+		a.serveFrontendAsset(w, "icons/"+buildidentity.Name()+"/favicon.ico")
 	})
 	for path, asset := range noticeAssets {
 		mux.HandleFunc("GET "+path, func(w http.ResponseWriter, _ *http.Request) { a.serveAsset(w, asset) })

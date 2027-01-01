@@ -176,6 +176,7 @@ export default function UiGallery() {
         <Row>
           <BrandMark />
           <BrandMark size="display" tone="brand" />
+          <BrandMark tone="dev" />
           <Badge>12</Badge>
           <Badge tone="accent">3</Badge>
           <Kbd>Ctrl P</Kbd>

@@ -37,12 +37,17 @@ cp -R apps/desktop/*.go apps/desktop/go.mod apps/desktop/go.sum apps/desktop/int
 
 channel="${ZERO_BUILD_CHANNEL:-stable}"
 case "$channel" in
-  stable) cli=zero; icon=icon ;;
-  dev) cli=zero-dev; icon="icon-dev" ;;
+  stable) cli=zero; icon=icon; icons=icons ;;
+  dev) cli=zero-dev; icon="icon-dev"; icons="icons-dev" ;;
   *) echo "unsupported build channel: $channel" >&2; exit 2 ;;
 esac
 cp "apps/desktop/resources/$icon.png" "$project/resources/icon.png"
-cp "apps/desktop/resources/$icon.icns" "$project/resources/icon.icns"
+if [ "$os" = linux ]; then
+  # The install script adds these to the icon theme (decision 0225).
+  cp -R "apps/desktop/resources/$icons" "$project/resources/icons"
+else
+  cp "apps/desktop/resources/$icon.icns" "$project/resources/icon.icns"
+fi
 jq --arg version "$version" --arg channel "$channel" '
   .version = $version |
   if $channel == "dev" then

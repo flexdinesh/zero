@@ -229,7 +229,7 @@ These explain most of today's architecture:
 | [0204](0204-reading-sizes-and-borderless-edge-to-edge-rows.md) | Reading sizes and borderless edge-to-edge rows | Accepted; revises 0122, 0165, 0167; supersedes 0222's trailing paint inset and range outline, the row selection mark of 0109; extends 0140, 0149; code size revised by 0224 |
 | [0205](0205-launch-link-is-the-first-window.md) | A launch link is the first window | Accepted; extends 0098, 0128, 0152 |
 | [0206](0206-scan-budget-and-unread-folders.md) | Scan to a budget; show every folder, read the rest on demand | Accepted; supersedes 0060's depth scope and 0194's Scan files prompt; extends 0050, 0145, 0192, 0196 |
-| [0207](0207-zero-dev-amber-icon.md) | Zero Dev icon is amber with a DEV band | Accepted; supersedes 0199's launcher icon |
+| [0207](0207-zero-dev-amber-icon.md) | Zero Dev icon is amber with a DEV band | Superseded by 0225 |
 | [0208](0208-guide-demos.md) | Task demos and consolidated guides | Accepted, extends 0141, 0142, 0144 and 0164; guide list superseded by 0213 |
 | [0209](0209-stage-and-commit.md) | Stage and commit | Accepted; extends 0024, 0040, 0117, 0196; supersedes 0023 and 0024 on never running git, for writes |
 | [0210](0210-floating-page-and-cards.md) | Floating page and cards | Accepted; supersedes 0102's square corners and hairline panes, 0056's tab fill, 0133; amends 0045, 0119, 0135, 0172, 0185, 0209; scenes consequence superseded by 0224 |
@@ -247,3 +247,4 @@ These explain most of today's architecture:
 | [0222](0222-row-state-paint-clears-scrollbar-lane.md) | Row state paint clears the scrollbar lane | Partially superseded by 0204; renumbered from 0154 |
 | [0223](0223-steady-fonts-and-clean-site-urls.md) | Steady fonts and clean URLs on the site | Accepted; amends 0103 and 0142 |
 | [0224](0224-launcher-settings-switches-and-scene-look.md) | A project launcher, settings rows with switches, and scenes in the app's look | Accepted; revises 0153, 0165, 0204; extends 0033, 0164, 0208, 0210 |
+| [0225](0225-one-icon-set-and-lime-zero-dev.md) | One icon set for every platform, and a lime Zero Dev | Accepted; supersedes 0207; revises 0104 and 0108 |

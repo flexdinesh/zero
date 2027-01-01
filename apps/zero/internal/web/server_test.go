@@ -30,6 +30,45 @@ func TestShellIdentifiesBrowserStorage(t *testing.T) {
 	}
 }
 
+// Stable and dev never share a tab icon or a first title (decision 0225).
+func TestIconsFollowTheInstall(t *testing.T) {
+	old := buildidentity.Channel
+	t.Cleanup(func() { buildidentity.Channel = old })
+	link := regexp.MustCompile(`href="(/assets/icons/[^"]+)"`)
+	favicons := map[string]bool{}
+	for _, tc := range []struct{ channel, identity, title string }{{"", "zero", "Zero"}, {"dev", "zero-dev", "Zero Dev"}} {
+		buildidentity.Channel = tc.channel
+		app := newTestApp(t, t.TempDir())
+		shell := request(t, app, "/").Body.String()
+		assertContains(t, shell, "<title>"+tc.title+"</title>")
+		links := link.FindAllStringSubmatch(shell, -1)
+		if len(links) != 4 {
+			t.Fatalf("%s: %d icon links, want 4", tc.identity, len(links))
+		}
+		types := map[string]string{".ico": "image/x-icon", ".svg": "image/svg+xml", ".png": "image/png", ".webmanifest": "application/manifest+json"}
+		for _, match := range links {
+			if !strings.HasPrefix(match[1], "/assets/icons/"+tc.identity+"/") {
+				t.Errorf("%s links %s", tc.identity, match[1])
+			}
+			response := request(t, app, match[1])
+			if want := types[filepath.Ext(match[1])]; response.Code != http.StatusOK || response.Header().Get("Content-Type") != want {
+				t.Errorf("%s = %d %q, want 200 %q", match[1], response.Code, response.Header().Get("Content-Type"), want)
+			}
+		}
+		favicon := request(t, app, "/favicon.ico")
+		if favicon.Code != http.StatusOK || !strings.HasPrefix(favicon.Body.String(), "\x00\x00\x01\x00") {
+			t.Errorf("%s /favicon.ico = %d", tc.identity, favicon.Code)
+		}
+		favicons[favicon.Body.String()] = true
+		if missing := request(t, app, "/assets/icons/none.png"); missing.Code != http.StatusNotFound {
+			t.Errorf("missing icon = %d, want 404", missing.Code)
+		}
+	}
+	if len(favicons) != 2 {
+		t.Error("stable and dev serve the same /favicon.ico")
+	}
+}
+
 func TestAppServesSharedMarkdownFixtures(t *testing.T) {
 	root := filepath.Join("..", "..", "..", "..", "testdata", "markdown")
 	app := newTestApp(t, root)
@@ -455,7 +494,7 @@ func TestBrowserAssetsAndCSP(t *testing.T) {
 	}
 	assertContains(t, px0License.Body.String(), "MIT License", "Arpit Bhayani")
 	csp := shell.Header().Get("Content-Security-Policy")
-	wantCSP := "default-src 'none'; img-src 'self' data: blob: http: https:; font-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+	wantCSP := "default-src 'none'; img-src 'self' data: blob: http: https:; font-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
 	if csp != wantCSP {
 		t.Errorf("Content-Security-Policy = %q, want %q", csp, wantCSP)
 	}

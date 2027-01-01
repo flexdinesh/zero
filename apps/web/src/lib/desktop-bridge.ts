@@ -4,6 +4,7 @@ import {
 } from "@zero/contracts"
 
 import { isRecord } from "../api/http.ts"
+import { serverIdentity } from "./storage-key.ts"
 
 declare global {
   interface Window {
@@ -581,8 +582,14 @@ export function desktopBridge(): DesktopBridge | null {
   return typeof window === "undefined" ? null : readDesktopBridge(window.zeroDesktop)
 }
 
-export function desktopAppName(): string {
-  return desktopBridge()?.installIdentity === "zero-dev" ? "Zero Dev" : "Zero"
+// installIdentity is the install on screen: the desktop app's own, whichever
+// server its window shows, else the server's.
+export function installIdentity(): "zero" | "zero-dev" {
+  return desktopBridge()?.installIdentity ?? serverIdentity
+}
+
+export function appName(): string {
+  return installIdentity() === "zero-dev" ? "Zero Dev" : "Zero"
 }
 
 // experimentalEnabled reports whether features still being built show
